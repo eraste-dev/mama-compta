@@ -3,30 +3,24 @@
 > 10 lignes maximum par mise à jour. Le but : ne pas repartir de zéro et économiser du contexte.
 
 ## Instantané
-- **Date :** 2026-11-14
-- **Phase :** Cadrage (documents rédigés, rien de codé)
-- **Stack :** non choisie (propositions dans `05-stack/propositions.md`, option B pressentie)
-- **Dépôt Git :** non initialisé
+- **Date :** 2026-11-25
+- **Phase :** Cadrage terminé, planification en place, maquette en cours (rien de codé)
+- **Stack :** ADR-005 proposé : TypeScript strict, un dépôt (Python si le « technique » préfère) ; à valider
+- **Dépôt Git :** initialisé, branche `main`, 2 commits ; des docs récents restent à committer
 
 ## Fait
-- Analyse critique, charte, cahier des charges, périmètre MVP (8 semaines), planning, risques, specs Gherkin, stratégie de tests, règles du projet v0.2.
+- Cadrage complet, jalons v0.2, `features-perimetre.md`, `check-standard.md`, plans et user-cases des sprints S1 et S2.
+- Réponses partielles du Lead (`directives-lead-questionnaire.md`) : vouvoiement, appel par le nom (sans « Maman »), voix paramétrables, phrases normales ; questions de détail en pause jusqu'aux tests.
+- Réunion du 12/11 : 4 comités formés ; développement et application = Pascal et Eraste.
+- Maquette : générée avec un outil externe à partir d'un prompt (5 écrans mobiles : accueil, écoute, confirmation, noté, bilan ; + vue coach). Références Dribbble en cours de choix.
 
-## Décisions prises
-- Projet recadré : démonstrateur + pilote éclair de 10-15 commerçantes ; pas de dossier de crédit réel.
-- Code généré à 100 % par IA, seuils de qualité stricts (règles §6.1).
-
-- Approche « maquette d'abord » retenue (proposition du Lead) : contrats + simulateur avec adaptateurs factices, puis remplacement port par port ; détail dans `02-planning/jalons-integration.md`. Risque principal : STT réel découvert tard → un vrai vocal par un vrai STT dès J2.
-
-- Simulateur en local, données synthétiques réalistes ; construction du cœur métier vers WhatsApp (C0→C5) ; validation du design par le Lead d'abord, **en attente de ses directives avant tout travail de conception**.
-
-- **Fin du projet : mi-décembre (15/12/2026).** Début 16/11. Livrable = démonstrateur local + dossier + démo ; pas de pilote réel ; WhatsApp réel = option. Jalons : D 25/11, M 02/12, I1 09/12, R 11/12, L 15/12. Source : `02-planning/jalons-integration.md` v0.2.
-- Docs à réaligner : charte (O2-O4), cahier des charges (pilote, FR déclassées).
+## Décisions (inchangées)
+- Démonstrateur local + dossier + démo, fin le 15/12/2026 (jalons M 02/12, I1 09/12, R 11/12, L 15/12) ; pas de pilote réel ; WhatsApp réel = option.
+- Approche « maquette d'abord » : simulateur à adaptateurs factices remplacés port par port ; un vrai vocal par un vrai STT dès J2.
 
 ## Ouvert / bloquant
-- Dates exactes du challenge (janvier ?), budget, désignation du « technique », hébergement, validation Risk du relevé.
+- Désignation du « technique » (décide A ou B de l'ADR-005), budget, hébergement, dates du challenge, validation Risk du relevé.
+- Réaligner la charte (O2-O4) et le cahier des charges (pilote, FR déclassées).
 
 ## Prochaine étape
-- Valider les règles du projet, puis ADR de stack.
-
-## Pièges connus
-- Valeurs par défaut des linters non vérifiées : à confirmer avec la stack.
+- Valider la maquette avec le Lead, valider l'ADR-005, committer les docs en attente, démarrer S1.
