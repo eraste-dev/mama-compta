@@ -14,6 +14,10 @@
 - Réunion du 12/11 : 4 comités formés ; développement et application = Pascal et Eraste.
 - Maquette : générée avec un outil externe à partir d'un prompt (5 écrans mobiles : accueil, écoute, confirmation, noté, bilan ; + vue coach). Références Dribbble en cours de choix.
 
+## Décision du 2026-12-04
+- Langue : français simple, nouchi exclu (V2) ; une langue locale (dioula ou baoulé) ensuite. Cahier des charges, charte, périmètre MVP, R01 (score 12 → 8, à confirmer par le spike G0) et docs de planning/stack alignés. Non committé.
+- Laissés tels quels : `00-analyse-critique.md` (historique), questionnaire du Lead, persona « Mère Awa ».
+
 ## Décisions (inchangées)
 - Démonstrateur local + dossier + démo, fin le 15/12/2026 (jalons M 02/12, I1 09/12, R 11/12, L 15/12) ; pas de pilote réel ; WhatsApp réel = option.
 - Approche « maquette d'abord » : simulateur à adaptateurs factices remplacés port par port ; un vrai vocal par un vrai STT dès J2.

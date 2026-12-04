@@ -4,7 +4,7 @@ Probabilité (P) et Impact (I) : 1 (faible) à 4 (critique). Score = P × I. Rev
 
 | ID | Risque | P | I | Score | Réponse (prévention / contingence) | Propriétaire | Statut |
 |----|--------|---|---|-------|------------------------------------|--------------|--------|
-| R01 | ASR comprend mal le nouchi et les montants | 3 | 4 | 12 | Spike G0, jeu d'évaluation, confirmation obligatoire, revue humaine, repli français standard | Tech | Ouvert |
+| R01 | ASR comprend mal les montants et les tournures locales (nouchi hors périmètre depuis le 04/12/2026, cible : français simple) | 2 | 4 | 8 | Spike G0 en français simple, lexique montants/commerce, jeu d'évaluation, confirmation obligatoire, revue humaine | Tech | Ouvert (réévalué) |
 | R02 | Écriture erronée non détectée → bénéfice faux | 3 | 4 | 12 | Relecture vocale, journal d'audit, correction coach, formulation prudente | Métier | Ouvert |
 | R03 | Responsabilité du cabinet sur le relevé « attesté » | 2 | 4 | 8 | Qualification « non audité », validation Risk avant pilote, mentions explicites | Direction | Ouvert |
 | R04 | Non-conformité données (ARTCI, consentement) | 2 | 4 | 8 | Registre, consentement oral tracé, minimisation, rétention courte, DPIA | Juridique | Ouvert |

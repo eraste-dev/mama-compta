@@ -1,6 +1,6 @@
 # Maman Compta — instructions pour l'assistant de code
 
-Comptable IA vocale sur WhatsApp (français ivoirien, nouchi) pour commerçantes non lettrées. Équipe sans développeur : explique simplement, sois prudent, ne fais rien d'irréversible sans accord.
+Comptable IA vocale sur WhatsApp (français simple ; nouchi exclu, langue locale ensuite) pour commerçantes non lettrées. Équipe sans développeur : explique simplement, sois prudent, ne fais rien d'irréversible sans accord.
 
 ## Sources de vérité (à lire avant d'agir)
 - `docs/01-cadrage/cahier-des-charges.md` : exigences FR/NFR

@@ -43,7 +43,7 @@ Développement effectif : S3 à S6 = **4 semaines**, cohérent avec la contraint
 1. **Décision budget** (S1) : sans budget, rien ne démarre (voix, hébergement, WhatsApp).
 2. **Un « technique » désigné** (S1) : sans lui, pas de prototype.
 3. **Approbation WhatsApp Business** : délai externe ; démarrer en S1. Repli pour le pilote : numéro de test limité + coachs.
-4. **Spike (G0)** : conditionne la faisabilité du nouchi.
+4. **Spike (G0)** : conditionne la faisabilité du STT en français simple (montants inclus).
 5. **Recrutement des commerçantes** par une association de marché avant S6.
 
 ## 4. Jalons

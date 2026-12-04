@@ -6,7 +6,7 @@
 | **Déterministe** | Normalisation des montants, calcul du résultat, machine d'états de confirmation, journal, droits | **TDD classique** (RED → GREEN → REFACTOR), couverture ≥ 80 % |
 | **Probabiliste** | Transcription (ASR), détection d'intention, extraction par LLM, synthèse vocale | **Développement piloté par l'évaluation** : jeu d'évaluation figé, métriques, seuils de non-régression |
 
-Le TDD pur est inadapté à la partie probabiliste : un test unitaire ne prouve pas qu'un modèle comprend le nouchi. On mesure sur un corpus.
+Le TDD pur est inadapté à la partie probabiliste : un test unitaire ne prouve pas qu'un modèle comprend le français parlé simple. On mesure sur un corpus.
 
 ## 2. Pyramide
 1. **Unitaires** (nombreux) : parseur de montants, catégorisation par règles, calcul, états.

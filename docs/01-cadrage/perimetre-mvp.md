@@ -14,7 +14,7 @@ Le projet livré au challenge est un **démonstrateur crédible + un mini-pilote
 | Moment BOOM live | Conservé, avec plan B enregistré | Une commerçante du mini-pilote |
 
 ## 2. Définition du MVP
-> **MVP = une commerçante dit une vente ou une dépense en français/nouchi sur WhatsApp, l'IA la relit, elle confirme, le journal se remplit, et elle peut demander « j'ai gagné combien ? » et recevoir la réponse en voix. Un coach humain rattrape les erreurs.**
+> **MVP = une commerçante dit une vente ou une dépense en français simple sur WhatsApp, l'IA la relit, elle confirme, le journal se remplit, et elle peut demander « j'ai gagné combien ? » et recevoir la réponse en voix. Un coach humain rattrape les erreurs.**
 
 Hypothèse à valider : *une commerçante non lettrée utilise spontanément ce journal vocal et comprend sa réponse.*
 
@@ -23,7 +23,7 @@ Hypothèse à valider : *une commerçante non lettrée utilise spontanément ce 
 | Bloc | Must (MVP 8 semaines) | Should (si temps) | Won't (après le challenge) |
 |---|---|---|---|
 | Canal | WhatsApp vocal | Relances manuelles par coach | Relances automatiques |
-| Langues | Français ivoirien, nouchi | — | Dioula, baoulé |
+| Langues | Français simple (tournures courantes du commerce tolérées) | — | Nouchi, dioula, baoulé (une langue locale en premier) |
 | Intentions | Vente, achat/dépense, « combien j'ai gagné ? » | Dépense perso vs pro | Crédit client/fournisseur, stock |
 | Compta | Journal de trésorerie, résultat jour/semaine | Résultat mensuel auto | Marge par produit, SYSCOHADA |
 | Restitution | Réponse vocale à chaque saisie, bilan à la demande | Bilan mensuel via modèle WhatsApp | Alertes automatiques |

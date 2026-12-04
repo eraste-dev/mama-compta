@@ -3,7 +3,7 @@
 Ce dossier est volontairement vide de décision. Le choix se fait par ADR (Architecture Decision Record) une fois les exigences figées et le spike réalisé, car la stack dépend de faits encore inconnus.
 
 ## Critères de décision (pondérés au moment de l'ADR)
-1. Qualité de l'ASR sur français ivoirien/nouchi (résultat du spike, G0).
+1. Qualité de l'ASR sur français simple (accent ivoirien) (résultat du spike, G0).
 2. Capacité de l'équipe : 2 profils Tech à ~4 h/semaine → privilégier les briques managées, peu de code maison.
 3. Conformité et hébergement des données (ARTCI, politique IT du cabinet) → question Q7.
 4. Coût par utilisatrice et par mois (NFR-013) et plafond budgétaire (Q2).
