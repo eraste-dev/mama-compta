@@ -1,0 +1,17 @@
+# Seuils bloquants de docs/06-regles-projet/regles-projet.md §6.1.
+version: "2"
+linters:
+  default: standard
+  enable: [cyclop, funlen, gocognit, gosec, nestif, revive, lll, errorlint, bodyclose]
+  settings:
+    cyclop: { max-complexity: 10 }
+    funlen: { lines: 50, statements: 40, ignore-comments: true }
+    gocognit: { min-complexity: 15 }
+    nestif: { min-complexity: 4 }
+    lll: { line-length: 110, tab-width: 4 }
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [funlen, lll]
+formatters:
+  enable: [gofmt, goimports]
