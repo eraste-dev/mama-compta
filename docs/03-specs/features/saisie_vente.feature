@@ -39,13 +39,6 @@ Fonctionnalité: Enregistrer une vente par la voix
     Quand elle répond par un vocal "non, c'est 57 000"
     Alors le système relit "57 000 francs" et redemande confirmation
 
-  @FR-016 @NFR-003
-  Scénario: Vocal incompréhensible envoyé en revue humaine
-    Quand elle envoie un vocal dont la confiance de transcription est inférieure au seuil
-    Alors le système répond qu'une personne va vérifier
-    Et le vocal apparaît dans la file de revue du coach
-    Et aucune écriture n'est créée
-
   @FR-005
   Scénario: Montant ambigu demandé en clarification
     Quand elle envoie un vocal "j'ai vendu 75"

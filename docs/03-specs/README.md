@@ -24,6 +24,7 @@ Exigence (CDC)  →  Spec Gherkin (.feature)  →  Tests (rouge)  →  Code (ver
     confirmation.feature
     resultat.feature
     consentement.feature
+    revue_humaine.feature
   traceabilite.md        # matrice exigence → spec → test → statut
 ```
 
