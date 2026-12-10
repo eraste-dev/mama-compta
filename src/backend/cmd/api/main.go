@@ -51,8 +51,25 @@ func loadConfig() config.Config {
 	return loaded
 }
 
+// repository choisit le stockage : JOURNAL_PATH désigne un fichier conservé entre deux
+// démarrages ; sans lui, le journal reste en mémoire et disparaît à l'arrêt.
+func repository() entries.Repository {
+	path := os.Getenv("JOURNAL_PATH")
+	if path == "" {
+		slog.Warn("journal en mémoire : tout sera perdu à l'arrêt")
+		return entries.NewMemoryRepository()
+	}
+	repo, err := entries.OpenFileRepository(path)
+	if err != nil {
+		slog.Error("démarrage impossible", "error", err)
+		os.Exit(1)
+	}
+	slog.Info("journal conservé dans un fichier")
+	return repo
+}
+
 func routerConfig(loaded config.Config) httpapi.Config {
-	journal := entries.NewJournal(entries.NewMemoryRepository(),
+	journal := entries.NewJournal(repository(),
 		entries.Sources{Now: time.Now, NewID: rand.Text})
 	router := httpapi.Config{
 		Engine:    newEngine(journal, loaded.Provider),
