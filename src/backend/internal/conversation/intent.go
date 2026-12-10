@@ -25,9 +25,10 @@ var (
 		words *regexp.Regexp
 		kind  entries.Kind
 	}{
-		{regexp.MustCompile(`vendu|vente`), entries.Sale},
-		{regexp.MustCompile(`acheté|achat`), entries.Purchase},
-		{regexp.MustCompile(`dépens|payé`), entries.BusinessExpense},
+		// Passé et présent : « j'ai vendu », « je vends ». \b écarte « vendredi ».
+		{regexp.MustCompile(`vendu|vente|\bvends?\b|\bvendre\b`), entries.Sale},
+		{regexp.MustCompile(`acheté|achat|achète`), entries.Purchase},
+		{regexp.MustCompile(`dépens|payé|\bpaie\b|\bpaye\b`), entries.BusinessExpense},
 	}
 )
 

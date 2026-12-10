@@ -24,7 +24,7 @@ func (e *Engine) route(ctx context.Context, s *session, msg Message) (string, er
 	case cancelLast.MatchString(text):
 		return e.proposeCancel(ctx, s, msg.MerchantID)
 	case operationKind(text) != 0:
-		return e.propose(s, msg, heard{kind: operationKind(text), label: labelOf(text)}), nil
+		return e.propose(s, msg, heard{kind: operationKind(text), label: labelOf(text), askAmount: true}), nil
 	case s.proposal != nil:
 		return e.resolve(ctx, s, msg)
 	case greeting.MatchString(text):

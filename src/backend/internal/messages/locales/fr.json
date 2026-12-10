@@ -2,6 +2,7 @@
   "noted": "C'est noté.",
   "notNoted": "D'accord, je n'ai rien noté.",
   "repeat": "Je n'ai pas bien compris, pouvez-vous répéter ?",
+  "askAmount": "J'ai compris. Quel est le montant ?",
   "humanReview": "Une personne va vérifier votre message.",
   "askConsent": "Je note vos ventes et vos achats pour calculer ce que vous gagnez. Êtes-vous d'accord ?",
   "consentGiven": "Merci. Dites-moi ce que vous avez vendu ou acheté.",

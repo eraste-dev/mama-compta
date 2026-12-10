@@ -34,6 +34,9 @@ type Consent struct {
 type heard struct {
 	kind  entries.Kind
 	label string
+	// askAmount : l'opération vient des règles, donc sûre ; sans montant, on le demande.
+	// Venue du modèle, une phrase sans montant fait seulement répéter (FR-004).
+	askAmount bool
 }
 
 // proposal est ce qui attend une réponse : une écriture ou une annulation.
@@ -42,7 +45,9 @@ type proposal struct {
 	draft      entries.Draft
 	cancelID   string // non vide : la proposition annule cette écriture
 	needsScale bool   // montant ambigu : « mille » ou « francs » attendu
-	erase      bool   // la proposition efface toutes les données (FR-019)
+	// needsAmount : l'opération est comprise mais le montant manque, sans écriture à relire.
+	needsAmount bool
+	erase       bool // la proposition efface toutes les données (FR-019)
 }
 
 // session est l'état d'une commerçante. Perdu à l'arrêt tant qu'il n'y a pas de base.

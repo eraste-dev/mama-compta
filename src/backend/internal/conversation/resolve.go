@@ -22,6 +22,9 @@ func (e *Engine) resolve(ctx context.Context, s *session, msg Message) (string, 
 	if current.erase {
 		return e.resolveErasure(ctx, s, msg)
 	}
+	if current.needsAmount {
+		return e.provideAmount(s, current, msg.Text), nil
+	}
 	if current.needsScale {
 		return e.clarify(s, current, msg.Text), nil
 	}

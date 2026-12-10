@@ -13,6 +13,7 @@ var (
 	Noted           = fr.text("noted")
 	NotNoted        = fr.text("notNoted")
 	Repeat          = fr.text("repeat")
+	AskAmount       = fr.text("askAmount")
 	HumanReview     = fr.text("humanReview")
 	AskConsent      = fr.text("askConsent") // changer ce texte : changer consentTextVersion
 	ConsentGiven    = fr.text("consentGiven")

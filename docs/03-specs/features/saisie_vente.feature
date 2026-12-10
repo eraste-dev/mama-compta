@@ -58,3 +58,31 @@ Fonctionnalité: Enregistrer une vente par la voix
     Alors le système relit la vente de 2 500 francs et demande confirmation
     Et aucune écriture n'est créée avant le "oui"
     Et si le modèle est indisponible, le système demande de répéter
+
+  @FR-004 @FR-006 @FR-007
+  Scénario: Une vente dite sans montant fait demander le montant
+    Quand elle dit "j'ai vendu des bananes"
+    Alors le système répond "J'ai compris. Quel est le montant ?"
+    Et aucune écriture n'est proposée ni enregistrée
+    Quand elle répond "cinquante mille"
+    Alors le système relit "Vente de 50 000 francs" et attend la confirmation
+    Et le produit retenu est "bananes"
+
+  @FR-005
+  Scénario: Le montant seul est ambigu, la question d'échelle est posée
+    Étant donné qu'elle a dit "j'ai vendu des bananes" sans montant
+    Quand elle répond "50 bananes"
+    Alors le système demande "50 mille ou 50 francs ?"
+
+  @FR-007
+  Scénario: Un refus ou une nouvelle opération ferme la demande de montant
+    Étant donné qu'elle a dit "j'ai vendu des bananes" sans montant
+    Quand elle répond "non"
+    Alors le système répond qu'il n'a rien noté
+    Et la demande de montant est fermée
+
+  @FR-007
+  Scénario: Une réponse sans montant fait redemander le montant
+    Étant donné qu'elle a dit "j'ai vendu des bananes" sans montant
+    Quand elle répond "euh je ne sais pas"
+    Alors le système redemande le montant
