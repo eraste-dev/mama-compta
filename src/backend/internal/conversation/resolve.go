@@ -41,8 +41,13 @@ func (e *Engine) resolve(ctx context.Context, s *session, msg Message) (string, 
 	return messages.ReadBack(current.draft.Kind, next.Amount), nil
 }
 
-// clarify fixe l'échelle d'un montant ambigu, puis fait confirmer.
+// clarify fixe l'échelle d'un montant ambigu, puis fait confirmer. Un refus ferme
+// la question : sans cela, la commerçante resterait piégée jusqu'à l'expiration.
 func (e *Engine) clarify(s *session, current proposal, text string) string {
+	if confirmation.Answer(text) == confirmation.Cancelled {
+		s.proposal = nil
+		return messages.NotNoted
+	}
 	amount, ok := scaled(current.pending.Amount, strings.TrimSpace(normalize(text)))
 	if !ok {
 		return messages.ClarifyAmount(current.pending.Amount)
