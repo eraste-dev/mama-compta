@@ -3,10 +3,16 @@
 > 10 lignes maximum par mise à jour. Le but : ne pas repartir de zéro et économiser du contexte.
 
 ## Instantané
-- **Date :** 2026-11-25
-- **Phase :** Cadrage terminé, planification en place, maquette en cours (rien de codé)
-- **Stack :** ADR-005 proposé : TypeScript strict, un dépôt (Python si le « technique » préfère) ; à valider
-- **Dépôt Git :** initialisé, branche `main`, 2 commits ; des docs récents restent à committer
+- **Date :** 2026-12-10
+- **Phase :** développement démarré (cœur métier) ; livraison le 15/12
+- **Stack (10/12) :** ADR-005 révisé : Go (Gin) + React/Vite, Python si besoin IA, WhatsApp Cloud API, pilote sur Scalingo proposé ; à valider par le Lead. Détail dans l'ADR.
+- **Dépôt Git :** `main` et `docs/langue-francais-simple` non poussés au distant (dernier état connu).
+
+## Code au 10/12 (branche `feat/FR-005-coeur-metier`, 25 commits d'avance sur `origin/main` au dernier contrôle)
+- **Committé :** cœur Go, parcours texte, API, interface, textes en JSON, bilan du mois (FR-012, sens du « reste » à valider), effacement (FR-019), compréhension par modèle (`src/config/ai.yaml`).
+- **Voix committée, pas encore essayée au micro** (FR-001/002/010) : Whisper `small` local, `/api/transcriptions`, micro dans l'interface. `just check` vert, 16 tests front, chaîne vérifiée par l'API avec des vocaux de synthèse.
+- **Jamais vérifié :** le micro dans un vrai navigateur, avec une vraie voix.
+- Rien n'est poussé : dépôt GitHub public au dernier contrôle, à passer en privé. Relecture par Pascal à faire.
 
 ## Fait
 - Cadrage complet, jalons v0.2, `features-perimetre.md`, `check-standard.md`, plans et user-cases des sprints S1 et S2.
@@ -23,8 +29,12 @@
 - Approche « maquette d'abord » : simulateur à adaptateurs factices remplacés port par port ; un vrai vocal par un vrai STT dès J2.
 
 ## Ouvert / bloquant
-- Désignation du « technique » (décide A ou B de l'ADR-005), budget, hébergement, dates du challenge, validation Risk du relevé.
+- Validation de l'ADR-005 par le Lead, budget, hébergement, dates du challenge, validation Risk du relevé.
 - Réaligner la charte (O2-O4) et le cahier des charges (pilote, FR déclassées).
 
-## Prochaine étape
-- Valider la maquette avec le Lead, valider l'ADR-005, committer les docs en attente, démarrer S1.
+## Reprise (dans cet ordre)
+1. `just up` (Ollama ouvert), puis `bun run dev` dans `src/frontend` ; ouvrir http://127.0.0.1:5173 (journal vide).
+2. Essayer à voix haute : bonjour, oui, une vente, oui, « combien j'ai gagné ? ». Noter les ratés.
+3. Corriger les ratés, puis committer les corrections.
+4. Ensuite : journal conservé au redémarrage, revue humaine (FR-016), répétition de la démo. godog et back-office après si le temps manque.
+- Attentes : Lead (ADR-005, phrases, FR-028 à 031 du back-office). Détails IA : `05-stack/fournisseurs-ia.md`.

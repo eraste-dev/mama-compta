@@ -1,0 +1,24 @@
+/** Point d'assemblage : thème clair/sombre, cache des données et application. */
+import "./global.css";
+
+import CssBaseline from "@mui/material/CssBaseline";
+import { ThemeProvider } from "@mui/material/styles";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { App } from "./App";
+import { appTheme } from "./theme/app-theme";
+
+const root = document.getElementById("root");
+if (!root) throw new Error("Élément #root absent");
+
+createRoot(root).render(
+  <StrictMode>
+    <ThemeProvider theme={appTheme} defaultMode="system" disableTransitionOnChange>
+      <CssBaseline />
+      <QueryClientProvider client={new QueryClient()}>
+        <App />
+      </QueryClientProvider>
+    </ThemeProvider>
+  </StrictMode>,
+);

@@ -1,0 +1,83 @@
+# Contrat entre l'interface et l'API (ADR-005). Local uniquement, sans authentification.
+openapi: 3.1.0
+info: { title: Maman Compta, version: 0.1.0 }
+paths:
+  /health:
+    get: { responses: { "200": { description: Service disponible } } }
+  /api/messages:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [merchantId, messageId, text]
+              properties:
+                merchantId: { type: string, pattern: "^[a-z0-9-]{1,32}$" }
+                messageId: { type: string, maxLength: 64 }
+                text: { type: string, maxLength: 500 }
+      responses:
+        "200":
+          description: Phrase à dire
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reply: { type: string }
+                  expects: { enum: ["", yes_no, scale] }
+                  proposal:
+                    type: [object, "null"]
+                    properties: { kind: { type: string }, amount: { type: integer } }
+        "400": { description: Requête invalide }
+  /api/transcriptions:
+    post:
+      description: Transcrit un vocal brut, sans le conserver (FR-001, FR-002). 2 Mio au plus.
+      requestBody:
+        required: true
+        content:
+          audio/webm: {}
+          audio/ogg: {}
+          audio/mp4: {}
+          audio/wav: {}
+      responses:
+        "200":
+          description: Texte entendu, vide si rien n'est audible
+          content:
+            application/json:
+              schema: { type: object, properties: { text: { type: string } } }
+        "400": { description: Vocal vide }
+        "413": { description: Vocal trop long }
+        "415": { description: Format refusé }
+        "502": { description: Transcription indisponible }
+        "503": { description: Voix non configurée }
+  /api/merchants/{merchantId}/journal:
+    get:
+      parameters: [{ name: merchantId, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: Écritures en vigueur et résultats
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Journal" }
+components:
+  schemas:
+    Result:
+      type: object
+      properties: { net: { type: integer }, hasData: { type: boolean } }
+    Entry:
+      type: object
+      properties:
+        id: { type: string }
+        kind: { enum: [sale, purchase, business_expense, personal_expense, savings] }
+        amount: { type: integer, description: FCFA }
+        label: { type: string }
+        recordedAt: { type: string, format: date-time }
+    Journal:
+      type: object
+      properties:
+        entries: { type: array, items: { $ref: "#/components/schemas/Entry" } }
+        day: { $ref: "#/components/schemas/Result" }
+        week: { $ref: "#/components/schemas/Result" }
+        month: { $ref: "#/components/schemas/Result" }

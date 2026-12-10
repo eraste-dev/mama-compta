@@ -1,0 +1,83 @@
+package httpapi
+
+import (
+	"log/slog"
+	"net/http"
+	"regexp"
+
+	"github.com/gin-gonic/gin"
+
+	"mamancompta/internal/conversation"
+	"mamancompta/internal/entries"
+	"mamancompta/internal/reporting"
+)
+
+var merchantIDPattern = regexp.MustCompile(`^[a-z0-9-]{1,32}$`)
+
+var kindCodes = map[entries.Kind]string{
+	entries.Sale: "sale", entries.Purchase: "purchase", entries.BusinessExpense: "business_expense",
+	entries.PersonalExpense: "personal_expense", entries.Savings: "savings",
+}
+
+// postMessage reçoit une phrase du simulateur et retourne la réponse à dire.
+func (config Config) postMessage(c *gin.Context) {
+	var body messageRequest
+	if c.ShouldBindJSON(&body) != nil || !merchantIDPattern.MatchString(body.MerchantID) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "requête invalide"})
+		return
+	}
+	msg := conversation.Message{ID: body.MessageID, MerchantID: body.MerchantID, Text: body.Text}
+	reply, err := config.Engine.Handle(c.Request.Context(), msg)
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, replyOf(reply, config.Engine.Expectation(body.MerchantID)))
+}
+
+// getJournal retourne les écritures en vigueur et les résultats (FR-009, FR-011).
+func (config Config) getJournal(c *gin.Context) {
+	merchantID := c.Param("merchantId")
+	if !merchantIDPattern.MatchString(merchantID) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "requête invalide"})
+		return
+	}
+	active, err := config.Engine.Journal(c.Request.Context(), merchantID)
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, config.view(active))
+}
+
+func (config Config) view(active []entries.Entry) journalView {
+	summary := func(period reporting.Period) resultView {
+		s := reporting.Summarize(active, period, config.Now())
+		return resultView{Net: int64(s.Net), HasData: s.HasData}
+	}
+	view := journalView{
+		Entries: []entryView{},
+		Day:     summary(reporting.Day), Week: summary(reporting.Week), Month: summary(reporting.Month),
+	}
+	for _, e := range active {
+		view.Entries = append(view.Entries, entryView{
+			ID: e.ID, Kind: kindCodes[e.Kind], Amount: int64(e.Amount),
+			Label: e.Label, RecordedAt: e.RecordedAt,
+		})
+	}
+	return view
+}
+
+// fail journalise le détail et ne renvoie qu'un message neutre.
+func fail(c *gin.Context, err error) {
+	slog.Error("échec du traitement", "error", err)
+	c.JSON(http.StatusInternalServerError, gin.H{"error": "erreur interne"})
+}
+
+func replyOf(reply string, expected conversation.Expectation) replyView {
+	view := replyView{Reply: reply, Expects: string(expected.Answer)}
+	if expected.Kind != 0 {
+		view.Proposal = &proposalView{Kind: kindCodes[expected.Kind], Amount: int64(expected.Amount)}
+	}
+	return view
+}

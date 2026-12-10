@@ -35,7 +35,7 @@ Règle : **l'auteur ne valide jamais seul son propre changement.** Avec une équ
 - **Dépôt privé unique.** `git init` dès le premier jour ; branche protégée `main`.
 - **Branches courtes** : `feat/FR-006-confirmation`, `fix/FR-005-montants`, `docs/…`, `chore/…`. Durée de vie ≤ 2 jours.
 - **Pas de commit direct sur `main`** : passage par pull request (PR).
-- **Commits** : format `type: description` (types : `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`). Une idée par commit. Référence l'exigence : `feat: relecture vocale du montant (FR-006)`.
+- **Commits** : format `type: description` (types : `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`). Une idée par commit. Référence l'exigence : `feat: relecture vocale du montant (FR-006)`. **Aucune ligne `Co-Authored-By`** ni autre attribution à un outil d'IA.
 - **PR** : petite (≤ 300 lignes modifiées), titre clair, lien vers l'exigence et la carte, liste de contrôle remplie (§5), au moins 1 relecteur.
 - **Fusion** : par « squash » après validation, tests verts.
 - **Jamais** de `--force` sur `main`. **Jamais** de fichier `.env`, clé, audio ou export de données committé.
@@ -61,9 +61,28 @@ Règle : **l'auteur ne valide jamais seul son propre changement.** Avec une équ
 - **Immutabilité** : on crée de nouvelles valeurs, on ne modifie pas les existantes (notamment les écritures comptables : on corrige par une écriture de correction tracée).
 - **Argent** : montants en **entiers de FCFA**, jamais en décimaux flottants. Devise unique : XOF.
 - **Pas de nombres magiques** : seuils (confiance, durée de rétention, plafond d'alerte) en configuration nommée.
-- **Erreurs** : jamais silencieuses ; journalisées sans donnée personnelle ; message vocal de secours à l'utilisatrice (« Je n'ai pas bien compris, peux-tu répéter ? »).
+- **Erreurs** : jamais silencieuses ; journalisées sans donnée personnelle ; message vocal de secours à l'utilisatrice (« Je n'ai pas bien compris, pouvez-vous répéter ? »).
 - **Validation** : toute entrée externe (vocal, API, webhook) est validée avant traitement ; webhooks authentifiés (signature).
-- **Dépendances** : minimum, versions figées, ajout d'une dépendance = mention dans la PR avec justification.
+- **Dépendances** : préférer une bibliothèque éprouvée à du code maison, sans en empiler d'inutiles ; versions figées, ajout justifié dans la PR. Interface : voir [recommandations-interface.md](recommandations-interface.md).
+
+### 6.0 bis Rythme et priorités (2026-12-10)
+- **Avancer par lots cohérents** de plusieurs étapes, pas par micro-pas. Chaque lot est livré complet : code, tests, docstrings et documents Markdown à jour.
+- **La qualité du code, les tests et la documentation passent avant la quantité de fonctionnalités.**
+- Un lot se découpe en commits d'une idée chacun, pour rester relisible.
+
+### 6.0 ter Adaptation à Go (2026-12-10, voir ADR-005)
+Le frontend React suit les règles ci-dessous telles quelles. Côté Go, elles se lisent ainsi :
+
+| Règle | En Go |
+|---|---|
+| Constantes en `UPPER_SNAKE_CASE` | `PascalCase` (exporté) ou `camelCase` |
+| Docstrings TSDoc/JSDoc | Commentaires GoDoc sur tout élément, avec `FR-xxx` |
+| Types dans `types/` | `types.go` ou `ports.go` par fonctionnalité, jamais cachés dans une implémentation |
+| Aucun type « any » | Ni `any` ni `interface{}` dans le domaine |
+| Seuils des classes | Appliqués aux structs et à leurs méthodes |
+| Linter et formateur | `gofmt` et golangci-lint, réglés sur les seuils de 6.1 |
+
+Messages à l'utilisatrice : **vouvoiement** (directive du Lead).
 
 ### 6.1 Seuils de taille et de complexité
 

@@ -1,0 +1,93 @@
+{
+  "interface": {
+    "title": "Maman Compta",
+    "talk": "Parler",
+    "follow": "Mon suivi",
+    "askLead": "Qu'avez-vous vendu",
+    "askAccent": "aujourd'hui ?",
+    "followLead": "Mon",
+    "followAccent": "suivi.",
+    "input": "Écrivez la phrase",
+    "send": "Envoyer",
+    "conversation": "Conversation",
+    "pricing": "Nos offres",
+    "pricingSoon": "Les offres arrivent bientôt.",
+    "tryIt": "Essayer",
+    "newChat": "Nouvelle conversation",
+    "recent": "Récents",
+    "search": "Rechercher",
+    "noRecent": "Rien de noté pour l'instant.",
+    "closeMenu": "Fermer le menu",
+    "recentEntries": "Opérations récentes",
+    "noMatch": "Aucune opération trouvée.",
+    "closeSearch": "Fermer la recherche",
+    "write": "Écrire",
+    "tapToTalk": "Appuyez pour parler",
+    "openMenu": "Ouvrir le menu",
+    "voiceTitle": "Message vocal",
+    "voiceInvite": "Parlez normalement",
+    "voiceHint": "Appuyez sur le grand bouton pour envoyer.",
+    "voiceSend": "Envoyer le vocal",
+    "voiceSending": "Un instant, j'écoute.",
+    "voiceNothing": "Je n'ai rien entendu. Recommencez.",
+    "voiceFailed": "La voix ne marche pas pour le moment. Écrivez la phrase.",
+    "voiceNoMic": "Le micro n'est pas disponible. Écrivez la phrase.",
+    "pause": "Mettre en pause",
+    "resume": "Reprendre",
+    "close": "Fermer",
+    "back": "Retour",
+    "yes": "Oui",
+    "no": "Non",
+    "thousand": "Mille",
+    "francs": "Francs",
+    "listen": "Écouter",
+    "light": "Passer en mode clair",
+    "dark": "Passer en mode sombre",
+    "sendError": "Le message n'est pas parti. Vérifiez que l'application tourne, puis réessayez.",
+    "loadError": "Le journal est indisponible. Vérifiez que l'application tourne.",
+    "noEntry": "Rien de noté pour l'instant.",
+    "nothingNoted": "rien noté",
+    "entries": "Dernières opérations",
+    "demoData": "Démonstration avec une commerçante fictive."
+  },
+  "kinds": {
+    "sale": "Vente",
+    "purchase": "Achat",
+    "business_expense": "Dépense du commerce",
+    "personal_expense": "Dépense personnelle",
+    "savings": "Épargne"
+  },
+  "periods": {
+    "day": "Aujourd'hui",
+    "week": "Cette semaine",
+    "month": "Ce mois"
+  },
+  "starters": {
+    "hello": {
+      "name": "Dire bonjour",
+      "phrase": "bonjour"
+    },
+    "sale": {
+      "name": "Une vente",
+      "phrase": "j'ai vendu 3 sacs de riz à 75 000"
+    },
+    "purchase": {
+      "name": "Un achat",
+      "phrase": "j'ai acheté du riz à 30 000"
+    },
+    "expense": {
+      "name": "Une dépense",
+      "phrase": "j'ai payé 2 000 de transport"
+    },
+    "gain": {
+      "name": "Mon gain du jour",
+      "phrase": "j'ai gagné combien aujourd'hui ?"
+    }
+  },
+  "answers": {
+    "yes": "oui",
+    "no": "non",
+    "thousand": "mille",
+    "francs": "francs"
+  }
+}

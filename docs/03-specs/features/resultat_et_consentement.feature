@@ -13,6 +13,14 @@ Fonctionnalité: Connaître son résultat
     Alors le système répond qu'il n'a rien noté aujourd'hui
     Et ne communique aucun montant
 
+  @FR-012
+  Scénario: Bilan du mois à la demande
+    Étant donné ce mois des ventes de 200000, des achats de 50000 et une dépense personnelle de 20000
+    Quand elle demande "faites-moi le bilan"
+    Alors le système indique les ventes (200 000), le gain estimé (150 000)
+    Et ce qu'il reste après ses dépenses personnelles (130 000)
+    # Hypothèse à valider par le Lead : « épargne possible » = gain moins dépenses personnelles.
+
   @FR-012 @FR-013
   Scénario: Bilan mensuel vocal
     Étant donné un mois clos avec un résultat de 187000 FCFA
@@ -41,6 +49,15 @@ Fonctionnalité: Consentement et droits
     Quand elle demande la suppression de ses données
     Alors ses audios, transcriptions et écritures sont supprimés ou anonymisés dans le délai défini
     Et un accusé vocal lui est envoyé
+
+  @FR-019 @FR-007
+  Scénario: La suppression se confirme
+    Étant donné une commerçante avec des écritures
+    Quand elle dit "effacez mes données" puis "non"
+    Alors rien n'est effacé
+    Quand elle dit "effacez mes données" puis "oui"
+    Alors ses écritures et son consentement sont effacés
+    Et le consentement sera redemandé avant toute nouvelle saisie
 
   @FR-021 @NFR-010
   Scénario: Correction par un coach tracée
