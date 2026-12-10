@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"strings"
 	"time"
+	"unicode"
 )
 
 const (
@@ -55,5 +56,14 @@ func (o *OpenAICompatible) Transcribe(ctx context.Context, audio Audio) (string,
 	if json.NewDecoder(io.LimitReader(response.Body, maxResponse)).Decode(&answer) != nil {
 		return "", errors.New("transcription : réponse hors format")
 	}
-	return strings.TrimSpace(answer.Text), nil
+	return heardOrEmpty(strings.TrimSpace(answer.Text)), nil
+}
+
+// heardOrEmpty retourne "" quand le texte n'a ni lettre ni chiffre : sur un silence,
+// Whisper rend « ... », qui n'est pas une phrase dite.
+func heardOrEmpty(text string) string {
+	if strings.IndexFunc(text, func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }) < 0 {
+		return ""
+	}
+	return text
 }

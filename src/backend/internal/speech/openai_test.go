@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -60,3 +61,28 @@ func TestTranscribeReportsFailuresWithoutContent(t *testing.T) {
 		})
 	}
 }
+
+// Sur un silence, Whisper rend « ... » ou rien : ce n'est pas une phrase dite (FR-016).
+func TestTranscribeTreatsPunctuationOnlyAsNothingHeard(t *testing.T) {
+	for _, said := range []string{" ...\n", "…", " . ", "-", ""} {
+		subject := answering(t, http.StatusOK, `{"text":`+strconvQuote(said)+`}`, nil)
+
+		text, err := subject.Transcribe(context.Background(), sample)
+
+		if err != nil || text != "" {
+			t.Fatalf("%q → %q %v", said, text, err)
+		}
+	}
+}
+
+func TestTranscribeKeepsShortRealAnswers(t *testing.T) {
+	for _, said := range []string{"Oui.", "Non", "50"} {
+		subject := answering(t, http.StatusOK, `{"text":`+strconvQuote(said)+`}`, nil)
+
+		if text, _ := subject.Transcribe(context.Background(), sample); text != said {
+			t.Fatalf("%q → %q", said, text)
+		}
+	}
+}
+
+func strconvQuote(s string) string { return strconv.Quote(s) }
