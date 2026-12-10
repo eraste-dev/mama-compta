@@ -59,17 +59,23 @@ just health   # doit afficher {"status":"ok"}
 just down     # l'arrête
 ```
 
+Les commandes suivent la forme `just <verbe> [cible] [--option]`. `just --usage <verbe>` détaille une commande.
+
 | Commande | Effet |
 |---|---|
 | `just` | Liste les commandes |
-| `just setup` | Relance l'installation |
-| `just up` / `just down` / `just restart` | Démarre, arrête, redémarre après une modification |
-| `just logs` | Suit les journaux de l'API |
+| `just setup [--check]` | Relance l'installation, ou vérifie seulement |
+| `just up [all\|api\|stt\|web] [--no-build]` | `all` (par défaut) : API et transcription dans Docker, puis interface en natif avec Bun (Ctrl+C l'arrête, `just down` arrête Docker) |
+| `just down` | Arrête l'application |
+| `just restart [all\|api\|stt]` | Redémarre après une modification |
+| `just logs [api\|stt] [--tail N] [--no-follow]` | Journaux d'un service |
 | `just health` | Vérifie que l'API répond |
-| `just test` | Tests et couverture |
+| `just test [all\|back\|front]` | Tests Go avec couverture et tests de l'interface |
 | `just lint` | Style et seuils de qualité |
 | `just fmt` | Formate le code Go |
 | `just check` | `test` puis `lint` |
+
+`up`, `up web` et `test front` demandent [Bun](https://bun.sh), Node 22 ou plus récent et `bun install` dans `src/frontend`. Cette syntaxe demande une version récente de `just` (vérifiée avec 1.58).
 
 ## Configuration
 
