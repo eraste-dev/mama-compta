@@ -22,7 +22,14 @@ paths:
           description: Phrase à dire
           content:
             application/json:
-              schema: { type: object, properties: { reply: { type: string } } }
+              schema:
+                type: object
+                properties:
+                  reply: { type: string }
+                  expects: { enum: ["", yes_no, scale] }
+                  proposal:
+                    type: [object, "null"]
+                    properties: { kind: { type: string }, amount: { type: integer } }
         "400": { description: Requête invalide }
   /api/merchants/{merchantId}/journal:
     get:

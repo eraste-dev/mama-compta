@@ -39,3 +39,15 @@ type journalView struct {
 	Week    resultView  `json:"week"`
 	Month   resultView  `json:"month"`
 }
+
+// replyView est la réponse de POST /api/messages.
+type replyView struct {
+	Reply    string        `json:"reply"`
+	Expects  string        `json:"expects"`
+	Proposal *proposalView `json:"proposal"`
+}
+
+type proposalView struct {
+	Kind   string `json:"kind"`
+	Amount int64  `json:"amount"`
+}

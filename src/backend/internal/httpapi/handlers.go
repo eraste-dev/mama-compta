@@ -32,7 +32,7 @@ func (config Config) postMessage(c *gin.Context) {
 		fail(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"reply": reply})
+	c.JSON(http.StatusOK, replyOf(reply, config.Engine.Expectation(body.MerchantID)))
 }
 
 // getJournal retourne les écritures en vigueur et les résultats (FR-009, FR-011).
@@ -72,4 +72,12 @@ func (config Config) view(active []entries.Entry) journalView {
 func fail(c *gin.Context, err error) {
 	slog.Error("échec du traitement", "error", err)
 	c.JSON(http.StatusInternalServerError, gin.H{"error": "erreur interne"})
+}
+
+func replyOf(reply string, expected conversation.Expectation) replyView {
+	view := replyView{Reply: reply, Expects: string(expected.Answer)}
+	if expected.Kind != 0 {
+		view.Proposal = &proposalView{Kind: kindCodes[expected.Kind], Amount: int64(expected.Amount)}
+	}
+	return view
 }

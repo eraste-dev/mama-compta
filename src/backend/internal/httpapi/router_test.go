@@ -80,3 +80,16 @@ func TestForeignHostAndFormPostsAreRefused(t *testing.T) {
 		}
 	}
 }
+
+func TestReplyTellsWhatIsExpected(t *testing.T) {
+	router := newTestRouter()
+	var body string
+	for i, text := range []string{"bonjour", "oui", "j'ai vendu pour 65 000 de riz"} {
+		request := `{"merchantId":"demo-1","messageId":"e` + strconv.Itoa(i) + `","text":"` + text + `"}`
+		body = call(router, http.MethodPost, "/api/messages", request).Body.String()
+	}
+	want := `"expects":"yes_no","proposal":{"kind":"sale","amount":65000}`
+	if !strings.Contains(body, want) {
+		t.Fatalf("réponse : %s", body)
+	}
+}
