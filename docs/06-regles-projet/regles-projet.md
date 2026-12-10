@@ -63,7 +63,7 @@ Règle : **l'auteur ne valide jamais seul son propre changement.** Avec une équ
 - **Pas de nombres magiques** : seuils (confiance, durée de rétention, plafond d'alerte) en configuration nommée.
 - **Erreurs** : jamais silencieuses ; journalisées sans donnée personnelle ; message vocal de secours à l'utilisatrice (« Je n'ai pas bien compris, pouvez-vous répéter ? »).
 - **Validation** : toute entrée externe (vocal, API, webhook) est validée avant traitement ; webhooks authentifiés (signature).
-- **Dépendances** : minimum, versions figées, ajout d'une dépendance = mention dans la PR avec justification.
+- **Dépendances** : préférer une bibliothèque éprouvée à du code maison, sans en empiler d'inutiles ; versions figées, ajout justifié dans la PR. Interface : voir [recommandations-interface.md](recommandations-interface.md).
 
 ### 6.0 bis Rythme et priorités (2026-12-10)
 - **Avancer par lots cohérents** de plusieurs étapes, pas par micro-pas. Chaque lot est livré complet : code, tests, docstrings et documents Markdown à jour.

@@ -10,7 +10,7 @@
 
 ## Code au 10/12 (branche `feat/FR-005-coeur-metier`)
 - Cœur Go + parcours texte avec consentement + API : `just check` vert ; parcours complet vérifié (non committé).
-- Front : template en cours de choix par Eraste ; ébauche supprimée, aucun fichier front dans le dépôt.
+- Front : refonte minimaliste (clair/sombre, mobile et PC), vérifiée dans le navigateur ; disposition à bulle + écran d'écoute, tiroir, cartes façon blog Google, page « Nos offres » vide, tiroir épinglable ou en icônes, SimpleBar, saisie voix d'abord, bulle animée, écoute sous la discussion ; accueil « grande question » validé (10/12), dernière itération visuelle conseillée ; voix non comprise ; non committé, pas encore dans Docker.
 - Dépôt GitHub public : push en attente de passage en privé. Relecture par Pascal à faire.
 
 ## Fait
@@ -32,4 +32,4 @@
 - Réaligner la charte (O2-O4) et le cahier des charges (pilote, FR déclassées).
 
 ## Prochaine étape
-- Intégrer le template front, puis godog et SQLite ; Lead : ADR-005 et phrases.
+- Retours sur le design, puis godog et SQLite ; Lead : ADR-005 et phrases.
