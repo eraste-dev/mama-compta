@@ -13,7 +13,8 @@ import (
 var (
 	yesWords    = map[string]bool{"oui": true, "ouais": true, "d'accord": true, "exactement": true}
 	noWords     = map[string]bool{"non": true, "annule": true, "annulez": true, "annuler": true}
-	fillerWords = map[string]bool{"c'est": true, "ça": true, "bon": true, "merci": true}
+	fillerWords = map[string]bool{"c'est": true, "ça": true, "bon": true, "merci": true,
+		"je": true, "suis": true}
 )
 
 // New ouvre une demande de confirmation valable jusqu'à expiresAt.
@@ -37,13 +38,13 @@ func (p Pending) Reply(text string, now time.Time) Pending {
 		return p
 	}
 	if errors.Is(err, money.ErrNoAmount) {
-		p.State = answer(text)
+		p.State = Answer(text)
 	}
 	return p
 }
 
-// answer classe une réponse sans montant ; Awaiting signifie « pas compris ».
-func answer(text string) State {
+// Answer classe un « oui » ou un « non » ; Awaiting signifie « pas compris ».
+func Answer(text string) State {
 	words := strings.FieldsFunc(strings.ToLower(strings.ReplaceAll(text, "’", "'")), isSeparator)
 	var yes, no int
 	for _, word := range words {

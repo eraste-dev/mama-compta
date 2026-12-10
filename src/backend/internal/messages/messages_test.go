@@ -4,12 +4,14 @@ import (
 	"strings"
 	"testing"
 
+	"mamancompta/internal/entries"
 	"mamancompta/internal/reporting"
 )
 
 func TestMessages(t *testing.T) {
 	cases := []struct{ got, want string }{
-		{ReadBack(75_000), "75 000 francs"},
+		{ReadBack(entries.Sale, 75_000), "Vente de 75 000 francs"},
+		{ConfirmCancel(entries.Purchase, 500), "annuler : Achat de 500"},
 		{ClarifyAmount(75), "75 mille ou 75 francs ?"},
 		{Result(reporting.Summary{Period: reporting.Day, Net: 25_000, HasData: true}), "environ 25 000 francs"},
 		{Result(reporting.Summary{Period: reporting.Week, Net: -4_000, HasData: true}), "4 000 francs de plus"},

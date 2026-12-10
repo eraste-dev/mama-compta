@@ -1,0 +1,68 @@
+package conversation
+
+import (
+	"regexp"
+	"strings"
+
+	"mamancompta/internal/entries"
+	"mamancompta/internal/money"
+	"mamancompta/internal/reporting"
+)
+
+// Reconnaissance par mots-clés (FR-003, FR-004) : sans coût et prévisible, en
+// attendant l'extraction par LLM. La relecture protège des erreurs.
+var (
+	resultWords = regexp.MustCompile(`gagné|bénéfice|résultat`)
+	cancelLast  = regexp.MustCompile(`annul.*derni`)
+	personal    = regexp.MustCompile(`maison|enfant|école|personnel`)
+	product     = regexp.MustCompile(`(?:\bde |\bdu |\bdes |\bd')(\p{L}+)`)
+	operations  = []struct {
+		words *regexp.Regexp
+		kind  entries.Kind
+	}{
+		{regexp.MustCompile(`vendu|vente`), entries.Sale},
+		{regexp.MustCompile(`acheté|achat`), entries.Purchase},
+		{regexp.MustCompile(`dépens|payé`), entries.BusinessExpense},
+	}
+)
+
+func normalize(text string) string {
+	return strings.ReplaceAll(strings.ToLower(text), "’", "'")
+}
+
+// operationKind retourne la nature dite, ou zéro si la phrase n'est pas une opération.
+func operationKind(text string) entries.Kind {
+	for _, operation := range operations {
+		if !operation.words.MatchString(text) {
+			continue
+		}
+		if operation.kind == entries.BusinessExpense && personal.MatchString(text) {
+			return entries.PersonalExpense
+		}
+		return operation.kind
+	}
+	return 0
+}
+
+// periodOf déduit la période d'une question ; le jour par défaut.
+func periodOf(text string) reporting.Period {
+	switch {
+	case strings.Contains(text, "semaine"):
+		return reporting.Week
+	case strings.Contains(text, "mois"):
+		return reporting.Month
+	}
+	return reporting.Day
+}
+
+// labelOf résume la quantité et le produit entendus (« 3 riz »).
+func labelOf(text string) string {
+	var name string
+	if found := product.FindAllStringSubmatch(text, -1); found != nil {
+		name = found[len(found)-1][1]
+	}
+	if quantity, ok := money.Quantity(text); ok {
+		return strings.TrimSpace(quantity.String() + " " + name)
+	}
+	return name
+}
