@@ -1,15 +1,29 @@
 package httpapi
 
 import (
+	"context"
 	"time"
 
 	"mamancompta/internal/conversation"
+	"mamancompta/internal/entries"
 	"mamancompta/internal/speech"
 )
 
+// Dialogue est ce que l'API attend de la conversation : trois gestes, pas le moteur entier.
+// Le moteur la satisfait ; un faux la remplace dans les tests (principes D et I de SOLID).
+//
+// Pattern : Port (côté consommateur).
+type Dialogue interface {
+	Handle(ctx context.Context, msg conversation.Message) (string, error)
+	Expectation(merchantID string) conversation.Expectation
+	Journal(ctx context.Context, merchantID string) ([]entries.Entry, error)
+}
+
+var _ Dialogue = (*conversation.Engine)(nil)
+
 // Config regroupe ce dont le routeur a besoin.
 type Config struct {
-	Engine    *conversation.Engine
+	Engine    Dialogue
 	Now       func() time.Time
 	StaticDir string // interface compilée ; vide : aucune
 	// Transcriber est facultatif ; nil : la voix répond « non configurée ».
