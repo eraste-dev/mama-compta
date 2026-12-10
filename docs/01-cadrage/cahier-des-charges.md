@@ -19,7 +19,7 @@ Maman Compta est un service conversationnel **vocal** sur WhatsApp. La commerça
 
 ### 3.1 Inclus (MVP, phases 1-2)
 - Canal WhatsApp, vocal uniquement côté utilisatrice (texte toléré mais non attendu).
-- Langues : français ivoirien et nouchi.
+- Langue : français simple (phrases courtes), avec tolérance des tournures et mots courants du commerce. Le nouchi n'est pas visé (décision du 04/12/2026) ; une langue locale (dioula ou baoulé) viendra ensuite.
 - 3 intentions : enregistrer une **vente**, enregistrer un **achat/dépense**, demander son **résultat** (jour/semaine/mois).
 - Boucle de confirmation, correction par la voix.
 - Journal de trésorerie simplifié et catégorisation (vente, achat marchandise, dépense pro, dépense perso, épargne).
@@ -30,7 +30,7 @@ Maman Compta est un service conversationnel **vocal** sur WhatsApp. La commerça
 - Pilote de 50 commerçantes.
 
 ### 3.2 Exclus du MVP (backlog)
-Dioula/baoulé (V2), ventes à crédit et dettes (V1.5), gestion de stock chiffrée (V1.5), dossier de crédit automatisé (V1.5), accompagnement formalisation OHADA (V2), paiements Mobile Money, intégrations microfinance, application mobile native, multi-pays.
+Nouchi, dioula/baoulé (V2 ; une langue locale est la prochaine étape après le français simple), ventes à crédit et dettes (V1.5), gestion de stock chiffrée (V1.5), dossier de crédit automatisé (V1.5), accompagnement formalisation OHADA (V2), paiements Mobile Money, intégrations microfinance, application mobile native, multi-pays.
 
 ### 3.3 Hors projet
 Mission d'audit, certification des comptes, octroi ou garantie de crédit, conseil fiscal individualisé.
@@ -40,7 +40,7 @@ Mission d'audit, certification des comptes, octroi ou garantie de crédit, conse
 | ID | Exigence | Prio |
 |----|----------|------|
 | FR-001 | Le système reçoit un message vocal WhatsApp d'une utilisatrice enregistrée | M |
-| FR-002 | Le système transcrit le vocal (français ivoirien, nouchi) | M |
+| FR-002 | Le système transcrit le vocal (français simple, tournures courantes du commerce tolérées) | M |
 | FR-003 | Le système détecte l'intention : vente, achat, dépense, question de résultat, autre | M |
 | FR-004 | Le système extrait montant, quantité, produit, nature, date implicite (« ce matin ») | M |
 | FR-005 | Le système normalise les montants dits (« soixante-quinze mille », « 75 », « pièces ») | M |

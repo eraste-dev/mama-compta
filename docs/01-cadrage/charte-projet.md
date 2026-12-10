@@ -18,7 +18,7 @@ Des millions de femmes du commerce informel ne laissent aucune trace écrite de 
 
 | ID | Objectif | Mesure | Cible | Échéance |
 |----|----------|--------|-------|----------|
-| O1 | Prouver la faisabilité technique | Démo bot vocal FR/nouchi bout en bout | 1 démo fonctionnelle | Fin phase 1 |
+| O1 | Prouver la faisabilité technique | Démo bot vocal en français simple bout en bout | 1 démo fonctionnelle | Fin phase 1 |
 | O2 | Valider l'usage | Commerçantes actives (≥ 3 vocaux/semaine) | ≥ 70 % des 10-15 du pilote éclair | S8 |
 | O3 | Valider la fiabilité | Montants correctement saisis après confirmation | ≥ 90 % | S8 |
 | O4 | Valider l'utilité perçue | Utilisatrices déclarant « je sais combien je gagne » | ≥ 70 % | S8 |
@@ -28,7 +28,7 @@ Des millions de femmes du commerce informel ne laissent aucune trace écrite de 
 > Les cibles sont des hypothèses de travail à confirmer au cadrage.
 
 ## 3. Périmètre (résumé — détail dans `cahier-des-charges.md`)
-- **Dedans :** bot WhatsApp vocal FR + nouchi, journal simplifié, réponses et bilan vocaux, console coach, consentement, pilote de 50 commerçantes d'un marché d'Abidjan.
+- **Dedans :** bot WhatsApp vocal en français simple (nouchi exclu, langue locale ensuite), journal simplifié, réponses et bilan vocaux, console coach, consentement, pilote de 50 commerçantes d'un marché d'Abidjan.
 - **Dehors (MVP) :** dioula/baoulé, dossier de crédit automatisé, formalisation OHADA, intégrations microfinance, application mobile native.
 
 ## 4. Parties prenantes

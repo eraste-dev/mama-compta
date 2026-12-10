@@ -1,0 +1,9 @@
+# Fins de ligne LF pour le code : gofmt refuse le CRLF, qui ferait échouer le lint sous Windows.
+*.go text eol=lf
+go.mod text eol=lf
+go.sum text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.py text eol=lf
+justfile text eol=lf
+Dockerfile text eol=lf

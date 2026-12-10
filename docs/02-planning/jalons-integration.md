@@ -70,7 +70,7 @@ Références : FR/NFR du cahier des charges, `03-specs/features`, `04-qualite/st
   - stockage local derrière le port, consentement actif requis avant tout traitement
 - *C2 Simulateur local + données réalistes* :
   - interface du simulateur (transcription saisie en texte) avec adaptateurs factices
-  - générateur reproductible de données synthétiques (profils de commerces, nouchi, ventes à crédit, erreurs de transcription plausibles, silences)
+  - générateur reproductible de données synthétiques (profils de commerces, français simple et tournures du commerce, ventes à crédit, erreurs de transcription plausibles, silences)
   - scénarios `.feature` exécutés sur le simulateur
   - premier tableau de suivi simple dans le simulateur
 - Critères : parcours vente / correction / résultat qui tournent, tests verts, seuils de qualité respectés
@@ -205,7 +205,7 @@ Exigence du Lead : des données qui permettent de **vraiment tester**. Contraint
 |---|---|
 | Profils de commerces | Vivriers, poisson, tissu, restauration de rue |
 | Façons de dire un montant | « 75 000 », « soixante-quinze mille », « 75 mille », « 75 » seul |
-| Expressions courantes et nouchi | À fournir par le Lead |
+| Expressions courantes du commerce (français simple) | À fournir par le Lead |
 | Dépenses personnelles mélangées au commerce | Transport, repas, tontine |
 | Cas difficiles | Ventes à crédit, retours, remises, jours sans vente |
 | Erreurs de transcription plausibles | « cinquante » ↔ « quinze », mot manquant |
@@ -220,7 +220,7 @@ Le Lead valide le réalisme. Les vraies données du pilote (phase 2), avec conse
 |---|---|
 | Disponibilité des bénévoles en décembre | Charge plafonnée, décisions du Lead seules sur les points bloquants, l'IA écrit le code |
 | Directives du Lead tardives | **Le design des premières vues en dépend : chaque jour de retard est un jour en moins de développement** |
-| STT mal adapté au nouchi, vu tard (30/11) | Repli : transcription corrigée par un humain ; message d'honnêteté dans la démo |
+| STT mal adapté aux montants et tournures locales, vu tard (30/11) | Repli : transcription corrigée par un humain ; message d'honnêteté dans la démo |
 | Aucun « technique » désigné | Bloquant avant le 18/11 ; sinon on réduit à un simulateur sans voix réelle |
 | Périmètre qui grossit | Validation par fonctionnalité ; demandes de changement écrites |
 | Design en continu : dérive de style entre fonctionnalités | Soin particulier sur les premières vues, qui servent de référence aux suivantes |

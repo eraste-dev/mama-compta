@@ -1,0 +1,40 @@
+/**
+ * Envoi d'un vocal : transcription, message ordinaire, puis réponse dite à voix
+ * haute (FR-001, FR-002, FR-010). La confirmation reste celle du texte (FR-007).
+ */
+import { useState, type RefObject } from "react";
+import { transcribe } from "../services/api";
+import { speak } from "../services/speech";
+import type { Reply } from "../types/api";
+import type { Recording, VoiceStep } from "../types/ui";
+
+interface Wiring {
+  recording: RefObject<Recording | null>;
+  send: (text: string) => Promise<Reply | null>;
+  onDone: () => void;
+}
+
+export function useVoiceMessage({ recording, send, onDone }: Wiring) {
+  const [step, setStep] = useState<VoiceStep>("recording");
+
+  async function deliver(current: Recording) {
+    const text = await transcribe(await current.finish());
+    if (!text) return setStep("nothingHeard");
+    const reply = await send(text);
+    if (reply) speak(reply.reply);
+    onDone();
+  }
+
+  const submit = () => {
+    const current = recording.current;
+    if (!current) return;
+    recording.current = null;
+    setStep("sending");
+    deliver(current).catch((error: unknown) => {
+      console.error(error);
+      setStep("failed");
+    });
+  };
+
+  return { step, submit };
+}

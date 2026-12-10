@@ -1,6 +1,6 @@
 # Propositions de stack (non décisionnelles)
 
-Statut : **propositions pour discussion**, pas des ADR. Aucun tarif n'est cité ici : la capacité des services (notamment le nouchi) et leurs prix sont à vérifier avant décision. Toute mention de produit est un *candidat à évaluer*, pas une recommandation ferme.
+Statut : **propositions pour discussion**, pas des ADR. Aucun tarif n'est cité ici : la capacité des services (notamment l'accent ivoirien, puis dioula/baoulé en V2) et leurs prix sont à vérifier avant décision. Toute mention de produit est un *candidat à évaluer*, pas une recommandation ferme.
 
 ## 1. Contraintes qui guident le choix
 | Contrainte | Conséquence |
@@ -9,7 +9,7 @@ Statut : **propositions pour discussion**, pas des ADR. Aucun tarif n'est cité 
 | 8 semaines, dév < 6 semaines | Briques managées, pas de développement sur mesure lourd |
 | Aucun serveur, aucun budget défini | Hébergement cloud managé, paiement à l'usage, coût par utilisatrice à plafonner |
 | Données sensibles (voix, finances, personnes vulnérables) | Région d'hébergement, chiffrement, rétention courte, conformité ARTCI |
-| Nouchi non garanti par les fournisseurs | STT interchangeable, évaluation avant engagement |
+| Accent ivoirien et langues locales non garantis par les fournisseurs | STT interchangeable, évaluation avant engagement |
 | Pilote de 10-15 utilisatrices | Pas besoin de haute disponibilité ni de montée en charge |
 
 ## 2. Architecture logique (indépendante des produits)
@@ -61,7 +61,7 @@ Backend complet (API, file de tâches, console web) développé from scratch.
 | Composant | Candidats | Point de vigilance |
 |---|---|---|
 | Passerelle WhatsApp | API Cloud de Meta en direct ; ou prestataire officiel (BSP) | Délai d'approbation, modèles de messages, coût par message, numéro dédié |
-| STT | Services type Whisper (hébergé), Google, Azure, autres | **Nouchi et français ivoirien : à tester**, coût à la minute, rétention des audios |
+| STT | Services type Whisper (hébergé), Google, Azure, autres | **Français simple à accent ivoirien : à tester**, coût à la minute, rétention des audios |
 | Extraction | LLM via API, avec sortie structurée + règles | Aucun calcul par le LLM ; données minimales ; rétention |
 | TTS | Services avec voix françaises naturelles | Naturel, accent, vitesse lente, licence d'usage |
 | Orchestration | n8n, Make, ou code minimal | Où est hébergé, accès aux secrets, versionnage des flux |

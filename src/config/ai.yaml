@@ -1,0 +1,25 @@
+# Fournisseurs d'IA (docs/05-stack/fournisseurs-ia.md). Redémarrer après modification.
+# Jamais de clé ici : seulement le nom de la variable d'environnement (api_key_env).
+# Transcription des vocaux (FR-002). "rules" : voix désactivée.
+stt:
+  active: whisper
+  providers:
+    whisper:
+      type: openai_compatible
+      base_url: "http://stt:8080/v1" # service Docker local, sans accès à Internet
+      model: small
+llm:
+  active: local # "rules" : sans IA
+  providers:
+    local:
+      type: openai_compatible
+      base_url: "http://host.docker.internal:11434/v1" # Ollama du poste
+      model: "qwen3.5:4b"
+      reasoning_effort: none
+    # Exemple d'API en ligne : les phrases quittent alors la machine (NFR-007, coût NFR-013).
+    # online:
+    #   type: openai_compatible
+    #   base_url: "https://api.example.com/v1"
+    #   model: "nom-du-modele"
+    #   api_key_env: LLM_API_KEY
+    #   external_data: true

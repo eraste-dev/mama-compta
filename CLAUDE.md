@@ -1,6 +1,6 @@
 # Maman Compta — instructions pour l'assistant de code
 
-Comptable IA vocale sur WhatsApp (français ivoirien, nouchi) pour commerçantes non lettrées. Équipe sans développeur : explique simplement, sois prudent, ne fais rien d'irréversible sans accord.
+Comptable IA vocale sur WhatsApp (français simple ; nouchi exclu, langue locale ensuite) pour commerçantes non lettrées. Équipe sans développeur : explique simplement, sois prudent, ne fais rien d'irréversible sans accord.
 
 ## Sources de vérité (à lire avant d'agir)
 - `docs/01-cadrage/cahier-des-charges.md` : exigences FR/NFR
@@ -21,7 +21,8 @@ Comptable IA vocale sur WhatsApp (français ivoirien, nouchi) pour commerçantes
 8 ter. **SOLID + patterns** quand un besoin réel existe (Strategy/Adapter pour fournisseurs, State pour la confirmation, Command + journal en ajout seul, Repository). Nomme le pattern dans la docstring. Pas d'abstraction sans besoin (règle de trois).
 8 quater. **Début de session** : lis `docs/ETAT-DU-PROJET.md` et la spec de la carte seulement. **Fin de session** : mets-le à jour (10 lignes max).
 9. **Identifiants en anglais**, commentaires courts en français.
-10. **Commits** `type: description (FR-xxx)` ; pas de commit sur `main` ; ne committe que si on te le demande.
+10. **Commits** `type: description (FR-xxx)` ; pas de commit sur `main` ; ne committe que si on te le demande. **Jamais de `Co-Authored-By`** ni d'attribution à un outil.
+11. **Avance par lots complets** (plusieurs étapes), en privilégiant qualité du code, tests, docstrings et documents Markdown. Backend en Go (ADR-005, `regles-projet.md` §6.0 ter) ; vouvoiement dans les messages. Préfère une bibliothèque éprouvée à du code maison. **Avant tout travail sur le front**, lis `docs/06-regles-projet/recommandations-interface.md`.
 
 ## Avant de dire « terminé »
 Tests verts, scénarios de la spec passent, pas de secret, diff expliqué simplement, documentation et traçabilité à jour.
