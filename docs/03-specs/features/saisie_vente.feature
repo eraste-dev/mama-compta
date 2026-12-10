@@ -51,3 +51,10 @@ Fonctionnalité: Enregistrer une vente par la voix
     Quand elle envoie un vocal "j'ai vendu 75"
     Alors le système demande "75 mille ou 75 francs ?"
     Et aucune écriture n'est créée avant la réponse
+
+  @FR-003 @FR-007
+  Scénario: Tournure inconnue des règles comprise par le modèle
+    Quand elle dit "j'ai écoulé du poisson pour 2500 francs"
+    Alors le système relit la vente de 2 500 francs et demande confirmation
+    Et aucune écriture n'est créée avant le "oui"
+    Et si le modèle est indisponible, le système demande de répéter

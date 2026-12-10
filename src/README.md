@@ -33,3 +33,18 @@ Au moindre doute (« 75 », deux montants, décimale, « pièces »), le code ne
 - Les phrases de `internal/messages`.
 - Le sens de « pièces » dans un montant (refusé pour l'instant).
 - Réponses acceptées comme « oui » ou « non » : `internal/confirmation`.
+
+## Textes et traduction
+Aucune phrase dans le code. Un fichier par langue :
+- phrases dites à la commerçante : `backend/internal/messages/locales/fr.json` ;
+- libellés de l'interface : `frontend/src/locales/fr.json`.
+
+Les `{variables}` ne se traduisent pas ; un test vérifie que chaque langue les garde toutes.
+Reste à faire pour une seconde langue : choisir la langue par commerçante, et sortir aussi
+le vocabulaire **compris** (`vendu`, `oui`, nombres) de `conversation/`, `confirmation/` et `money/`.
+Si le texte du consentement change, mettre à jour `consentTextVersion`.
+
+## Compréhension par modèle (FR-003)
+
+Réglée dans [config/ai.yaml](config/ai.yaml) ; `active: rules` désactive l'IA. En local, Ollama doit tourner sur le poste avec le modèle indiqué ; s'il est arrêté, l'application fonctionne avec les seules règles. Détails : [fournisseurs-ia.md](../docs/05-stack/fournisseurs-ia.md).
+

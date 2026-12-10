@@ -13,6 +13,11 @@
 - Front : refonte minimaliste (clair/sombre, mobile et PC), vérifiée dans le navigateur ; disposition à bulle + écran d'écoute, tiroir, cartes façon blog Google, page « Nos offres » vide, tiroir épinglable ou en icônes, SimpleBar, saisie voix d'abord, bulle animée, écoute sous la discussion ; accueil « grande question » validé (10/12), dernière itération visuelle conseillée ; voix non comprise ; non committé, pas encore dans Docker.
 - Dépôt GitHub public : push en attente de passage en privé. Relecture par Pascal à faire.
 
+## Ajout du 10/12 (non committé)
+- Salut compris, unité gardée (« 3 sacs de riz »), bilan du mois (FR-012, définition du « reste » à valider), effacement confirmé (FR-019).
+- Textes sortis du code : `locales/fr.json` (API et interface).
+- Reste Must : voix (FR-001/002/010), revue humaine (FR-016), journal conservé au redémarrage.
+
 ## Fait
 - Cadrage complet, jalons v0.2, `features-perimetre.md`, `check-standard.md`, plans et user-cases des sprints S1 et S2.
 - Réponses partielles du Lead (`directives-lead-questionnaire.md`) : vouvoiement, appel par le nom (sans « Maman »), voix paramétrables, phrases normales ; questions de détail en pause jusqu'aux tests.
@@ -33,3 +38,4 @@
 
 ## Prochaine étape
 - Retours sur le design, puis godog et SQLite ; Lead : ADR-005 et phrases.
+- Fournisseurs IA et back-office : étape 1 faite (`src/config/ai.yaml`, Ollama `qwen3.5:4b`, repli règles), non committée ; suite et back-office dans `05-stack/fournisseurs-ia.md`.
