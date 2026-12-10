@@ -95,7 +95,11 @@
   "admin": {
     "brand": "Maman Compta",
     "badge": "Administration",
-    "loginTitle": "Connexion à l'administration",
+    "loginTitle": "Connexion",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "asideKicker": "Comptable vocale sur WhatsApp",
+    "asideTitle": "Chaque vente, chaque dépense, notée par la voix",
     "username": "Identifiant",
     "password": "Mot de passe",
     "signIn": "Se connecter",

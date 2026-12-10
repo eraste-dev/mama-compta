@@ -1,4 +1,4 @@
-/** Marque : une onde de voix dont la silhouette dessine un « M ». Même dessin que public/logo.svg. */
+/** Marque : une onde de voix dont la silhouette dessine un « M ». Même dessin que public/brand/logo.svg. */
 import Box from "@mui/material/Box";
 
 export function Logo({ size = 40 }: { size?: number }) {
