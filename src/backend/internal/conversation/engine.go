@@ -19,7 +19,7 @@ var ErrInvalidMessage = errors.New("message invalide")
 // commerçante et l'état devra être en base.
 type Engine struct {
 	mu       sync.Mutex
-	journal  *entries.Journal
+	journal  Ledger
 	now      func() time.Time
 	sessions map[string]*session
 	// interpreter est facultatif. Son appel se fait sous le verrou : acceptable en
@@ -28,7 +28,7 @@ type Engine struct {
 }
 
 // NewEngine assemble le moteur avec son journal et son horloge.
-func NewEngine(journal *entries.Journal, now func() time.Time) *Engine {
+func NewEngine(journal Ledger, now func() time.Time) *Engine {
 	return &Engine{journal: journal, now: now, sessions: map[string]*session{}}
 }
 
@@ -40,7 +40,10 @@ func (e *Engine) Handle(ctx context.Context, msg Message) (string, error) {
 	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	s := e.session(msg.MerchantID)
+	s, err := e.session(msg.MerchantID)
+	if err != nil {
+		return "", err
+	}
 	if reply, seen := s.replies[msg.ID]; seen {
 		return reply, nil
 	}
@@ -48,7 +51,7 @@ func (e *Engine) Handle(ctx context.Context, msg Message) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	s.replies[msg.ID] = reply
+	s.remember(msg.ID, reply)
 	return reply, nil
 }
 
@@ -67,9 +70,12 @@ func (e *Engine) ConsentOf(merchantID string) (Consent, bool) {
 	return Consent{}, false
 }
 
-func (e *Engine) session(merchantID string) *session {
+func (e *Engine) session(merchantID string) (*session, error) {
 	if e.sessions[merchantID] == nil {
+		if len(e.sessions) >= maxSessions {
+			return nil, ErrTooManySessions
+		}
 		e.sessions[merchantID] = &session{replies: map[string]string{}}
 	}
-	return e.sessions[merchantID]
+	return e.sessions[merchantID], nil
 }

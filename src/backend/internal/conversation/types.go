@@ -51,4 +51,5 @@ type session struct {
 	consentAsked bool
 	proposal     *proposal
 	replies      map[string]string // réponse déjà donnée par identifiant de message
+	replyOrder   []string          // ordre d'arrivée, pour oublier les plus anciennes
 }

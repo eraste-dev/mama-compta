@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"errors"
 	"log/slog"
 	"net/http"
 	"regexp"
@@ -70,6 +71,10 @@ func (config Config) view(active []entries.Entry) journalView {
 
 // fail journalise le détail et ne renvoie qu'un message neutre.
 func fail(c *gin.Context, err error) {
+	if errors.Is(err, conversation.ErrTooManySessions) {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "service saturé"})
+		return
+	}
 	slog.Error("échec du traitement", "error", err)
 	c.JSON(http.StatusInternalServerError, gin.H{"error": "erreur interne"})
 }

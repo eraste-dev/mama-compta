@@ -15,7 +15,7 @@ import (
 func NewRouter(config Config) http.Handler {
 	gin.SetMode(gin.ReleaseMode)
 	router := gin.New()
-	router.Use(gin.Recovery(), localHostOnly, typedOnly, limitBody)
+	router.Use(gin.Recovery(), securityHeaders, localHostOnly, typedOnly, limitBody)
 	router.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	})
