@@ -25,26 +25,34 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
-  # Télécharge une seule fois le modèle Whisper (environ 470 Mo) et vérifie son empreinte.
+  # Télécharge une seule fois les modèles (Whisper, environ 470 Mo, et le détecteur de voix
+  # Silero, moins de 1 Mo) et vérifie leur empreinte SHA-256 à chaque démarrage.
   stt-model:
     image: &whisper ghcr.io/ggml-org/whisper.cpp@sha256:3bfc7b757d5a20c7c956bd9ae460020a0a2d8b059f9b6194d495b65bf99a1ab9
     volumes: ["whisper:/models"]
     command:
       - |
         cd /models
-        sum="1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b  ggml-small.bin"
-        echo "$$sum" | sha256sum -c && exit 0
-        curl -fsSL -o ggml-small.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin
-        echo "$$sum" | sha256sum -c
+        fetch() {
+          echo "$$2  $$1" | sha256sum -c && return 0
+          curl -fsSL -o "$$1" "$$3" && echo "$$2  $$1" | sha256sum -c
+        }
+        fetch ggml-small.bin 1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b \
+          https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin || exit 1
+        fetch ggml-silero-v5.1.2.bin 29940d98d42b91fbd05ce489f3ecf7c72f0a42f027e4875919a28fb4c04ea2cf \
+          https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin || exit 1
 
   # Transcription locale : réseau interne, aucun port publié, audio en mémoire seulement.
+  # --vad : seules les parties parlées sont transcrites, donc le silence et le bruit ne
+  # donnent plus de phrases inventées (FR-002, FR-016).
   stt:
     image: *whisper
     depends_on:
       stt-model: {condition: service_completed_successfully}
     command: >-
       "exec whisper-server -m /models/ggml-small.bin -l fr -t 2 -nt --host 0.0.0.0 --port 8080
-      --inference-path /v1/audio/transcriptions --convert --tmp-dir /tmp"
+      --inference-path /v1/audio/transcriptions --convert --tmp-dir /tmp
+      --vad --vad-model /models/ggml-silero-v5.1.2.bin"
     working_dir: /tmp
     volumes: ["whisper:/models:ro"]
     tmpfs: ["/tmp"]
