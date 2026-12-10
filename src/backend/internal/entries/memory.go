@@ -31,3 +31,11 @@ func (r *MemoryRepository) List(_ context.Context, merchantID string) ([]Entry, 
 	own := slices.Clone(r.entries)
 	return slices.DeleteFunc(own, func(e Entry) bool { return e.MerchantID != merchantID }), nil
 }
+
+// Erase implémente Repository.
+func (r *MemoryRepository) Erase(_ context.Context, merchantID string) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.entries = slices.DeleteFunc(r.entries, func(e Entry) bool { return e.MerchantID == merchantID })
+	return nil
+}

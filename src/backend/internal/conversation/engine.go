@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"mamancompta/internal/entries"
+	"mamancompta/internal/understanding"
 )
 
 // ErrInvalidMessage signale un message sans identifiant ou sans commerçante.
@@ -21,6 +22,9 @@ type Engine struct {
 	journal  *entries.Journal
 	now      func() time.Time
 	sessions map[string]*session
+	// interpreter est facultatif. Son appel se fait sous le verrou : acceptable en
+	// démonstration, à sortir du verrou avant plusieurs commerçantes.
+	interpreter understanding.Interpreter
 }
 
 // NewEngine assemble le moteur avec son journal et son horloge.

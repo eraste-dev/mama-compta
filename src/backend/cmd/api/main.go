@@ -9,9 +9,11 @@ import (
 	"os"
 	"time"
 
+	"mamancompta/internal/config"
 	"mamancompta/internal/conversation"
 	"mamancompta/internal/entries"
 	"mamancompta/internal/httpapi"
+	"mamancompta/internal/understanding"
 )
 
 // Délais bornés pour qu'un client lent ne bloque pas le serveur.
@@ -28,7 +30,7 @@ func main() {
 	server := &http.Server{
 		Addr: cmp.Or(os.Getenv("HTTP_ADDR"), "127.0.0.1:8080"),
 		Handler: httpapi.NewRouter(httpapi.Config{
-			Engine:    conversation.NewEngine(journal, time.Now),
+			Engine:    newEngine(journal),
 			Now:       time.Now,
 			StaticDir: os.Getenv("STATIC_DIR"),
 		}),
@@ -41,4 +43,22 @@ func main() {
 		slog.Error("arrêt du serveur", "error", err)
 		os.Exit(1)
 	}
+}
+
+// newEngine branche le fournisseur décrit par CONFIG_PATH. Une configuration
+// refusée arrête le démarrage plutôt que de fonctionner autrement qu'annoncé.
+func newEngine(journal *entries.Journal) *conversation.Engine {
+	loaded, err := config.Load(os.Getenv("CONFIG_PATH"), os.Getenv)
+	if err != nil {
+		slog.Error("démarrage impossible", "error", err)
+		os.Exit(1)
+	}
+	engine := conversation.NewEngine(journal, time.Now)
+	if p := loaded.Provider; p != nil {
+		engine.UseInterpreter(understanding.NewOpenAICompatible(understanding.Settings{
+			BaseURL: p.BaseURL, Model: p.Model, APIKey: p.APIKey, ReasoningEffort: p.ReasoningEffort,
+		}))
+		slog.Info("compréhension par modèle", "provider", p.Name, "model", p.Model)
+	}
+	return engine
 }

@@ -30,12 +30,19 @@ type Consent struct {
 	MessageID   string
 }
 
+// heard est ce qui a été compris d'une opération, par les règles ou par le modèle.
+type heard struct {
+	kind  entries.Kind
+	label string
+}
+
 // proposal est ce qui attend une réponse : une écriture ou une annulation.
 type proposal struct {
 	pending    confirmation.Pending
 	draft      entries.Draft
 	cancelID   string // non vide : la proposition annule cette écriture
 	needsScale bool   // montant ambigu : « mille » ou « francs » attendu
+	erase      bool   // la proposition efface toutes les données (FR-019)
 }
 
 // session est l'état d'une commerçante. Perdu à l'arrêt tant qu'il n'y a pas de base.

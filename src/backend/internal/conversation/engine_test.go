@@ -96,7 +96,7 @@ func TestSaleIsRecordedOnlyAfterYes(t *testing.T) {
 	}
 	h.expect("oui", "C'est noté")
 	got := h.journal()
-	if len(got) != 1 || got[0].Amount != 75_000 || got[0].Label != "3 riz" || got[0].Kind != entries.Sale {
+	if len(got) != 1 || got[0].Amount != 75_000 || got[0].Label != "3 sacs de riz" || got[0].Kind != entries.Sale {
 		t.Fatalf("journal : %+v", got)
 	}
 }

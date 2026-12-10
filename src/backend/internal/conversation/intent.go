@@ -14,9 +14,14 @@ import (
 var (
 	resultWords = regexp.MustCompile(`gagné|bénéfice|résultat`)
 	cancelLast  = regexp.MustCompile(`annul.*derni`)
-	personal    = regexp.MustCompile(`maison|enfant|école|personnel`)
-	product     = regexp.MustCompile(`(?:\bde |\bdu |\bdes |\bd')(\p{L}+)`)
-	operations  = []struct {
+	erasure     = regexp.MustCompile(`(?:effac|supprim)\p{L}*.*(?:données|informations)`)
+	greeting    = regexp.MustCompile(`^(?:bonjour|bonsoir|salut)\b`)
+	balance     = regexp.MustCompile(`bilan`)
+	unit        = regexp.MustCompile(
+		`\b(sacs?|bidons?|cartons?|kilos?|tas|paniers?|bouteilles?|paquets?|boîtes?) (de |d')`)
+	personal   = regexp.MustCompile(`maison|enfant|école|personnel`)
+	product    = regexp.MustCompile(`(?:\bde |\bdu |\bdes |\bd')(\p{L}+)`)
+	operations = []struct {
 		words *regexp.Regexp
 		kind  entries.Kind
 	}{
@@ -55,14 +60,18 @@ func periodOf(text string) reporting.Period {
 	return reporting.Day
 }
 
-// labelOf résume la quantité et le produit entendus (« 3 riz »).
+// labelOf résume la quantité, l'unité et le produit entendus (« 3 sacs de riz »).
 func labelOf(text string) string {
 	var name string
 	if found := product.FindAllStringSubmatch(text, -1); found != nil {
 		name = found[len(found)-1][1]
 	}
-	if quantity, ok := money.Quantity(text); ok {
-		return strings.TrimSpace(quantity.String() + " " + name)
+	quantity, ok := money.Quantity(text)
+	if !ok {
+		return name
 	}
-	return name
+	if said := unit.FindStringSubmatch(text); said != nil {
+		name = said[1] + " " + said[2] + name
+	}
+	return strings.TrimSpace(quantity.String() + " " + name)
 }

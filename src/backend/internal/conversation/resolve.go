@@ -19,6 +19,9 @@ func (e *Engine) resolve(ctx context.Context, s *session, msg Message) (string, 
 		s.proposal = nil
 		return messages.Repeat, nil
 	}
+	if current.erase {
+		return e.resolveErasure(ctx, s, msg)
+	}
 	if current.needsScale {
 		return e.clarify(s, current, msg.Text), nil
 	}

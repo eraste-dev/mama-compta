@@ -1,0 +1,102 @@
+package conversation
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	"mamancompta/internal/messages"
+	"mamancompta/internal/reporting"
+	"mamancompta/internal/understanding"
+)
+
+// fakeInterpreter remplace le modèle : il compte les appels et rend une réponse fixée.
+type fakeInterpreter struct {
+	result understanding.Interpretation
+	err    error
+	calls  int
+}
+
+func (f *fakeInterpreter) Interpret(context.Context, string) (understanding.Interpretation, error) {
+	f.calls++
+	return f.result, f.err
+}
+
+func interpreted(t *testing.T, fake *fakeInterpreter) *harness {
+	h := consented(t)
+	h.engine.UseInterpreter(fake)
+	return h
+}
+
+func TestUnknownPhrasingIsReadBackBeforeAnyEntry(t *testing.T) {
+	h := interpreted(t, &fakeInterpreter{result: understanding.Interpretation{
+		Intent: understanding.Sale, Product: "poisson"}})
+
+	h.expect("j'ai écoulé du poisson pour 2500 francs", "2 500")
+
+	if entries := h.journal(); len(entries) != 0 {
+		t.Fatalf("écriture sans confirmation : %v", entries)
+	}
+	h.say("oui")
+	if entries := h.journal(); len(entries) != 1 || entries[0].Amount != 2500 {
+		t.Fatalf("journal inattendu : %v", entries)
+	}
+}
+
+func TestRulesAnswerWithoutCallingTheModel(t *testing.T) {
+	fake := &fakeInterpreter{}
+	h := interpreted(t, fake)
+
+	h.say("j'ai vendu du riz à 3000 francs")
+	h.say("oui")
+	h.say("bonjour")
+
+	if fake.calls != 0 {
+		t.Fatalf("%d appels au modèle", fake.calls)
+	}
+}
+
+func TestNothingIsSentToTheModelBeforeConsent(t *testing.T) {
+	fake := &fakeInterpreter{}
+	h := newHarness(t)
+	h.engine.UseInterpreter(fake)
+
+	h.say("j'ai écoulé du poisson pour 2500 francs")
+
+	if fake.calls != 0 {
+		t.Fatal("phrase envoyée au modèle sans accord")
+	}
+}
+
+func TestModelFailureOrDoubtAsksToRepeat(t *testing.T) {
+	for name, fake := range map[string]*fakeInterpreter{
+		"panne":           {err: errors.New("indisponible")},
+		"hors sujet":      {result: understanding.Interpretation{Intent: understanding.Other}},
+		"valeur inconnue": {result: understanding.Interpretation{Intent: "erase"}},
+		"sans montant":    {result: understanding.Interpretation{Intent: understanding.Sale}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			interpreted(t, fake).expect("le marché était calme", messages.Repeat)
+		})
+	}
+}
+
+func TestInventedProductIsNotKept(t *testing.T) {
+	h := interpreted(t, &fakeInterpreter{result: understanding.Interpretation{
+		Intent: understanding.Sale, Product: "diamants"}})
+
+	h.say("j'ai écoulé pour 2500 francs")
+	h.say("oui")
+
+	if label := h.journal()[0].Label; label != "" {
+		t.Fatalf("libellé inventé : %q", label)
+	}
+}
+
+func TestModelCanRecogniseAQuestion(t *testing.T) {
+	h := interpreted(t, &fakeInterpreter{result: understanding.Interpretation{Intent: understanding.Balance}})
+
+	h.expect("comment va mon commerce", messages.Balance(h.emptyBalance()))
+}
+
+func (h *harness) emptyBalance() reporting.Balance { return reporting.MonthlyBalance(nil, h.now) }

@@ -11,11 +11,12 @@ import (
 )
 
 // propose relit une opération sans rien écrire (FR-006, FR-007).
-func (e *Engine) propose(s *session, msg Message, text string) string {
+func (e *Engine) propose(s *session, msg Message, said heard) string {
 	s.proposal = nil
+	text := normalize(msg.Text)
 	draft := entries.Draft{
 		MerchantID: msg.MerchantID, Author: msg.MerchantID,
-		Kind: operationKind(text), Label: labelOf(text),
+		Kind: said.kind, Label: said.label,
 	}
 	amount, err := money.Parse(text)
 	if errors.Is(err, money.ErrAmbiguous) {
@@ -45,6 +46,11 @@ func (e *Engine) proposeCancel(ctx context.Context, s *session, merchantID strin
 	s.proposal = e.newProposal(last.Draft, last.Amount)
 	s.proposal.cancelID = last.ID
 	return messages.ConfirmCancel(last.Kind, last.Amount), nil
+}
+
+// draftFor prépare une écriture au nom de la commerçante elle-même.
+func draftFor(merchantID string) entries.Draft {
+	return entries.Draft{MerchantID: merchantID, Author: merchantID}
 }
 
 func (e *Engine) newProposal(draft entries.Draft, amount money.Amount) *proposal {
