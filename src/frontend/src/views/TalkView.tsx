@@ -1,7 +1,7 @@
 /** La conversation de la commerçante (FR-003, FR-006, FR-007). */
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Answers } from "../components/Answers";
 import { Bubble } from "../components/Bubble";
 import { Composer } from "../components/Composer";
@@ -25,6 +25,7 @@ export function TalkView({ conversation, active, isListening, onListen }: Props)
   useReveal(view, { active, delay: 0.15 });
   const { lines, expects, proposal, isSending, hasFailed, send, ask } = conversation;
   const end = useRef<HTMLDivElement>(null);
+  const [isMute, setMute] = useState(false);
   useEffect(() => {
     // Accolades obligatoires : scrollIntoView retourne une promesse dans les navigateurs récents.
     if (lines.length) end.current?.scrollIntoView?.({ block: "end" });
@@ -48,12 +49,13 @@ export function TalkView({ conversation, active, isListening, onListen }: Props)
         <div ref={end} />
       </ScrollArea>
       {hasFailed && <Alert severity="error">{TEXTS.sendError}</Alert>}
+      {isMute && !isListening && <Alert severity="info">{TEXTS.noVoice}</Alert>}
       {proposal && <ProposalCard key={lines.length} proposal={proposal} />}
       <Answers key={`answers-${lines.length}`} expects={expects} disabled={isSending} onAnswer={(text) => void send(text)} />
       {isListening ? (
-        <VoicePanel onSend={ask} onClose={() => onListen(false)} />
+        <VoicePanel onSend={ask} onClose={() => onListen(false)} onMute={() => setMute(true)} />
       ) : (
-        <Composer disabled={isSending} onSend={send} onVoice={() => onListen(true)} />
+        <Composer disabled={isSending} onSend={send} onVoice={() => { setMute(false); onListen(true); }} />
       )}
     </Box>
   );

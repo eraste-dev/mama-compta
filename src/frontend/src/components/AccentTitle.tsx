@@ -9,11 +9,8 @@ interface Props {
   tone?: "coral" | "ink";
 }
 
-const gradient = {
-  backgroundImage: "linear-gradient(95deg, var(--palette-primary-dark), var(--palette-primary-main))",
-  backgroundClip: "text",
-  color: "transparent",
-};
+// Couleur pleine : un texte en dégradé est décoratif et moins lisible en plein soleil.
+const gradient = { color: "primary.dark" };
 
 const serif = { fontFamily: "'Instrument Serif', serif", fontStyle: "italic", fontWeight: 400, fontSize: "1.12em",
   paddingRight: "0.1em" };

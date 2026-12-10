@@ -110,6 +110,19 @@ describe("conversation", () => {
     expect(screen.getByRole("button", { name: "Oui" })).toBeTruthy();
   });
 
+  it("laisse refuser la question « mille ou francs ? » (FR-005)", async () => {
+    const sent: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      if (url !== "/api/messages") return Response.json(journal);
+      sent.push((JSON.parse(String(init?.body)) as { text: string }).text);
+      return Response.json({ reply: "75 mille ou 75 francs ?", expects: "scale", proposal: null });
+    }));
+    renderApp();
+    type("j'ai vendu 75");
+    fireEvent.click(await screen.findByRole("button", { name: "Non" }));
+    await vi.waitFor(() => expect(sent).toEqual(["j'ai vendu 75", "non"]));
+  });
+
   it("signale l'échec et garde la saisie", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     stubApi(() => new Response("", { status: 500 }));
@@ -269,6 +282,26 @@ describe("vocal", () => {
     await sendVoice();
     expect(await screen.findByText("Je n'ai rien entendu. Recommencez.")).toBeTruthy();
     expect(calls.mock.calls.some(([url]) => url === "/api/messages")).toBe(false);
+  });
+
+  it("permet de réessayer sans rouvrir l'écoute quand le vocal a échoué (FR-001)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    let attempt = 0;
+    const { calls } = openVoice(() =>
+      ++attempt === 1 ? new Response("", { status: 502 }) : Response.json({ text: "J'ai vendu pour 65 000 francs." }));
+    await sendVoice();
+    expect(await screen.findByText(/La voix ne marche pas/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
+    expect(await screen.findByText("Parlez normalement")).toBeTruthy();
+    await sendVoice();
+    expect(await screen.findByText("Vous confirmez ?")).toBeTruthy();
+    expect(calls.mock.calls.filter(([url]) => url === "/api/transcriptions")).toHaveLength(2);
+  });
+
+  it("prévient par écrit quand l'appareil n'a pas de voix pour répondre (FR-010)", async () => {
+    openVoice(() => Response.json({ text: "J'ai vendu pour 65 000 francs." }));
+    await sendVoice();
+    expect(await screen.findByText(/pas de voix sur cet appareil/)).toBeTruthy();
   });
 });
 

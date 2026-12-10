@@ -25,6 +25,11 @@ export function useMicrophone() {
   const [status, setStatus] = useState<MicStatus>("pending");
   const level = useRef<() => number>(() => 0);
   const recording = useRef<Recording | null>(null);
+  const opened = useRef<MediaStream | null>(null);
+  /** Repart sur le même flux : l'autorisation du micro n'est pas redemandée. */
+  const restart = () => {
+    if (opened.current) recording.current = createRecording(opened.current);
+  };
 
   useEffect(() => {
     let isClosed = false;
@@ -38,6 +43,7 @@ export function useMicrophone() {
       };
       // L'autorisation a pu arriver après la fermeture de l'écran.
       if (isClosed) return release();
+      opened.current = stream;
       recording.current = createRecording(stream);
       setStatus("listening");
     }
@@ -51,5 +57,5 @@ export function useMicrophone() {
     };
   }, []);
 
-  return { status, level, recording };
+  return { status, level, recording, restart };
 }

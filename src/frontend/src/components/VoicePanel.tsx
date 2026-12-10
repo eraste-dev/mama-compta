@@ -35,13 +35,15 @@ const messages = {
 interface Props {
   onSend: (text: string) => Promise<Reply | null>;
   onClose: () => void;
+  onMute: () => void;
 }
 
-export function VoicePanel({ onSend, onClose }: Props) {
+export function VoicePanel({ onSend, onClose, onMute }: Props) {
   const view = useRef<HTMLDivElement>(null);
   const [isPaused, setPaused] = useState(false);
-  const { status, level, recording } = useMicrophone();
-  const { step, submit } = useVoiceMessage({ recording, send: onSend, onDone: onClose });
+  const { status, level, recording, restart } = useMicrophone();
+  const { step, submit, retry } = useVoiceMessage({ recording, send: onSend, onDone: onClose, restart, onMute });
+  const canRetry = step === "nothingHeard" || step === "failed";
   const isRecording = status === "listening" && step === "recording";
   const time = useElapsed(isRecording && !isPaused);
   const togglePause = () => {
@@ -61,7 +63,7 @@ export function VoicePanel({ onSend, onClose }: Props) {
         <Typography sx={{ fontSize: "1.5rem", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
           {time}
         </Typography>
-        <VoiceControls isPaused={isPaused} canSend={isRecording} onSend={submit}
+        <VoiceControls isPaused={isPaused} canSend={isRecording} canRetry={canRetry} onSend={submit} onRetry={retry}
           onPause={togglePause} onClose={onClose} />
       </Box>
     </Box>

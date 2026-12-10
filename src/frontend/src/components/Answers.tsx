@@ -41,6 +41,8 @@ export function Answers({ expects, disabled, onAnswer }: Props) {
         [
           { name: TEXTS.thousand, word: ANSWERS.thousand },
           { name: TEXTS.francs, word: ANSWERS.francs },
+          // Sans cette issue, la question piégeait l'utilisatrice jusqu'à son expiration.
+          { name: TEXTS.no, word: ANSWERS.no },
         ].map(({ name, word }) => (
           <Button {...common} sx={quiet} key={name} color="inherit" onClick={() => onAnswer(word)}>
             {name}

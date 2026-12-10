@@ -12,16 +12,20 @@ interface Wiring {
   recording: RefObject<Recording | null>;
   send: (text: string) => Promise<Reply | null>;
   onDone: () => void;
+  /** Repart sur le même micro après un vocal raté. */
+  restart: () => void;
+  /** Appelé quand la réponse n'a pas pu être dite à voix haute. */
+  onMute: () => void;
 }
 
-export function useVoiceMessage({ recording, send, onDone }: Wiring) {
+export function useVoiceMessage({ recording, send, onDone, restart, onMute }: Wiring) {
   const [step, setStep] = useState<VoiceStep>("recording");
 
   async function deliver(current: Recording) {
     const text = await transcribe(await current.finish());
     if (!text) return setStep("nothingHeard");
     const reply = await send(text);
-    if (reply) speak(reply.reply);
+    if (reply && !speak(reply.reply)) onMute();
     onDone();
   }
 
@@ -36,5 +40,10 @@ export function useVoiceMessage({ recording, send, onDone }: Wiring) {
     });
   };
 
-  return { step, submit };
+  const retry = () => {
+    restart();
+    setStep("recording");
+  };
+
+  return { step, submit, retry };
 }
