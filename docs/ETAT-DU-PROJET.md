@@ -3,10 +3,14 @@
 > 10 lignes maximum par mise à jour. Le but : ne pas repartir de zéro et économiser du contexte.
 
 ## Instantané
-- **Date :** 2026-11-25
-- **Phase :** Cadrage terminé, planification en place, maquette en cours (rien de codé)
-- **Stack :** ADR-005 proposé : TypeScript strict, un dépôt (Python si le « technique » préfère) ; à valider
-- **Dépôt Git :** initialisé, branche `main`, 2 commits ; des docs récents restent à committer
+- **Date :** 2026-12-10
+- **Phase :** développement démarré (cœur métier) ; livraison le 15/12
+- **Stack (10/12) :** ADR-005 révisé : Go (Gin) + React/Vite, Python si besoin IA, WhatsApp Cloud API, pilote sur Scalingo proposé ; à valider par le Lead. Détail dans l'ADR.
+- **Dépôt Git :** `main` et `docs/langue-francais-simple` non poussés au distant (dernier état connu).
+
+## Code au 10/12 (branche `feat/FR-005-coeur-metier`, non committé)
+- `src/` (voir `src/README.md`) : cœur Go testé (montants, confirmation, journal, résultat, messages), API `/health`, Docker Compose.
+- Reste : cas d'usage et routes, extraction, godog, SQLite, écran React, voix, consentement. Relecture par Pascal à faire.
 
 ## Fait
 - Cadrage complet, jalons v0.2, `features-perimetre.md`, `check-standard.md`, plans et user-cases des sprints S1 et S2.
@@ -23,8 +27,8 @@
 - Approche « maquette d'abord » : simulateur à adaptateurs factices remplacés port par port ; un vrai vocal par un vrai STT dès J2.
 
 ## Ouvert / bloquant
-- Désignation du « technique » (décide A ou B de l'ADR-005), budget, hébergement, dates du challenge, validation Risk du relevé.
+- Validation de l'ADR-005 par le Lead, budget, hébergement, dates du challenge, validation Risk du relevé.
 - Réaligner la charte (O2-O4) et le cahier des charges (pilote, FR déclassées).
 
 ## Prochaine étape
-- Valider la maquette avec le Lead, valider l'ADR-005, committer les docs en attente, démarrer S1.
+- Cas d'usage + routes, puis écran simulateur React ; faire valider ADR-005 et les phrases par le Lead.
