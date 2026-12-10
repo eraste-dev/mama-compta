@@ -4,7 +4,7 @@ import CloseRounded from "@mui/icons-material/CloseRounded";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import { useRef } from "react";
-import { TEXTS } from "../constants/texts";
+import { ANSWERS, TEXTS } from "../constants/texts";
 import { useReveal } from "../hooks/useReveal";
 import type { Expects } from "../types/api";
 
@@ -29,17 +29,20 @@ export function Answers({ expects, disabled, onAnswer }: Props) {
       {expects === "yes_no" ? (
         <>
           <Button {...common} variant="contained" color="success" startIcon={<CheckRounded />}
-            onClick={() => onAnswer("oui")}>
+            onClick={() => onAnswer(ANSWERS.yes)}>
             {TEXTS.yes}
           </Button>
           <Button {...common} sx={quiet} color="inherit" startIcon={<CloseRounded color="error" />}
-            onClick={() => onAnswer("non")}>
+            onClick={() => onAnswer(ANSWERS.no)}>
             {TEXTS.no}
           </Button>
         </>
       ) : (
-        [TEXTS.thousand, TEXTS.francs].map((name) => (
-          <Button {...common} sx={quiet} key={name} color="inherit" onClick={() => onAnswer(name.toLowerCase())}>
+        [
+          { name: TEXTS.thousand, word: ANSWERS.thousand },
+          { name: TEXTS.francs, word: ANSWERS.francs },
+        ].map(({ name, word }) => (
+          <Button {...common} sx={quiet} key={name} color="inherit" onClick={() => onAnswer(word)}>
             {name}
           </Button>
         ))

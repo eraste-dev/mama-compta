@@ -121,6 +121,22 @@ describe("conversation", () => {
 });
 
 describe("navigation", () => {
+  it("répond « non » à toute question en attente, même sans montant (FR-019)", async () => {
+    const sent: string[] = [];
+    const erase = { reply: "Voulez-vous effacer ?", expects: "yes_no", proposal: null };
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      if (url !== "/api/messages") return Response.json(journal);
+      sent.push((JSON.parse(String(init?.body)) as { text: string }).text);
+      return Response.json(erase);
+    }));
+    renderApp();
+    type("effacez mes données");
+    await screen.findByRole("button", { name: "Oui" });
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Nouvelle conversation" }));
+    await vi.waitFor(() => expect(sent).toEqual(["effacez mes données", "non"]));
+  });
+
   it("cherche une opération notée dans une fenêtre", async () => {
     const entry = (id: string, label: string) => ({ id, kind: "sale", amount: 500, label, recordedAt: "x" });
     const filled = { ...journal, entries: [entry("1", "riz"), entry("2", "huile")] };

@@ -1,6 +1,7 @@
 /** État de la discussion ; aucune règle métier côté écran. */
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { ANSWERS } from "../constants/texts";
 import { sendMessage } from "../services/api";
 import type { Line, Reply } from "../types/api";
 
@@ -30,10 +31,10 @@ export function useConversation(merchantId: string) {
     proposal: last?.proposal ?? null,
     isSending: mutation.isPending,
     hasFailed: mutation.isError,
-    /** Vide l'écran ; un montant en attente est d'abord annulé, jamais gardé caché (FR-007). */
+    /** Vide l'écran ; une question en attente (montant, effacement) reçoit « non » (FR-007, FR-019). */
     reset: async () => {
       try {
-        if (last?.proposal) await mutation.mutateAsync("non");
+        if (last?.expects) await mutation.mutateAsync(ANSWERS.no);
       } catch {
         return; // L'erreur est affichée et la question reste visible.
       }
