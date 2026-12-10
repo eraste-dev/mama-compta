@@ -8,15 +8,11 @@
 - **Stack (10/12) :** ADR-005 révisé : Go (Gin) + React/Vite, Python si besoin IA, WhatsApp Cloud API, pilote sur Scalingo proposé ; à valider par le Lead. Détail dans l'ADR.
 - **Dépôt Git :** `main` et `docs/langue-francais-simple` non poussés au distant (dernier état connu).
 
-## Code au 10/12 (branche `feat/FR-005-coeur-metier`)
-- Cœur Go + parcours texte avec consentement + API : `just check` vert ; parcours complet vérifié (non committé).
-- Front : refonte minimaliste (clair/sombre, mobile et PC), vérifiée dans le navigateur ; disposition à bulle + écran d'écoute, tiroir, cartes façon blog Google, page « Nos offres » vide, tiroir épinglable ou en icônes, SimpleBar, saisie voix d'abord, bulle animée, écoute sous la discussion ; accueil « grande question » validé (10/12), dernière itération visuelle conseillée ; voix non comprise ; non committé, pas encore dans Docker.
-- Dépôt GitHub public : push en attente de passage en privé. Relecture par Pascal à faire.
-
-## Ajout du 10/12 (non committé)
-- Salut compris, unité gardée (« 3 sacs de riz »), bilan du mois (FR-012, définition du « reste » à valider), effacement confirmé (FR-019).
-- Textes sortis du code : `locales/fr.json` (API et interface).
-- Reste Must : voix (FR-001/002/010), revue humaine (FR-016), journal conservé au redémarrage.
+## Code au 10/12 (branche `feat/FR-005-coeur-metier`, 22 commits d'avance sur `origin/main` au dernier contrôle)
+- **Committé :** cœur Go, parcours texte, API, interface, textes en JSON, bilan du mois (FR-012, sens du « reste » à valider), effacement (FR-019), compréhension par modèle (`src/config/ai.yaml`).
+- **Non committé : la voix** (FR-001/002/010) : Whisper `small` local, `/api/transcriptions`, micro dans l'interface. `just check` vert, 16 tests front, chaîne vérifiée par l'API avec des vocaux de synthèse.
+- **Jamais vérifié :** le micro dans un vrai navigateur, avec une vraie voix.
+- Rien n'est poussé : dépôt GitHub public au dernier contrôle, à passer en privé. Relecture par Pascal à faire.
 
 ## Fait
 - Cadrage complet, jalons v0.2, `features-perimetre.md`, `check-standard.md`, plans et user-cases des sprints S1 et S2.
@@ -36,6 +32,9 @@
 - Validation de l'ADR-005 par le Lead, budget, hébergement, dates du challenge, validation Risk du relevé.
 - Réaligner la charte (O2-O4) et le cahier des charges (pilote, FR déclassées).
 
-## Prochaine étape
-- Retours sur le design, puis godog et SQLite ; Lead : ADR-005 et phrases.
-- Fournisseurs IA et back-office : étape 1 faite (`src/config/ai.yaml`, Ollama `qwen3.5:4b`, repli règles), non committée ; suite et back-office dans `05-stack/fournisseurs-ia.md`.
+## Reprise (dans cet ordre)
+1. `just up` (Ollama ouvert), puis `bun run dev` dans `src/frontend` ; ouvrir http://127.0.0.1:5173 (journal vide).
+2. Essayer à voix haute : bonjour, oui, une vente, oui, « combien j'ai gagné ? ». Noter les ratés.
+3. Si c'est bon : commit de la voix.
+4. Ensuite : journal conservé au redémarrage, revue humaine (FR-016), répétition de la démo. godog et back-office après si le temps manque.
+- Attentes : Lead (ADR-005, phrases, FR-028 à 031 du back-office). Détails IA : `05-stack/fournisseurs-ia.md`.
