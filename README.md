@@ -17,7 +17,7 @@ Comptable vocale sur WhatsApp, en français simple, pour des commerçantes non l
 - [Licence](#licence)
 
 ## État du projet
-**En développement.** L'application n'enregistre pas encore une vente de bout en bout.
+**En développement.** Une vente s'enregistre de bout en bout par l'API, en texte ; il n'y a pas encore d'écran.
 
 | Fonction | État |
 |---|---|
@@ -25,8 +25,9 @@ Comptable vocale sur WhatsApp, en français simple, pour des commerçantes non l
 | Confirmation, correction, expiration (FR-006 à FR-008) | Faite, testée |
 | Journal en ajout seul (FR-009, FR-021) | Fait, en mémoire seulement |
 | Résultat jour, semaine, mois (FR-011) | Fait, testé |
-| API | Route `/health` uniquement |
-| Parcours complet, extraction, interface, voix, consentement | À faire |
+| Parcours texte avec consentement (FR-018) | Fait, extraction par mots-clés |
+| API | `/health`, `/api/messages`, journal ([contrat](src/openapi.yaml)) |
+| Interface, voix, stockage durable, extraction par IA | À faire |
 | WhatsApp réel | Phase suivante |
 
 Détail et prochaine étape : [docs/ETAT-DU-PROJET.md](docs/ETAT-DU-PROJET.md).
