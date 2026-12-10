@@ -59,11 +59,32 @@ func (o *OpenAICompatible) Transcribe(ctx context.Context, audio Audio) (string,
 	return heardOrEmpty(strings.TrimSpace(answer.Text)), nil
 }
 
-// heardOrEmpty retourne "" quand le texte n'a ni lettre ni chiffre : sur un silence,
-// Whisper rend « ... », qui n'est pas une phrase dite.
+// subtitleArtifacts sont des phrases que Whisper recopie de ses données de sous-titres
+// quand il n'entend pas de parole.
+var subtitleArtifacts = []string{"sous-titrage", "sous-titres", "merci d'avoir regardé", "abonnez-vous"}
+
+// heardOrEmpty retourne "" quand le texte n'est pas une phrase dite : ni lettre ni chiffre
+// (« ... » sur un silence), annotation entre * [ ou ( comme « *Musique* », ou artefact de
+// sous-titres. Le serveur filtre déjà (--suppress-nst, VAD) ; ceci est une seconde barrière.
 func heardOrEmpty(text string) string {
 	if strings.IndexFunc(text, func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }) < 0 {
 		return ""
 	}
+	lower := strings.ToLower(strings.ReplaceAll(text, "’", "'"))
+	if isAnnotation(lower) {
+		return ""
+	}
+	for _, artifact := range subtitleArtifacts {
+		if strings.Contains(lower, artifact) {
+			return ""
+		}
+	}
 	return text
+}
+
+// isAnnotation reconnaît un texte entièrement entouré de * [] ou ().
+func isAnnotation(text string) bool {
+	pairs := map[byte]byte{'*': '*', '[': ']', '(': ')'}
+	closing, ok := pairs[text[0]]
+	return ok && text[len(text)-1] == closing
 }

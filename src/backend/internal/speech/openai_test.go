@@ -86,3 +86,26 @@ func TestTranscribeKeepsShortRealAnswers(t *testing.T) {
 }
 
 func strconvQuote(s string) string { return strconv.Quote(s) }
+
+// Whisper invente parfois des annotations de sous-titres sur du bruit : ce n'est pas une phrase dite.
+func TestTranscribeDropsSubtitleArtifacts(t *testing.T) {
+	for _, said := range []string{
+		" *Musique de fin*", "[Musique]", "(applaudissements)",
+		"Sous-titrage Société Radio-Canada", "Merci d'avoir regardé cette vidéo !", "Abonnez-vous à la chaîne",
+	} {
+		subject := answering(t, http.StatusOK, `{"text":`+strconvQuote(said)+`}`, nil)
+
+		if text, err := subject.Transcribe(context.Background(), sample); err != nil || text != "" {
+			t.Fatalf("%q → %q %v", said, text, err)
+		}
+	}
+}
+
+func TestTranscribeKeepsSentencesWithParenthesesInTheMiddle(t *testing.T) {
+	said := "J'ai vendu du riz (cinq sacs) pour 5000 francs"
+	subject := answering(t, http.StatusOK, `{"text":`+strconvQuote(said)+`}`, nil)
+
+	if text, _ := subject.Transcribe(context.Background(), sample); text != said {
+		t.Fatalf("%q", text)
+	}
+}
