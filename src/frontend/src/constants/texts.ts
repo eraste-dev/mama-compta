@@ -6,6 +6,8 @@ import fr from "../locales/fr.json";
 
 export const TEXTS = fr.interface;
 export const KIND_NAMES = fr.kinds;
+/** Libellés du back-office (FR-028). */
+export const ADMIN = fr.admin;
 /** Mots envoyés à l'API par les boutons : ceux que l'API comprend dans cette langue. */
 export const ANSWERS = fr.answers;
 

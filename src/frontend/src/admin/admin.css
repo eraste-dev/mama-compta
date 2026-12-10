@@ -1,0 +1,4 @@
+/* Feuille du back-office : une seule police, aucun fond décoratif. */
+@import '@fontsource-variable/dm-sans';
+
+html, body, #root { height: 100%; }
