@@ -66,6 +66,10 @@ Mission d'audit, certification des comptes, octroi ou garantie de crédit, conse
 | FR-025 | Mode démo : rejouer en direct le journal et le compte de résultat sur grand écran | M |
 | FR-026 | Génération du relevé d'activité sur 6 mois, avec mention explicite « non audité » | S (V1.5) |
 | FR-027 | Fonctionnement multilingue dioula/baoulé | W (V2) |
+| FR-028 | Un administrateur authentifié (identifiant et mot de passe) choisit le fournisseur actif de chaque rôle (compréhension, transcription) parmi ceux décrits dans le fichier de configuration | S |
+| FR-029 | Un administrateur enregistre une clé API dans le back-office, ensuite jamais réaffichée. **Reporté** : les clés restent des variables d'environnement, aucune clé ne transite ni n'est stockée par l'application | W (V1.5) |
+| FR-030 | Avant d'activer un fournisseur, l'administrateur le teste (connexion et réponse attendue sur une phrase fictive) ; un fournisseur hors de la machine demande en plus un accord explicite (NFR-007) | S |
+| FR-031 | Chaque connexion, test et changement de fournisseur est journalisé en ajout seul : qui, quoi, quand, sans clé ni phrase | S |
 
 ## 5. Exigences non fonctionnelles
 

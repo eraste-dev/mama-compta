@@ -12,8 +12,9 @@
 - **Committé :** cœur Go, parcours texte, API, interface, textes en JSON, bilan du mois (FR-012, sens du « reste » à valider), effacement (FR-019), compréhension par modèle (`src/config/ai.yaml`).
 - **Voix committée, pas encore essayée au micro** (FR-001/002/010) : Whisper `small` local, `/api/transcriptions`, micro dans l'interface. `just check` vert, 16 tests front, chaîne vérifiée par l'API avec des vocaux de synthèse.
 - **Jamais vérifié :** le micro dans un vrai navigateur, avec une vraie voix.
-- **Revue du 10/12, corrections non committées** (tests et lint verts) : « non » ferme « mille ou francs ? » ; vocal raté → bouton Réessayer ; réponse non dite signalée ; en-têtes de sécurité (CSP…) ; plafonds mémoire ; journal en fichier (`JOURNAL_PATH`, volume `journal`) ; ports `Ledger` et `Dialogue` ; texte en dégradé et dégradé du micro retirés.
+- **Revue du 10/12, corrections committées** (tests et lint verts) : « non » ferme « mille ou francs ? » ; vocal raté → bouton Réessayer ; réponse non dite signalée ; en-têtes de sécurité (CSP…) ; plafonds mémoire ; journal en fichier (`JOURNAL_PATH`, volume `journal`) ; ports `Ledger` et `Dialogue` ; texte en dégradé et dégradé du micro retirés.
 - **Reste de la revue :** auth du canal avant WhatsApp (S1), consentement non conservé au redémarrage (sessions en mémoire), appel au modèle sous verrou (S5), fond à halos et halo du micro gardés (choix de maquette), `route.go` en `switch` de regex.
+- **Back-office (FR-028, 030, 031), non committé** : `/admin` (second point d'entrée Vite, style Docker), connexion identifiant + mot de passe bcrypt (`ADMIN_PASSWORD_HASH`, voir `src/.env.example`), test puis activation à chaud, journal d'audit. FR-029 (saisie de clé) reportée. Essayé dans Edge : connexion, liste, test, journal OK.
 - Rien n'est poussé : dépôt GitHub public au dernier contrôle, à passer en privé. Relecture par Pascal à faire.
 
 ## Fait

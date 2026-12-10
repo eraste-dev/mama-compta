@@ -61,6 +61,31 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Journal" }
+  # Back-office (FR-028, FR-030, FR-031) : présent seulement si ADMIN_PASSWORD_HASH est défini.
+  # Session par cookie HttpOnly SameSite=Strict (mc_admin) ; toute écriture d'une autre origine est refusée (403).
+  /api/admin/login:
+    post:
+      summary: Ouvre une session (5 échecs de suite bloquent 5 minutes)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [username, password], properties: { username: { type: string, maxLength: 64 }, password: { type: string, maxLength: 72 } } } } } }
+      responses: { "200": { description: Session ouverte }, "401": { description: Identifiant ou mot de passe incorrect }, "429": { description: Connexion bloquée } }
+  /api/admin/logout:
+    post: { summary: Ferme la session, responses: { "200": { description: Session fermée } } }
+  /api/admin/session:
+    get: { summary: Administrateur connecté, responses: { "200": { description: "{ actor }" }, "401": { description: Non authentifié } } }
+  /api/admin/providers:
+    get: { summary: Fournisseurs par rôle (llm, stt), jamais de clé, responses: { "200": { description: Liste }, "401": { description: Non authentifié } } }
+  /api/admin/providers/test:
+    post:
+      summary: Teste un fournisseur du fichier de configuration (phrase ou silence fictifs)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [role, name], properties: { role: { type: string }, name: { type: string } } } } } }
+      responses: { "200": { description: "{ ok, latencyMs, detail: ok | unreachable | unexpected }" }, "404": { description: unknown_provider }, "409": { description: key_missing } }
+  /api/admin/providers/activate:
+    post:
+      summary: Active un fournisseur ; exige un test récent (15 min) et, hors de la machine, acceptsExternalData
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [role, name], properties: { role: { type: string }, name: { type: string }, acceptsExternalData: { type: boolean } } } } } }
+      responses: { "200": { description: Liste mise à jour }, "404": { description: unknown_provider }, "409": { description: "not_tested | consent_required | key_missing" } }
+  /api/admin/events:
+    get: { summary: Journal d'audit, du plus récent au plus ancien, responses: { "200": { description: Événements } } }
 components:
   schemas:
     Result:
