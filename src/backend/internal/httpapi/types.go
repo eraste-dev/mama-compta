@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"mamancompta/internal/admin"
 	"mamancompta/internal/conversation"
 	"mamancompta/internal/entries"
 	"mamancompta/internal/speech"
@@ -21,11 +22,28 @@ type Dialogue interface {
 
 var _ Dialogue = (*conversation.Engine)(nil)
 
+// Administration est ce que l'API attend du back-office (principes D et I de SOLID).
+//
+// Pattern : Port (côté consommateur), satisfait par *admin.Backoffice.
+type Administration interface {
+	Login(user, password string) (string, error)
+	Logout(token string) error
+	Actor(token string) (string, bool)
+	Providers() []admin.RoleView
+	Test(ctx context.Context, role, name, actor string) (admin.TestResult, error)
+	Activate(ctx context.Context, req admin.Activation, actor string) error
+	Events() []admin.Event
+}
+
+var _ Administration = (*admin.Backoffice)(nil)
+
 // Config regroupe ce dont le routeur a besoin.
 type Config struct {
 	Engine    Dialogue
 	Now       func() time.Time
 	StaticDir string // interface compilée ; vide : aucune
+	// Administration est facultative ; nil : pas de back-office, ses adresses répondent 404.
+	Administration Administration
 	// Transcriber est facultatif ; nil : la voix répond « non configurée ».
 	Transcriber speech.Transcriber
 }

@@ -12,6 +12,11 @@ services:
       CONFIG_PATH: /config/ai.yaml
       # Journal conservé entre deux démarrages (FR-009) ; `docker compose down -v` l'efface.
       JOURNAL_PATH: /data/journal.jsonl
+      # Back-office (FR-028) : sans ADMIN_PASSWORD_HASH, il n'existe pas. Voir .env.example.
+      ADMIN_USER: "${ADMIN_USER:-admin}"
+      ADMIN_PASSWORD_HASH: "${ADMIN_PASSWORD_HASH:-}"
+      SETTINGS_PATH: /data/settings.json
+      AUDIT_PATH: /data/audit.jsonl
       # Clé d'une API en ligne, lue dans l'environnement du poste si elle existe.
       LLM_API_KEY: "${LLM_API_KEY:-}"
     volumes: ["./config:/config:ro", "journal:/data"]
