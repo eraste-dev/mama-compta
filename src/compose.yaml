@@ -3,7 +3,7 @@ name: maman-compta
 
 services:
   api:
-    build: ./backend
+    build: .
     ports:
       # Boucle locale uniquement : rien n'est exposé sur le réseau.
       - "127.0.0.1:8080:8080"

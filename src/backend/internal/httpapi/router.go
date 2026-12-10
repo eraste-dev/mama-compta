@@ -1,20 +1,29 @@
 // Package httpapi expose l'application en HTTP. Aucune règle métier ici.
+//
+// L'API n'a pas d'authentification : elle ne doit être joignable que depuis le poste.
 package httpapi
 
 import (
 	"net/http"
+	"path/filepath"
 
 	"github.com/gin-gonic/gin"
 )
 
-// NewRouter construit les routes. Seule /health existe tant que les cas d'usage manquent.
-// Le journal d'accès de Gin est écarté : il écrit l'adresse des appelants.
-func NewRouter() http.Handler {
+// NewRouter construit les routes. Le journal d'accès de Gin est écarté : il écrit
+// l'adresse des appelants et les identifiants.
+func NewRouter(config Config) http.Handler {
 	gin.SetMode(gin.ReleaseMode)
 	router := gin.New()
-	router.Use(gin.Recovery())
+	router.Use(gin.Recovery(), localHostOnly, jsonOnly, limitBody)
 	router.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	})
+	router.POST("/api/messages", config.postMessage)
+	router.GET("/api/merchants/:merchantId/journal", config.getJournal)
+	if config.StaticDir != "" {
+		router.StaticFile("/", filepath.Join(config.StaticDir, "index.html"))
+		router.Static("/assets", filepath.Join(config.StaticDir, "assets"))
+	}
 	return router
 }

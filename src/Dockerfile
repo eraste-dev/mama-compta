@@ -1,9 +1,10 @@
-# Compilation puis image minimale sans shell, exécutée sans droits d'administrateur.
+# API seule, dans une image minimale sans droits d'administrateur.
+# L'interface sera ajoutée ici quand le front sera choisi.
 FROM golang:1.27 AS build
 WORKDIR /app
-COPY go.mod go.sum ./
+COPY backend/go.mod backend/go.sum ./
 RUN go mod download
-COPY . .
+COPY backend/ .
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /api ./cmd/api
 
 FROM gcr.io/distroless/static-debian12:nonroot

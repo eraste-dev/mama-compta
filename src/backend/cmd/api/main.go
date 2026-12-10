@@ -3,11 +3,14 @@ package main
 
 import (
 	"cmp"
+	"crypto/rand"
 	"log/slog"
 	"net/http"
 	"os"
 	"time"
 
+	"mamancompta/internal/conversation"
+	"mamancompta/internal/entries"
 	"mamancompta/internal/httpapi"
 )
 
@@ -17,11 +20,18 @@ const (
 	ioTimeout     = 30 * time.Second
 )
 
-// main écoute sur HTTP_ADDR, par défaut la seule boucle locale.
+// main assemble les dépendances (point d'assemblage unique) et écoute sur HTTP_ADDR,
+// par défaut la seule boucle locale. STATIC_DIR désigne l'interface compilée.
 func main() {
+	journal := entries.NewJournal(entries.NewMemoryRepository(),
+		entries.Sources{Now: time.Now, NewID: rand.Text})
 	server := &http.Server{
-		Addr:              cmp.Or(os.Getenv("HTTP_ADDR"), "127.0.0.1:8080"),
-		Handler:           httpapi.NewRouter(),
+		Addr: cmp.Or(os.Getenv("HTTP_ADDR"), "127.0.0.1:8080"),
+		Handler: httpapi.NewRouter(httpapi.Config{
+			Engine:    conversation.NewEngine(journal, time.Now),
+			Now:       time.Now,
+			StaticDir: os.Getenv("STATIC_DIR"),
+		}),
 		ReadHeaderTimeout: headerTimeout,
 		ReadTimeout:       ioTimeout,
 		WriteTimeout:      ioTimeout,
