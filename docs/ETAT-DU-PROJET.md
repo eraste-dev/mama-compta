@@ -8,9 +8,9 @@
 - **Stack (10/12) :** ADR-005 révisé : Go (Gin) + React/Vite, Python si besoin IA, WhatsApp Cloud API, pilote sur Scalingo proposé ; à valider par le Lead. Détail dans l'ADR.
 - **Dépôt Git :** `main` et `docs/langue-francais-simple` non poussés au distant (dernier état connu).
 
-## Code au 10/12 (branche `feat/FR-005-coeur-metier`, 22 commits d'avance sur `origin/main` au dernier contrôle)
+## Code au 10/12 (branche `feat/FR-005-coeur-metier`, 25 commits d'avance sur `origin/main` au dernier contrôle)
 - **Committé :** cœur Go, parcours texte, API, interface, textes en JSON, bilan du mois (FR-012, sens du « reste » à valider), effacement (FR-019), compréhension par modèle (`src/config/ai.yaml`).
-- **Non committé : la voix** (FR-001/002/010) : Whisper `small` local, `/api/transcriptions`, micro dans l'interface. `just check` vert, 16 tests front, chaîne vérifiée par l'API avec des vocaux de synthèse.
+- **Voix committée, pas encore essayée au micro** (FR-001/002/010) : Whisper `small` local, `/api/transcriptions`, micro dans l'interface. `just check` vert, 16 tests front, chaîne vérifiée par l'API avec des vocaux de synthèse.
 - **Jamais vérifié :** le micro dans un vrai navigateur, avec une vraie voix.
 - Rien n'est poussé : dépôt GitHub public au dernier contrôle, à passer en privé. Relecture par Pascal à faire.
 
@@ -35,6 +35,6 @@
 ## Reprise (dans cet ordre)
 1. `just up` (Ollama ouvert), puis `bun run dev` dans `src/frontend` ; ouvrir http://127.0.0.1:5173 (journal vide).
 2. Essayer à voix haute : bonjour, oui, une vente, oui, « combien j'ai gagné ? ». Noter les ratés.
-3. Si c'est bon : commit de la voix.
+3. Corriger les ratés, puis committer les corrections.
 4. Ensuite : journal conservé au redémarrage, revue humaine (FR-016), répétition de la démo. godog et back-office après si le temps manque.
 - Attentes : Lead (ADR-005, phrases, FR-028 à 031 du back-office). Détails IA : `05-stack/fournisseurs-ia.md`.
