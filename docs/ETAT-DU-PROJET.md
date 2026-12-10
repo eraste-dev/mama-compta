@@ -16,6 +16,7 @@
 - **Reste de la revue :** auth du canal avant WhatsApp (S1), consentement non conservé au redémarrage (sessions en mémoire), appel au modèle sous verrou (S5), fond à halos et halo du micro gardés (choix de maquette), `route.go` en `switch` de regex.
 - **Back-office (FR-028, 030, 031), non committé** : `/admin` (second point d'entrée Vite, style Docker), connexion identifiant + mot de passe bcrypt (`ADMIN_PASSWORD_HASH`, voir `src/.env.example`), test puis activation à chaud, journal d'audit. FR-029 (saisie de clé) reportée. Essayé dans Edge : connexion, liste, test, journal OK.
 - **Après le test voix du 10/12, non committé :** sans montant, on demande « Quel est le montant ? » ; présent reconnu (« je vends ») ; « ... » de Whisper = rien entendu. **Amorce Whisper essayée puis retirée** : elle fait inventer des phrases sur un silence (« Oui. »). **VAD Silero activé** (`--vad`, modèle vérifié par SHA-256 dans `stt-model`) : silence et bruit ne donnent plus rien, voix de synthèse (même bruitée) et « oui »/« non » toujours comprises ; à confirmer avec une vraie voix.
+- **Anti-inventions (10/12) :** `--suppress-nst` + filtre Go (annotations `*…*`, « sous-titres… ») ; bandeau « pas de voix » corrigé (voix du navigateur préchargées). Modèles comparés : `small` gardé (`base` plus bruyant, `medium` 20 s/phrase). Erreurs notées dans `04-qualite/lecons-apprises.md`. Ouvert : hash admin du `.env` tronqué (API lancée sans back-office).
 - Rien n'est poussé : dépôt GitHub public au dernier contrôle, à passer en privé. Relecture par Pascal à faire.
 
 ## Fait
