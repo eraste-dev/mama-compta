@@ -3,6 +3,9 @@ export type Screen = "talk" | "follow" | "voice" | "pricing";
 
 export type MicStatus = "pending" | "listening" | "unavailable";
 
+/** Avancement d'un vocal. */
+export type VoiceStep = "recording" | "sending" | "nothingHeard" | "failed";
+
 /** Réglages d'une entrée animée : `active` la rejoue quand l'écran redevient visible. */
 export interface RevealOptions {
   active?: boolean;
@@ -25,4 +28,11 @@ export interface MenuProps {
   screen: Screen;
   onChange: (screen: Screen) => void;
   onNewChat: () => void;
+}
+
+/** Un enregistrement en cours. */
+export interface Recording {
+  setPaused: (isPaused: boolean) => void;
+  /** Termine et retourne le son ; l'objet ne sert plus ensuite. */
+  finish: () => Promise<Blob>;
 }

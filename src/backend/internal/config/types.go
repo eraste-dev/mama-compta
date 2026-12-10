@@ -4,10 +4,11 @@ package config
 
 // Config est la configuration validée.
 type Config struct {
-	Provider *Provider // nil : règles seules, aucune IA
+	Provider *Provider // compréhension ; nil : règles seules
+	STT      *Provider // transcription ; nil : voix désactivée
 }
 
-// Provider est le fournisseur de compréhension actif, clé résolue.
+// Provider est un fournisseur actif, clé résolue.
 type Provider struct {
 	Name            string
 	BaseURL         string
@@ -17,10 +18,14 @@ type Provider struct {
 }
 
 type file struct {
-	LLM struct {
-		Active    string           `yaml:"active"`
-		Providers map[string]entry `yaml:"providers"`
-	} `yaml:"llm"`
+	LLM section `yaml:"llm"`
+	STT section `yaml:"stt"`
+}
+
+// section décrit un rôle : ses fournisseurs possibles et celui qui est actif.
+type section struct {
+	Active    string           `yaml:"active"`
+	Providers map[string]entry `yaml:"providers"`
 }
 
 // entry n'a volontairement aucun champ pour la clé : seul son nom de variable.

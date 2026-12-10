@@ -13,6 +13,7 @@ import (
 	"mamancompta/internal/conversation"
 	"mamancompta/internal/entries"
 	"mamancompta/internal/httpapi"
+	"mamancompta/internal/speech"
 	"mamancompta/internal/understanding"
 )
 
@@ -25,15 +26,9 @@ const (
 // main assemble les dépendances (point d'assemblage unique) et écoute sur HTTP_ADDR,
 // par défaut la seule boucle locale. STATIC_DIR désigne l'interface compilée.
 func main() {
-	journal := entries.NewJournal(entries.NewMemoryRepository(),
-		entries.Sources{Now: time.Now, NewID: rand.Text})
 	server := &http.Server{
-		Addr: cmp.Or(os.Getenv("HTTP_ADDR"), "127.0.0.1:8080"),
-		Handler: httpapi.NewRouter(httpapi.Config{
-			Engine:    newEngine(journal),
-			Now:       time.Now,
-			StaticDir: os.Getenv("STATIC_DIR"),
-		}),
+		Addr:              cmp.Or(os.Getenv("HTTP_ADDR"), "127.0.0.1:8080"),
+		Handler:           httpapi.NewRouter(routerConfig(loadConfig())),
 		ReadHeaderTimeout: headerTimeout,
 		ReadTimeout:       ioTimeout,
 		WriteTimeout:      ioTimeout,
@@ -45,16 +40,38 @@ func main() {
 	}
 }
 
-// newEngine branche le fournisseur décrit par CONFIG_PATH. Une configuration
-// refusée arrête le démarrage plutôt que de fonctionner autrement qu'annoncé.
-func newEngine(journal *entries.Journal) *conversation.Engine {
+// loadConfig lit CONFIG_PATH. Une configuration refusée arrête le démarrage plutôt
+// que de fonctionner autrement qu'annoncé.
+func loadConfig() config.Config {
 	loaded, err := config.Load(os.Getenv("CONFIG_PATH"), os.Getenv)
 	if err != nil {
 		slog.Error("démarrage impossible", "error", err)
 		os.Exit(1)
 	}
+	return loaded
+}
+
+func routerConfig(loaded config.Config) httpapi.Config {
+	journal := entries.NewJournal(entries.NewMemoryRepository(),
+		entries.Sources{Now: time.Now, NewID: rand.Text})
+	router := httpapi.Config{
+		Engine:    newEngine(journal, loaded.Provider),
+		Now:       time.Now,
+		StaticDir: os.Getenv("STATIC_DIR"),
+	}
+	if p := loaded.STT; p != nil {
+		router.Transcriber = speech.NewOpenAICompatible(speech.Settings{
+			BaseURL: p.BaseURL, Model: p.Model, APIKey: p.APIKey,
+		})
+		slog.Info("transcription activée", "provider", p.Name, "model", p.Model)
+	}
+	return router
+}
+
+// newEngine branche le modèle de compréhension s'il est configuré.
+func newEngine(journal *entries.Journal, p *config.Provider) *conversation.Engine {
 	engine := conversation.NewEngine(journal, time.Now)
-	if p := loaded.Provider; p != nil {
+	if p != nil {
 		engine.UseInterpreter(understanding.NewOpenAICompatible(understanding.Settings{
 			BaseURL: p.BaseURL, Model: p.Model, APIKey: p.APIKey, ReasoningEffort: p.ReasoningEffort,
 		}))

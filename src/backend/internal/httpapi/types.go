@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"mamancompta/internal/conversation"
+	"mamancompta/internal/speech"
 )
 
 // Config regroupe ce dont le routeur a besoin.
@@ -11,6 +12,8 @@ type Config struct {
 	Engine    *conversation.Engine
 	Now       func() time.Time
 	StaticDir string // interface compilée ; vide : aucune
+	// Transcriber est facultatif ; nil : la voix répond « non configurée ».
+	Transcriber speech.Transcriber
 }
 
 // messageRequest est le corps de POST /api/messages (voir openapi.yaml).
@@ -50,4 +53,9 @@ type replyView struct {
 type proposalView struct {
 	Kind   string `json:"kind"`
 	Amount int64  `json:"amount"`
+}
+
+// transcriptionView est la réponse de POST /api/transcriptions.
+type transcriptionView struct {
+	Text string `json:"text"`
 }

@@ -16,7 +16,7 @@ setup:
 
 # Démarre l'application en local (http://127.0.0.1:8080)
 up:
-    {{compose}} up --build -d --wait api
+    {{compose}} up --build -d --wait api stt
 
 # Arrête l'application
 down:

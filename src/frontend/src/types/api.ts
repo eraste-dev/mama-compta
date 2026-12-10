@@ -16,6 +16,7 @@ export const replySchema = z.object({
   expects: z.enum(["", "yes_no", "scale"]),
   proposal: z.object({ kind, amount: z.number().int() }).nullable(),
 });
+export const transcriptionSchema = z.object({ text: z.string() });
 export const journalSchema = z.object({
   entries: z.array(entry),
   day: result,

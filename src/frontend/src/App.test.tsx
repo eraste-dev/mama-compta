@@ -221,3 +221,54 @@ describe("navigation", () => {
     await vi.waitFor(() => expect(stop).toHaveBeenCalled());
   });
 });
+
+describe("vocal", () => {
+  class FakeRecorder {
+    mimeType = "audio/webm;codecs=opus";
+    state = "inactive";
+    ondataavailable: ((event: { data: Blob }) => void) | null = null;
+    onstop: (() => void) | null = null;
+    start() { this.state = "recording"; }
+    pause() { this.state = "paused"; }
+    resume() { this.state = "recording"; }
+    stop() {
+      this.state = "inactive";
+      this.ondataavailable?.({ data: new Blob(["son"], { type: this.mimeType }) });
+      this.onstop?.();
+    }
+  }
+
+  function openVoice(transcription: () => Response) {
+    const stop = vi.fn();
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop }] }) } });
+    vi.stubGlobal("MediaRecorder", FakeRecorder);
+    const calls = vi.fn(async (url: string, _init?: RequestInit) => {
+      if (url === "/api/transcriptions") return transcription();
+      return Response.json(url === "/api/messages" ? proposal : journal);
+    });
+    vi.stubGlobal("fetch", calls);
+    renderApp();
+    fireEvent.click(screen.getByRole("button", { name: "Parler" }));
+    return { calls, stop };
+  }
+
+  const sendVoice = async () => fireEvent.click(await screen.findByRole("button", { name: "Envoyer le vocal" }));
+
+  it("envoie le vocal, affiche ce qui a été entendu puis la réponse (FR-001, FR-002)", async () => {
+    const { calls, stop } = openVoice(() => Response.json({ text: "J'ai vendu pour 65 000 francs." }));
+    await sendVoice();
+    expect(await screen.findByText("J'ai vendu pour 65 000 francs.")).toBeTruthy();
+    expect(await screen.findByText("Vous confirmez ?")).toBeTruthy();
+    const upload = calls.mock.calls.find(([url]) => url === "/api/transcriptions");
+    expect(upload?.[1]?.headers).toEqual({ "Content-Type": "audio/webm" });
+    expect(stop).toHaveBeenCalled();
+  });
+
+  it("le dit et n'envoie aucun message quand rien n'est entendu (FR-016)", async () => {
+    const { calls } = openVoice(() => Response.json({ text: "" }));
+    await sendVoice();
+    expect(await screen.findByText("Je n'ai rien entendu. Recommencez.")).toBeTruthy();
+    expect(calls.mock.calls.some(([url]) => url === "/api/messages")).toBe(false);
+  });
+});
+

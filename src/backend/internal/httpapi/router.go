@@ -15,11 +15,12 @@ import (
 func NewRouter(config Config) http.Handler {
 	gin.SetMode(gin.ReleaseMode)
 	router := gin.New()
-	router.Use(gin.Recovery(), localHostOnly, jsonOnly, limitBody)
+	router.Use(gin.Recovery(), localHostOnly, typedOnly, limitBody)
 	router.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	})
 	router.POST("/api/messages", config.postMessage)
+	router.POST(transcriptionPath, config.postTranscription)
 	router.GET("/api/merchants/:merchantId/journal", config.getJournal)
 	if config.StaticDir != "" {
 		router.StaticFile("/", filepath.Join(config.StaticDir, "index.html"))

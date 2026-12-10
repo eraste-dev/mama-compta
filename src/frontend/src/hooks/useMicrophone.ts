@@ -1,9 +1,11 @@
 /**
- * Niveau sonore du micro pour dessiner l'onde. Rien n'est enregistré ni envoyé,
- * et le micro est coupé dès que l'écran est quitté.
+ * Micro d'un vocal (FR-001) : niveau sonore pour l'onde et enregistrement en mémoire.
+ * Rien n'est envoyé sans l'appui sur « envoyer », et le micro est coupé dès que
+ * l'écran est quitté.
  */
 import { useEffect, useRef, useState } from "react";
-import type { MicStatus } from "../types/ui";
+import { createRecording } from "../services/recording";
+import type { MicStatus, Recording } from "../types/ui";
 
 /** Écoute le volume du flux ; retourne la fonction qui libère l'analyse. */
 function meter(stream: MediaStream, read: { current: () => number }) {
@@ -22,6 +24,7 @@ function meter(stream: MediaStream, read: { current: () => number }) {
 export function useMicrophone() {
   const [status, setStatus] = useState<MicStatus>("pending");
   const level = useRef<() => number>(() => 0);
+  const recording = useRef<Recording | null>(null);
 
   useEffect(() => {
     let isClosed = false;
@@ -34,8 +37,9 @@ export function useMicrophone() {
         stopMeter();
       };
       // L'autorisation a pu arriver après la fermeture de l'écran.
-      if (isClosed) release();
-      else setStatus("listening");
+      if (isClosed) return release();
+      recording.current = createRecording(stream);
+      setStatus("listening");
     }
     open().catch((error: unknown) => {
       console.warn("Micro indisponible", error);
@@ -47,5 +51,5 @@ export function useMicrophone() {
     };
   }, []);
 
-  return { status, level };
+  return { status, level, recording };
 }

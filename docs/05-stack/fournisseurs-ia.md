@@ -1,6 +1,6 @@
 # Fournisseurs d'IA : possibilités, configuration, back-office
 
-Statut au 10/12/2026 : **étape 1 réalisée** (§9). Le reste est une proposition à valider. Exigences liées : FR-002, FR-003, FR-010, NFR-005, NFR-007, NFR-013, NFR-014.
+Statut au 10/12/2026 : **étapes 1 et 2 réalisées** (§9, §10). Le reste est une proposition à valider. Exigences liées : FR-002, FR-003, FR-010, NFR-005, NFR-007, NFR-013, NFR-014.
 
 ## 1. Principe
 
@@ -108,3 +108,16 @@ Dix phrases fictives, une seule passe, modèle déjà chargé.
 - **Premier appel après 5 minutes d'inactivité** : le chargement peut dépasser 20 s, l'application fait alors répéter. Avant une démo, définir `OLLAMA_KEEP_ALIVE` sur le poste ou envoyer une phrase de chauffe.
 - Les modèles Ollama en `:cloud` s'exécutent à distance : refusés sans `external_data: true`.
 - Refaire la mesure : `docker compose -f src/compose.yaml run --rm -e EVAL_BASE_URL=... -e EVAL_MODEL=... -e EVAL_REASONING=none test go test -count=1 -run EvaluateModel -v ./internal/understanding`
+
+## 10. Voix en local (étape 2, 10/12)
+
+Image officielle whisper.cpp (empreinte figée dans `compose.yaml`), sur processeur pour laisser la carte au modèle de compréhension.
+
+| Modèle Whisper | Six phrases de synthèse | Délai (2 processeurs) |
+|---|---|---|
+| `small` (retenu) | toutes justes | environ 5 s |
+| `large-v3-turbo` compressé | toutes justes | environ 36 s |
+
+Une voix de synthèse n'a ni bruit de marché ni accent : la précision réelle reste inconnue (NFR-003). Un silence peut produire un texte inventé ; la confirmation (FR-007) empêche toute écriture.
+
+Si la transcription passe un jour en ligne, l'audio partira **avant** le consentement (le « oui » est lui-même un vocal) : à traiter avant de l'autoriser.

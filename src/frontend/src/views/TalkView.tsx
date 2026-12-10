@@ -23,7 +23,7 @@ interface Props {
 export function TalkView({ conversation, active, isListening, onListen }: Props) {
   const view = useRef<HTMLDivElement>(null);
   useReveal(view, { active, delay: 0.15 });
-  const { lines, expects, proposal, isSending, hasFailed, send } = conversation;
+  const { lines, expects, proposal, isSending, hasFailed, send, ask } = conversation;
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // Accolades obligatoires : scrollIntoView retourne une promesse dans les navigateurs récents.
@@ -51,7 +51,7 @@ export function TalkView({ conversation, active, isListening, onListen }: Props)
       {proposal && <ProposalCard key={lines.length} proposal={proposal} />}
       <Answers key={`answers-${lines.length}`} expects={expects} disabled={isSending} onAnswer={(text) => void send(text)} />
       {isListening ? (
-        <VoicePanel onClose={() => onListen(false)} />
+        <VoicePanel onSend={ask} onClose={() => onListen(false)} />
       ) : (
         <Composer disabled={isSending} onSend={send} onVoice={() => onListen(true)} />
       )}

@@ -11,8 +11,9 @@ import (
 // openAICompatible est le seul adaptateur écrit à ce jour.
 const openAICompatible = "openai_compatible"
 
-// localHosts désigne la machine elle-même, y compris vue depuis un conteneur.
-var localHosts = []string{"localhost", "127.0.0.1", "::1", "host.docker.internal"}
+// localHosts désigne la machine elle-même, y compris vue depuis un conteneur ;
+// « stt » est le service de transcription de compose.yaml, sans accès à Internet.
+var localHosts = []string{"localhost", "127.0.0.1", "::1", "host.docker.internal", "stt"}
 
 // validate protège les données : tout envoi hors de la machine doit être déclaré
 // (NFR-007) et chiffré (NFR-005).

@@ -43,6 +43,8 @@ export function useConversation(merchantId: string) {
     },
     /** Retourne false si l'envoi a échoué, pour ne pas effacer la saisie. */
     send: (text: string) => mutation.mutateAsync(text).then(() => true, () => false),
+    /** Comme send, mais rend la réponse pour la dire ; null si l'envoi a échoué. */
+    ask: (text: string) => mutation.mutateAsync(text).catch(() => null),
   };
 }
 

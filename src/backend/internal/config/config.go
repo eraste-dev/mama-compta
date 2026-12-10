@@ -29,23 +29,36 @@ func parse(data []byte, getenv func(string) string) (Config, error) {
 	if err := yaml.UnmarshalWithOptions(data, &f, yaml.Strict()); err != nil {
 		return Config{}, fmt.Errorf("configuration invalide : %w", err)
 	}
-	name := f.LLM.Active
-	if name == "" || name == rules {
-		return Config{}, nil
+	llm, err := resolve(f.LLM, getenv)
+	if err != nil {
+		return Config{}, fmt.Errorf("llm : %w", err)
 	}
-	chosen, ok := f.LLM.Providers[name]
+	stt, err := resolve(f.STT, getenv)
+	if err != nil {
+		return Config{}, fmt.Errorf("stt : %w", err)
+	}
+	return Config{Provider: llm, STT: stt}, nil
+}
+
+// resolve valide le fournisseur actif d'un rôle ; nil si le rôle est désactivé.
+func resolve(s section, getenv func(string) string) (*Provider, error) {
+	name := s.Active
+	if name == "" || name == rules {
+		return nil, nil
+	}
+	chosen, ok := s.Providers[name]
 	if !ok {
-		return Config{}, fmt.Errorf("fournisseur actif %q non décrit", name)
+		return nil, fmt.Errorf("fournisseur actif %q non décrit", name)
 	}
 	if err := validate(chosen); err != nil {
-		return Config{}, fmt.Errorf("fournisseur %q : %w", name, err)
+		return nil, fmt.Errorf("fournisseur %q : %w", name, err)
 	}
 	provider := &Provider{Name: name, BaseURL: chosen.BaseURL, Model: chosen.Model,
 		ReasoningEffort: chosen.ReasoningEffort}
 	if chosen.APIKeyEnv != "" {
 		if provider.APIKey = getenv(chosen.APIKeyEnv); provider.APIKey == "" {
-			return Config{}, fmt.Errorf("variable d'environnement %s vide", chosen.APIKeyEnv)
+			return nil, fmt.Errorf("variable d'environnement %s vide", chosen.APIKeyEnv)
 		}
 	}
-	return Config{Provider: provider}, nil
+	return provider, nil
 }

@@ -31,6 +31,27 @@ paths:
                     type: [object, "null"]
                     properties: { kind: { type: string }, amount: { type: integer } }
         "400": { description: Requête invalide }
+  /api/transcriptions:
+    post:
+      description: Transcrit un vocal brut, sans le conserver (FR-001, FR-002). 2 Mio au plus.
+      requestBody:
+        required: true
+        content:
+          audio/webm: {}
+          audio/ogg: {}
+          audio/mp4: {}
+          audio/wav: {}
+      responses:
+        "200":
+          description: Texte entendu, vide si rien n'est audible
+          content:
+            application/json:
+              schema: { type: object, properties: { text: { type: string } } }
+        "400": { description: Vocal vide }
+        "413": { description: Vocal trop long }
+        "415": { description: Format refusé }
+        "502": { description: Transcription indisponible }
+        "503": { description: Voix non configurée }
   /api/merchants/{merchantId}/journal:
     get:
       parameters: [{ name: merchantId, in: path, required: true, schema: { type: string } }]

@@ -1,5 +1,13 @@
 # Fournisseurs d'IA (docs/05-stack/fournisseurs-ia.md). Redémarrer après modification.
 # Jamais de clé ici : seulement le nom de la variable d'environnement (api_key_env).
+# Transcription des vocaux (FR-002). "rules" : voix désactivée.
+stt:
+  active: whisper
+  providers:
+    whisper:
+      type: openai_compatible
+      base_url: "http://stt:8080/v1" # service Docker local, sans accès à Internet
+      model: small
 llm:
   active: local # "rules" : sans IA
   providers:
