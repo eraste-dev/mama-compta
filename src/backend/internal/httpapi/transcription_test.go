@@ -60,3 +60,12 @@ func TestTranscriptionRefusals(t *testing.T) {
 		})
 	}
 }
+
+// FR-028 : « sans IA » choisi au back-office, la voix répond comme si elle n'était pas configurée.
+func TestDisabledTranscriptionAnswers503(t *testing.T) {
+	response := upload(fakeTranscriber{err: speech.ErrDisabled}, "audio/webm", "son")
+
+	if response.Code != http.StatusServiceUnavailable {
+		t.Fatalf("code : %d", response.Code)
+	}
+}

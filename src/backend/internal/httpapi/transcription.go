@@ -30,6 +30,10 @@ func (config Config) postTranscription(c *gin.Context) {
 	}
 	text, err := config.Transcriber.Transcribe(c.Request.Context(),
 		speech.Audio{Data: data, Type: c.ContentType()})
+	if errors.Is(err, speech.ErrDisabled) {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "voix non configurée"})
+		return
+	}
 	if err != nil {
 		slog.Error("échec de la transcription", "error", err)
 		c.JSON(http.StatusBadGateway, gin.H{"error": "transcription indisponible"})

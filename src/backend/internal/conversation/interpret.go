@@ -27,7 +27,10 @@ var (
 
 // UseInterpreter branche un modèle pour les phrases que les règles ne comprennent
 // pas (FR-003). Sans appel, seules les règles s'appliquent.
+// Le changement est possible à chaud, depuis le back-office (FR-028) ; nil retire le modèle.
 func (e *Engine) UseInterpreter(interpreter understanding.Interpreter) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
 	e.interpreter = interpreter
 }
 

@@ -2,19 +2,33 @@
 // fournisseur ne soit écrit en dur. Voir docs/05-stack/fournisseurs-ia.md.
 package config
 
+// Rôles de l'IA et valeur « sans IA ».
+const (
+	RoleLLM = "llm"
+	RoleSTT = "stt"
+	Rules   = "rules"
+)
+
 // Config est la configuration validée.
 type Config struct {
 	Provider *Provider // compréhension ; nil : règles seules
 	STT      *Provider // transcription ; nil : voix désactivée
+	// Catalog liste, par rôle et par nom, tous les fournisseurs décrits et valides : ce sont
+	// les seuls que le back-office peut activer (FR-028).
+	Catalog map[string][]Provider
+	// Active donne le nom du fournisseur actif par rôle, ou Rules.
+	Active map[string]string
 }
 
-// Provider est un fournisseur actif, clé résolue.
+// Provider est un fournisseur décrit dans le fichier, clé résolue si elle existe.
 type Provider struct {
 	Name            string
 	BaseURL         string
 	Model           string
 	APIKey          string
 	ReasoningEffort string
+	ExternalData    bool // les phrases quittent la machine
+	KeyMissing      bool // variable d'environnement de la clé vide : ni test ni activation
 }
 
 type file struct {

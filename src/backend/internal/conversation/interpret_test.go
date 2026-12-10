@@ -100,3 +100,11 @@ func TestModelCanRecogniseAQuestion(t *testing.T) {
 }
 
 func (h *harness) emptyBalance() reporting.Balance { return reporting.MonthlyBalance(nil, h.now) }
+
+// FR-028 : retirer le modèle à chaud ramène aux règles seules.
+func TestRemovingTheInterpreterFallsBackToRules(t *testing.T) {
+	h := consented(t)
+	h.engine.UseInterpreter(&fakeInterpreter{})
+	h.engine.UseInterpreter(nil)
+	h.expect("blabla incompréhensible", "répéter")
+}
