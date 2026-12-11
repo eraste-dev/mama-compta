@@ -9,6 +9,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"mamancompta/internal/admin"
+	"mamancompta/internal/review"
 )
 
 const sessionSeconds = 8 * 60 * 60 // le cookie vit plus que l'inactivité tolérée, qui reste la limite réelle
@@ -37,6 +38,9 @@ var refusals = []struct {
 	{admin.ErrKeyMissing, http.StatusConflict, "key_missing"},
 	{admin.ErrNotTested, http.StatusConflict, "not_tested"},
 	{admin.ErrConsentRequired, http.StatusConflict, "consent_required"},
+	{review.ErrNotFound, http.StatusNotFound, "not_found"},
+	{review.ErrAlreadyDone, http.StatusConflict, "already_done"},
+	{review.ErrInvalidText, http.StatusBadRequest, "invalid_text"},
 }
 
 // mountAdmin ajoute les routes du back-office. Sans administration configurée, elles
@@ -60,6 +64,7 @@ func (config Config) mountAdmin(router *gin.Engine) {
 	guarded.GET("/events", func(c *gin.Context) {
 		c.JSON(http.StatusOK, config.Administration.Events())
 	})
+	config.mountReviews(guarded)
 }
 
 func (config Config) login(c *gin.Context) {

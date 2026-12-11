@@ -25,6 +25,8 @@ type Engine struct {
 	// interpreter est facultatif. Son appel se fait sous le verrou : acceptable en
 	// démonstration, à sortir du verrou avant plusieurs commerçantes.
 	interpreter understanding.Interpreter
+	// reviewer est facultatif : sans lui, un message douteux fait seulement répéter.
+	reviewer Reviewer
 }
 
 // NewEngine assemble le moteur avec son journal et son horloge.
@@ -47,7 +49,7 @@ func (e *Engine) Handle(ctx context.Context, msg Message) (string, error) {
 	if reply, seen := s.replies[msg.ID]; seen {
 		return reply, nil
 	}
-	reply, err := e.route(ctx, s, msg)
+	reply, err := e.dispatch(ctx, s, msg)
 	if err != nil {
 		return "", err
 	}

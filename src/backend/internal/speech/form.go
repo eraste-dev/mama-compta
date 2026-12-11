@@ -36,7 +36,10 @@ func (o *OpenAICompatible) fill(form *multipart.Writer, audio Audio) error {
 	if _, err := file.Write(audio.Data); err != nil {
 		return err
 	}
-	fields := map[string]string{"model": o.settings.Model, "language": language, "response_format": "json"}
+	// verbose_json : les segments portent le score de confiance lu pour FR-016.
+	fields := map[string]string{
+		"model": o.settings.Model, "language": language, "response_format": "verbose_json",
+	}
 	for name, value := range fields {
 		if err := form.WriteField(name, value); err != nil {
 			return err

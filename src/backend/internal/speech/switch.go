@@ -24,12 +24,12 @@ func (s *Switch) Set(t Transcriber) {
 }
 
 // Transcribe implémente Transcriber.
-func (s *Switch) Transcribe(ctx context.Context, audio Audio) (string, error) {
+func (s *Switch) Transcribe(ctx context.Context, audio Audio) (Transcript, error) {
 	s.mu.RLock()
 	current := s.current
 	s.mu.RUnlock()
 	if current == nil {
-		return "", ErrDisabled
+		return Transcript{}, ErrDisabled
 	}
 	return current.Transcribe(ctx, audio)
 }

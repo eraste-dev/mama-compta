@@ -17,6 +17,8 @@ services:
       ADMIN_PASSWORD_HASH: "${ADMIN_PASSWORD_HASH:-}"
       SETTINGS_PATH: /data/settings.json
       AUDIT_PATH: /data/audit.jsonl
+      # File de revue humaine des vocaux mal compris (FR-016) : du texte, jamais d'audio.
+      REVIEW_PATH: /data/reviews.jsonl
       # Clé d'une API en ligne, lue dans l'environnement du poste si elle existe.
       LLM_API_KEY: "${LLM_API_KEY:-}"
     volumes: ["./config:/config:ro", "journal:/data"]

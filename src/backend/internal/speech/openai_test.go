@@ -40,9 +40,9 @@ func TestTranscribeSendsTheAudioInFrench(t *testing.T) {
 		}
 	})
 
-	text, err := subject.Transcribe(context.Background(), sample)
+	got, err := subject.Transcribe(context.Background(), sample)
 
-	if err != nil || text != "Bonjour." {
+	if text := got.Text; err != nil || text != "Bonjour." {
 		t.Fatalf("%q %v", text, err)
 	}
 }
@@ -67,9 +67,9 @@ func TestTranscribeTreatsPunctuationOnlyAsNothingHeard(t *testing.T) {
 	for _, said := range []string{" ...\n", "…", " . ", "-", ""} {
 		subject := answering(t, http.StatusOK, `{"text":`+strconvQuote(said)+`}`, nil)
 
-		text, err := subject.Transcribe(context.Background(), sample)
+		got, err := subject.Transcribe(context.Background(), sample)
 
-		if err != nil || text != "" {
+		if text := got.Text; err != nil || text != "" {
 			t.Fatalf("%q → %q %v", said, text, err)
 		}
 	}
@@ -79,8 +79,8 @@ func TestTranscribeKeepsShortRealAnswers(t *testing.T) {
 	for _, said := range []string{"Oui.", "Non", "50"} {
 		subject := answering(t, http.StatusOK, `{"text":`+strconvQuote(said)+`}`, nil)
 
-		if text, _ := subject.Transcribe(context.Background(), sample); text != said {
-			t.Fatalf("%q → %q", said, text)
+		if got, _ := subject.Transcribe(context.Background(), sample); got.Text != said {
+			t.Fatalf("%q → %q", said, got.Text)
 		}
 	}
 }
@@ -95,8 +95,8 @@ func TestTranscribeDropsSubtitleArtifacts(t *testing.T) {
 	} {
 		subject := answering(t, http.StatusOK, `{"text":`+strconvQuote(said)+`}`, nil)
 
-		if text, err := subject.Transcribe(context.Background(), sample); err != nil || text != "" {
-			t.Fatalf("%q → %q %v", said, text, err)
+		if got, err := subject.Transcribe(context.Background(), sample); err != nil || got.Text != "" {
+			t.Fatalf("%q → %q %v", said, got.Text, err)
 		}
 	}
 }
@@ -105,7 +105,42 @@ func TestTranscribeKeepsSentencesWithParenthesesInTheMiddle(t *testing.T) {
 	said := "J'ai vendu du riz (cinq sacs) pour 5000 francs"
 	subject := answering(t, http.StatusOK, `{"text":`+strconvQuote(said)+`}`, nil)
 
-	if text, _ := subject.Transcribe(context.Background(), sample); text != said {
-		t.Fatalf("%q", text)
+	if got, _ := subject.Transcribe(context.Background(), sample); got.Text != said {
+		t.Fatalf("%q", got.Text)
+	}
+}
+
+// FR-016 : la confiance se lit dans les segments ; la demande les réclame (verbose_json).
+func TestTranscribeAsksForSegments(t *testing.T) {
+	subject := answering(t, http.StatusOK, `{"text":"Bonjour."}`, func(r *http.Request) {
+		if r.FormValue("response_format") != "verbose_json" {
+			t.Fatalf("format : %q", r.FormValue("response_format"))
+		}
+	})
+
+	_, _ = subject.Transcribe(context.Background(), sample)
+}
+
+func TestTranscribeFlagsLowConfidence(t *testing.T) {
+	cases := map[string]struct {
+		body     string
+		doubtful bool
+	}{
+		"confiant":         {`{"text":"Oui.","segments":[{"avg_logprob":-0.2},{"avg_logprob":-0.4}]}`, false},
+		"douteux":          {`{"text":"Oui.","segments":[{"avg_logprob":-1.4},{"avg_logprob":-1.2}]}`, true},
+		"moyenne":          {`{"text":"Oui.","segments":[{"avg_logprob":-0.1},{"avg_logprob":-1.7}]}`, false},
+		"sans segments":    {`{"text":"Oui."}`, false},
+		"rien entendu":     {`{"text":"...","segments":[{"avg_logprob":-3}]}`, false},
+		"limite exacte":    {`{"text":"Oui.","segments":[{"avg_logprob":-1.0}]}`, false},
+		"juste en dessous": {`{"text":"Oui.","segments":[{"avg_logprob":-1.01}]}`, true},
+	}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			got, err := answering(t, http.StatusOK, c.body, nil).Transcribe(context.Background(), sample)
+
+			if err != nil || got.Doubtful != c.doubtful {
+				t.Fatalf("%+v %v", got, err)
+			}
+		})
 	}
 }

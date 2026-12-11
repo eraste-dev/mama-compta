@@ -28,7 +28,7 @@ func (config Config) postTranscription(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "requête invalide"})
 		return
 	}
-	text, err := config.Transcriber.Transcribe(c.Request.Context(),
+	transcript, err := config.Transcriber.Transcribe(c.Request.Context(),
 		speech.Audio{Data: data, Type: c.ContentType()})
 	if errors.Is(err, speech.ErrDisabled) {
 		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "voix non configurée"})
@@ -39,5 +39,5 @@ func (config Config) postTranscription(c *gin.Context) {
 		c.JSON(http.StatusBadGateway, gin.H{"error": "transcription indisponible"})
 		return
 	}
-	c.JSON(http.StatusOK, transcriptionView{Text: text})
+	c.JSON(http.StatusOK, transcriptionView{Text: transcript.Text, Doubtful: transcript.Doubtful})
 }

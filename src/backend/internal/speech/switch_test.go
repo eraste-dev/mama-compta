@@ -8,18 +8,20 @@ import (
 
 type fixed string
 
-func (f fixed) Transcribe(context.Context, Audio) (string, error) { return string(f), nil }
+func (f fixed) Transcribe(context.Context, Audio) (Transcript, error) {
+	return Transcript{Text: string(f)}, nil
+}
 
 // FR-028 : on change de fournisseur sans redémarrer.
 func TestSwitchDelegatesToTheCurrentTranscriber(t *testing.T) {
 	var s Switch
 	s.Set(fixed("un"))
-	if got, _ := s.Transcribe(context.Background(), Audio{}); got != "un" {
-		t.Fatalf("%q", got)
+	if got, _ := s.Transcribe(context.Background(), Audio{}); got.Text != "un" {
+		t.Fatalf("%q", got.Text)
 	}
 	s.Set(fixed("deux"))
-	if got, _ := s.Transcribe(context.Background(), Audio{}); got != "deux" {
-		t.Fatalf("%q", got)
+	if got, _ := s.Transcribe(context.Background(), Audio{}); got.Text != "deux" {
+		t.Fatalf("%q", got.Text)
 	}
 }
 

@@ -7,6 +7,7 @@ import (
 	"mamancompta/internal/admin"
 	"mamancompta/internal/conversation"
 	"mamancompta/internal/entries"
+	"mamancompta/internal/review"
 	"mamancompta/internal/speech"
 )
 
@@ -37,6 +38,17 @@ type Administration interface {
 
 var _ Administration = (*admin.Backoffice)(nil)
 
+// Reviews est ce que l'API attend de la file de revue humaine (FR-016, FR-020, FR-021).
+//
+// Pattern : Port (côté consommateur), satisfait par *review.Queue.
+type Reviews interface {
+	Pending() []review.Item
+	Resolve(ctx context.Context, id, corrected, actor string) error
+	Reject(ctx context.Context, id, actor string) error
+}
+
+var _ Reviews = (*review.Queue)(nil)
+
 // Config regroupe ce dont le routeur a besoin.
 type Config struct {
 	Engine    Dialogue
@@ -44,6 +56,9 @@ type Config struct {
 	StaticDir string // interface compilée ; vide : aucune
 	// Administration est facultative ; nil : pas de back-office, ses adresses répondent 404.
 	Administration Administration
+	// Reviews est facultative et n'a de sens qu'avec le back-office : sans l'un des deux,
+	// ses adresses répondent 404.
+	Reviews Reviews
 	// Transcriber est facultatif ; nil : la voix répond « non configurée ».
 	Transcriber speech.Transcriber
 }
@@ -53,6 +68,7 @@ type messageRequest struct {
 	MerchantID string `json:"merchantId" binding:"required"`
 	MessageID  string `json:"messageId" binding:"required,max=64"`
 	Text       string `json:"text" binding:"required,max=500"`
+	Doubtful   bool   `json:"doubtful"` // FR-016 : la transcription doute d'elle-même
 }
 
 type entryView struct {
@@ -89,5 +105,6 @@ type proposalView struct {
 
 // transcriptionView est la réponse de POST /api/transcriptions.
 type transcriptionView struct {
-	Text string `json:"text"`
+	Text     string `json:"text"`
+	Doubtful bool   `json:"doubtful"` // FR-016 : la conversation décide de la revue
 }

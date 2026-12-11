@@ -27,7 +27,9 @@ func (config Config) postMessage(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "requête invalide"})
 		return
 	}
-	msg := conversation.Message{ID: body.MessageID, MerchantID: body.MerchantID, Text: body.Text}
+	msg := conversation.Message{
+		ID: body.MessageID, MerchantID: body.MerchantID, Text: body.Text, Doubtful: body.Doubtful,
+	}
 	reply, err := config.Engine.Handle(c.Request.Context(), msg)
 	if err != nil {
 		fail(c, err)

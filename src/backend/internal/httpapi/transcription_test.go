@@ -12,12 +12,13 @@ import (
 )
 
 type fakeTranscriber struct {
-	text string
-	err  error
+	text     string
+	doubtful bool
+	err      error
 }
 
-func (f fakeTranscriber) Transcribe(context.Context, speech.Audio) (string, error) {
-	return f.text, f.err
+func (f fakeTranscriber) Transcribe(context.Context, speech.Audio) (speech.Transcript, error) {
+	return speech.Transcript{Text: f.text, Doubtful: f.doubtful}, f.err
 }
 
 func upload(transcriber speech.Transcriber, contentType, body string) *httptest.ResponseRecorder {
@@ -33,7 +34,7 @@ func upload(transcriber speech.Transcriber, contentType, body string) *httptest.
 func TestTranscriptionReturnsTheText(t *testing.T) {
 	response := upload(fakeTranscriber{text: "bonjour"}, "audio/webm;codecs=opus", "son")
 
-	if response.Code != http.StatusOK || response.Body.String() != `{"text":"bonjour"}` {
+	if response.Code != http.StatusOK || response.Body.String() != `{"text":"bonjour","doubtful":false}` {
 		t.Fatalf("%d %s", response.Code, response.Body)
 	}
 }
@@ -67,5 +68,14 @@ func TestDisabledTranscriptionAnswers503(t *testing.T) {
 
 	if response.Code != http.StatusServiceUnavailable {
 		t.Fatalf("code : %d", response.Code)
+	}
+}
+
+// FR-016 : le doute de la transcription est transmis tel quel ; c'est la conversation qui décide.
+func TestTranscriptionPassesTheDoubtOn(t *testing.T) {
+	response := upload(fakeTranscriber{text: "bonjour", doubtful: true}, "audio/webm", "son")
+
+	if response.Body.String() != `{"text":"bonjour","doubtful":true}` {
+		t.Fatalf("%s", response.Body)
 	}
 }

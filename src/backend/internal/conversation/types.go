@@ -21,6 +21,9 @@ type Message struct {
 	ID         string // identifiant du canal, contre les doublons
 	MerchantID string
 	Text       string
+	// Doubtful : la transcription doute d'elle-même (FR-016). Le message ne sert alors à
+	// rien d'autre qu'à une revue humaine : il ne confirme ni n'écrit jamais.
+	Doubtful bool
 }
 
 // Consent trace l'accord oral (FR-018).
@@ -57,4 +60,5 @@ type session struct {
 	proposal     *proposal
 	replies      map[string]string // réponse déjà donnée par identifiant de message
 	replyOrder   []string          // ordre d'arrivée, pour oublier les plus anciennes
+	unclear      int               // « répétez » de suite, remis à zéro dès qu'on comprend (FR-016)
 }
