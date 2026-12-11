@@ -22,6 +22,18 @@ export function Results({ journal }: { journal: Journal }) {
           </Box>
         );
       })}
+      {/* Le reste dû n'est pas un gain : il se dit à part, en toutes lettres (FR-034). */}
+      {journal.toCollect > 0 && <Owed label={TEXTS.owedToYou} amount={journal.toCollect} />}
+      {journal.toPay > 0 && <Owed label={TEXTS.youOwe} amount={journal.toPay} />}
+    </Box>
+  );
+}
+
+function Owed({ label, amount }: { label: string; amount: number }) {
+  return (
+    <Box data-reveal sx={{ gridColumn: "1 / -1", px: 2.5, py: 1.5, borderRadius: "24px", border: 1, borderColor: "divider" }}>
+      <Typography variant="body2">{label}</Typography>
+      <Typography sx={{ fontWeight: 700 }}>{formatFrancs(amount)}</Typography>
     </Box>
   );
 }

@@ -13,7 +13,7 @@ export const ANSWERS = fr.answers;
 
 export const PERIODS = (["day", "week", "month"] as const).map((key) => ({ key, name: fr.periods[key] }));
 
-export const STARTERS = (["hello", "sale", "purchase", "expense", "gain"] as const).map((icon) => ({
+export const STARTERS = (["sale", "purchase", "expense", "gain"] as const).map((icon) => ({
   icon,
   ...fr.starters[icon],
 }));

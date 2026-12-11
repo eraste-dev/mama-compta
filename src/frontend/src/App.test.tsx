@@ -69,7 +69,8 @@ describe("conversation", () => {
     expect(screen.queryByLabelText("Écrivez la phrase")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Écrire" }));
     expect(screen.getByLabelText("Écrivez la phrase")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Parler" })).toBeTruthy();
+    // L'orbe de l'accueil et le micro de la saisie restent tous deux disponibles.
+    expect(screen.getAllByRole("button", { name: "Parler" }).length).toBeGreaterThan(0);
   });
 
   it("propose Oui et Non seulement quand une confirmation est attendue (FR-007)", async () => {
@@ -204,7 +205,9 @@ describe("navigation", () => {
   it("ouvre la page des offres, encore vide, puis revient", () => {
     stubApi(() => Response.json(proposal));
     renderApp();
-    fireEvent.click(screen.getByRole("button", { name: "Nos offres" }));
+    // Les offres ne sont plus sur l'accueil : on les ouvre depuis le menu.
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
+    fireEvent.click(within(screen.getByRole("presentation")).getByRole("button", { name: "Nos offres" }));
     expect(screen.getByText("Les offres arrivent bientôt.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Retour" }));
     expect(screen.queryByText("Les offres arrivent bientôt.")).toBeNull();

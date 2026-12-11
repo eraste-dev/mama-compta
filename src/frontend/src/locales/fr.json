@@ -13,6 +13,7 @@
     "pricing": "Nos offres",
     "pricingSoon": "Les offres arrivent bientôt.",
     "tryIt": "Essayer",
+    "sayFor": "Dites par exemple :",
     "newChat": "Nouvelle conversation",
     "recent": "Récents",
     "search": "Rechercher",
@@ -51,6 +52,11 @@
     "noEntry": "Rien de noté pour l'instant.",
     "nothingNoted": "rien noté",
     "entries": "Dernières opérations",
+    "estimate": "Estimation",
+    "toCollect": "À encaisser : {amount}",
+    "toPay": "À payer : {amount}",
+    "owedToYou": "On vous doit",
+    "youOwe": "Vous devez",
     "demoData": "Démonstration avec une commerçante fictive."
   },
   "kinds": {
@@ -66,10 +72,6 @@
     "month": "Ce mois"
   },
   "starters": {
-    "hello": {
-      "name": "Dire bonjour",
-      "phrase": "bonjour"
-    },
     "sale": {
       "name": "Une vente",
       "phrase": "j'ai vendu 3 sacs de riz à 75 000"

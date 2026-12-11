@@ -23,6 +23,16 @@ const sheet = {
   boxShadow: "0 -10px 40px rgba(34,26,24,.10)",
 };
 
+const dome = {
+  mb: { xs: 1.5, md: 3 },
+  px: 2,
+  pt: 3.5,
+  pb: 2,
+  bgcolor: "background.paper",
+  borderRadius: "50% 50% 28px 28px / 44px 44px 28px 28px",
+  boxShadow: "0 -6px 30px rgba(34,26,24,.06)",
+};
+
 export function Composer({ disabled, onSend, onVoice }: Props) {
   const [isTyping, setTyping] = useState(false);
 
@@ -35,8 +45,9 @@ export function Composer({ disabled, onSend, onVoice }: Props) {
     );
   }
   return (
-    <Box data-reveal sx={{ ...sheet, display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center",
-      justifyItems: "center", rowGap: 2.5, pt: 3 }}>
+    // Socle en dôme : le micro repose dessus, comme sur la référence validée.
+    <Box data-reveal sx={{ ...dome, display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center",
+      justifyItems: "center", rowGap: 1.5 }}>
       <RoundButton label={TEXTS.write} onClick={() => setTyping(true)}>
         <KeyboardRounded />
       </RoundButton>

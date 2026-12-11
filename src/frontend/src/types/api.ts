@@ -9,6 +9,12 @@ const entry = z.object({
   amount: z.number().int(),
   label: z.string(),
   recordedAt: z.string(),
+  // Défauts tolérants : une API plus ancienne ne casse pas l'écran (FR-033, FR-034).
+  occurredOn: z.string().default(""),
+  estimated: z.boolean().default(false),
+  pending: z.boolean().default(false),
+  counterparty: z.string().default(""),
+  left: z.number().int().default(0),
 });
 
 export const replySchema = z.object({
@@ -23,6 +29,8 @@ export const journalSchema = z.object({
   day: result,
   week: result,
   month: result,
+  toCollect: z.number().int().default(0),
+  toPay: z.number().int().default(0),
 });
 
 export type EntryKind = z.infer<typeof kind>;

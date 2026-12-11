@@ -9,7 +9,7 @@ import { useReveal } from "../hooks/useReveal";
 import { useVoiceMessage } from "../hooks/useVoiceMessage";
 import type { Reply } from "../types/api";
 import { VoiceControls } from "./VoiceControls";
-import { Waveform } from "./Waveform";
+import { LevelOrb } from "./LevelOrb";
 
 const panel = {
   width: 1,
@@ -59,7 +59,7 @@ export function VoicePanel({ onSend, onClose, onMute }: Props) {
         <Typography role="status" variant="body2" color="text.secondary">
           {status === "unavailable" ? TEXTS.voiceNoMic : messages[step]}
         </Typography>
-        <Waveform level={level} isPaused={isPaused} />
+        <LevelOrb level={level} isPaused={isPaused} />
         <Typography sx={{ fontSize: "1.5rem", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
           {time}
         </Typography>

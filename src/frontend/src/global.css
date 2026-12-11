@@ -7,14 +7,17 @@
 html, body, #root { height: 100%; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 
-/* Dégradé chaud en haut, bas calme pour rester lisible en plein soleil. */
-body { --glow: rgba(255, 128, 76, 0.55); --glow-warm: rgba(255, 176, 92, 0.45); }
-[data-color-scheme='dark'] body { --glow: rgba(222, 90, 40, 0.42); --glow-warm: rgba(190, 70, 30, 0.26); }
+/* Ambiance : un lavis corail ancré en bas (derrière le micro) et une touche de pêche en haut.
+   Doux, sans forme nette ; le centre reste calme pour que le texte reste lisible au soleil. */
+body { --glow: rgba(255, 104, 62, 0.72); --glow-warm: rgba(255, 184, 108, 0.60); --glow-rose: rgba(255, 140, 160, 0.35); }
+[data-color-scheme='dark'] body { --glow: rgba(226, 84, 40, 0.50); --glow-warm: rgba(190, 80, 30, 0.28); --glow-rose: rgba(170, 50, 90, 0.30); }
 #root {
   background-image:
-    radial-gradient(90% 55% at 15% 0%, var(--glow), transparent 70%),
-    radial-gradient(90% 60% at 90% 8%, var(--glow-warm), transparent 72%);
+    radial-gradient(85% 58% at 50% 108%, var(--glow), transparent 72%),
+    radial-gradient(70% 50% at 100% 92%, var(--glow-rose), transparent 70%),
+    radial-gradient(70% 38% at 8% -4%, var(--glow-warm), transparent 72%);
 }
+
 
 /* Zones défilantes (SimpleBar) : barre fine, contenu étirable sur toute la hauteur. */
 .scroll-area { flex: 1; min-height: 0; position: relative; }
