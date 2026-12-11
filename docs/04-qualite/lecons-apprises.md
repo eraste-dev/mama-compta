@@ -6,6 +6,7 @@ Erreurs rencontrées et manière de ne pas les refaire. Une ligne par leçon : *
 
 - **Phrases inventées sur silence ou bruit** (« Musique de fin », « et au début du 19e. ») → Whisper « small » invente avec assurance, les seuils de confiance ne les repèrent pas → garder ensemble le détecteur de voix (VAD), `--suppress-nst` et le filtre Go `heardOrEmpty` ; ne pas se fier à `no_speech_prob`.
 - **Prompt de vocabulaire** (essayé puis retiré) → il fait inventer des phrases sur le silence (« Oui. ») → ne pas le réintroduire sans mesure sur silence et bruit.
+- **Le score de confiance ne voit pas les inventions** : mesuré, la tonalité « Sous-titres… » a un `avg_logprob` de -0,0006 (certitude totale) alors que les voix de synthèse vraies tournent autour de -0,07 à -0,34. Le seuil de -1,0 (FR-016) n'attrape que les vraies hésitations ; le double « répétez » et les filtres Go restent indispensables.
 - **« Oui » halluciné** pourrait confirmer une écriture → la confirmation (FR-007) reste sur mots explicites et transcription visible ; ne jamais confirmer sur un texte court et ambigu.
 
 - **Choix du modèle** (mesuré le 10/12/2026, voix de synthèse, 2 cœurs, 11 extraits) → `base` ≈ 1,7 s mais se trompe plus (« durée » pour « du riz » sur fond de bruit) ; `small` ≈ 5 à 6 s, 1 seule erreur propre ; `medium` ≈ 20 à 28 s par phrase, inutilisable sans carte graphique et sans gain net. Garder `small` tant qu'aucun test sur de vraies voix ne dit le contraire. Le « Sous-titres réalisés par la communauté d'Amara.org » de `small` sur une tonalité est bien arrêté par le filtre Go.

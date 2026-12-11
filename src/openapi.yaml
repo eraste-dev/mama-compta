@@ -17,6 +17,7 @@ paths:
                 merchantId: { type: string, pattern: "^[a-z0-9-]{1,32}$" }
                 messageId: { type: string, maxLength: 64 }
                 text: { type: string, maxLength: 500 }
+                doubtful: { type: boolean, description: "La transcription doute d'elle-même : le message part en revue humaine, il n'écrit ni ne confirme rien (FR-016)" }
       responses:
         "200":
           description: Phrase à dire
@@ -46,7 +47,7 @@ paths:
           description: Texte entendu, vide si rien n'est audible
           content:
             application/json:
-              schema: { type: object, properties: { text: { type: string } } }
+              schema: { type: object, properties: { text: { type: string }, doubtful: { type: boolean, description: "Confiance de transcription trop faible (FR-016)" } } }
         "400": { description: Vocal vide }
         "413": { description: Vocal trop long }
         "415": { description: Format refusé }
@@ -86,6 +87,18 @@ paths:
       responses: { "200": { description: Liste mise à jour }, "404": { description: unknown_provider }, "409": { description: "not_tested | consent_required | key_missing" } }
   /api/admin/events:
     get: { summary: Journal d'audit, du plus récent au plus ancien, responses: { "200": { description: Événements } } }
+  # File de revue humaine (FR-016, FR-020, FR-021) : du texte seulement, jamais d'audio ni d'identifiant de commerçante.
+  /api/admin/reviews:
+    get: { summary: Vocaux à vérifier, du plus ancien au plus récent, responses: { "200": { description: "Liste de {id, text, reason (low_confidence | unclear_twice), queuedAt}" } } }
+  /api/admin/reviews/{id}/resolve:
+    post:
+      summary: Enregistre le texte corrigé au nom de la session ; ne crée aucune écriture comptable (FR-007)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [text], properties: { text: { type: string, maxLength: 500 } } } } } }
+      responses: { "200": { description: Liste mise à jour }, "400": { description: invalid_text }, "404": { description: not_found }, "409": { description: already_done } }
+  /api/admin/reviews/{id}/reject:
+    post:
+      summary: Écarte un vocal inutilisable, au nom de la session
+      responses: { "200": { description: Liste mise à jour }, "404": { description: not_found }, "409": { description: already_done } }
 components:
   schemas:
     Result:

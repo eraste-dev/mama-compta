@@ -14,6 +14,8 @@ Fonctionnalité: Envoyer un vocal mal compris en revue humaine
   # - La revue ne crée jamais d'écriture : la correction du coach redevient une proposition
   #   que la commerçante confirme elle-même (FR-007).
   # - Le seuil est une constante nommée, à calibrer sur de vraies voix (cible NFR-003).
+  # - Pas encore codés (différés après la démo) : la purge à 30 jours, et le retour de la
+  #   correction vers la commerçante (aujourd'hui le coach corrige et trace, sans canal retour).
 
   Contexte:
     Étant donné une commerçante enregistrée avec un consentement actif
