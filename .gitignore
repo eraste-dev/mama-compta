@@ -84,3 +84,6 @@ desktop.ini
 
 # Pour autoriser un fichier synthétique précis (fixture), l'ajouter explicitement :
 # !tests/fixtures/synthetic/exemple.wav
+
+# Sortie générée par graphify (régénérable avec /graphify src --update)
+graphify-out/
