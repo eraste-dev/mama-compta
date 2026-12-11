@@ -1,5 +1,5 @@
 /**
- * Carte d'exemple, façon « blog » : grands arrondis, dégradé pastel, titre en teinte foncée.
+ * Raccourci d'exemple : pastille ronde neutre (une seule couleur dans l'écran : le micro), icône, nom dessous (style « actions rapides »).
  * Un toucher envoie la phrase d'exemple (FR-001). La teinte aide à reconnaître l'opération
  * sans lire ; elle ne porte jamais seule le sens (icône et nom restent).
  */
@@ -10,7 +10,6 @@ import TrendingUpRounded from "@mui/icons-material/TrendingUpRounded";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import { STARTERS, TEXTS } from "../constants/texts";
-import { CARD_TONES } from "./cardTones";
 
 const ICONS = {
   sale: SellRounded,
@@ -22,28 +21,26 @@ const ICONS = {
 interface Props {
   starter: (typeof STARTERS)[number];
   onStart: (phrase: string) => void;
-  /** Place dans la grille en croix : [colonne, ligne]. */
-  cell: readonly [number, number];
 }
 
-export function StarterCard({ starter: { name, phrase, icon }, onStart, cell }: Props) {
+const SIZE = 68; // bien au-dessus des 48 px exigés pour les gros boutons
+
+export function StarterCard({ starter: { name, phrase, icon }, onStart }: Props) {
   const Icon = ICONS[icon];
-  const { light, dark } = CARD_TONES[icon];
-  const paint = ({ from, to, ink }: typeof light) => ({
-    background: `linear-gradient(160deg, ${from}, ${to})`,
-    color: ink,
-  });
   return (
-    <Box data-reveal component="li" sx={{ display: "flex", gridColumn: cell[0], gridRow: cell[1] }}>
+    <Box data-reveal component="li" sx={{ display: "flex", justifyContent: "center" }}>
       <ButtonBase aria-label={`${TEXTS.tryIt} : ${name}`} onClick={() => onStart(phrase)}
-        sx={{ width: 1, minHeight: 92, p: 1.5, borderRadius: "24px", flexDirection: "column",
-          alignItems: "flex-start", justifyContent: "space-between", textAlign: "left", font: "inherit",
-          fontWeight: 700, fontSize: "0.95rem", lineHeight: 1.2, transition: "transform .15s",
-          ...paint(light), "[data-color-scheme='dark'] &": paint(dark),
-          "&:active": { transform: "scale(.97)" },
-          "&:focus-visible": { outline: "3px solid var(--palette-text-primary)", outlineOffset: 2 } }}>
-        <Icon />
-        {name}
+        sx={{ flexDirection: "column", gap: 1, width: 1, font: "inherit", borderRadius: "20px", alignItems: "center",
+          "&:focus-visible": { outline: "3px solid var(--palette-text-primary)", outlineOffset: 2 },
+          "&:active .starter-disc": { transform: "scale(.94)" } }}>
+        <Box className="starter-disc" sx={{ width: SIZE, height: SIZE, borderRadius: "50%", display: "grid",
+          placeItems: "center", transition: "transform .15s", bgcolor: "background.neutral",
+          color: "text.primary" }}>
+          <Icon />
+        </Box>
+        <Box component="span" sx={{ fontWeight: 700, fontSize: "0.85rem", lineHeight: 1.2, color: "text.primary" }}>
+          {name}
+        </Box>
       </ButtonBase>
     </Box>
   );

@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import { defineConfig } from "vite";
 
 // Boucle locale uniquement. Deux pages, deux bundles : l'application des commerçantes
-// (index.html) et le back-office (admin.html, servi sur /admin par l'API).
+// (index.html) et le back-office (admin.html, servi sur /gestion-mc par l'API).
 export default defineConfig({
   plugins: [react()],
   server: {

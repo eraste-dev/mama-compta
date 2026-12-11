@@ -1,11 +1,11 @@
 /** Zone de saisie « voix d'abord » : le micro au centre, le clavier sur demande. */
 import KeyboardRounded from "@mui/icons-material/KeyboardRounded";
 import Box from "@mui/material/Box";
+import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import { TEXTS } from "../constants/texts";
 import { MicButton } from "./MicButton";
-import { RoundButton } from "./RoundButton";
 import { TextField } from "./TextField";
 
 interface Props {
@@ -23,14 +23,29 @@ const sheet = {
   boxShadow: "0 -10px 40px rgba(34,26,24,.10)",
 };
 
-const dome = {
-  mb: { xs: 1.5, md: 3 },
-  px: 2,
-  pt: 3.5,
-  pb: 2,
+/** Pas de socle blanc : le micro flotte sur le fond, comme les cartes du dessus. */
+const dock = {
+  mb: { xs: 2, md: 3 },
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  gap: 1.25,
+};
+
+/** Bouton « Écrire » : même langage que les cartes (grands arrondis, teinte douce), icône et mot. */
+const writeChip = {
+  gap: 0.75,
+  px: 1.75,
+  height: 44,
+  borderRadius: "22px",
   bgcolor: "background.paper",
-  borderRadius: "50% 50% 28px 28px / 44px 44px 28px 28px",
-  boxShadow: "0 -6px 30px rgba(34,26,24,.06)",
+  color: "text.primary",
+  font: "inherit",
+  fontSize: "0.9rem",
+  fontWeight: 700,
+  boxShadow: "0 4px 14px rgba(34,26,24,.07)",
+  "&:hover": { bgcolor: "background.neutral" },
+  "&:focus-visible": { outline: "3px solid var(--palette-text-primary)", outlineOffset: 2 },
 };
 
 export function Composer({ disabled, onSend, onVoice }: Props) {
@@ -45,17 +60,13 @@ export function Composer({ disabled, onSend, onVoice }: Props) {
     );
   }
   return (
-    // Socle en dôme : le micro repose dessus, comme sur la référence validée.
-    <Box data-reveal sx={{ ...dome, display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center",
-      justifyItems: "center", rowGap: 1.5 }}>
-      <RoundButton label={TEXTS.write} onClick={() => setTyping(true)}>
-        <KeyboardRounded />
-      </RoundButton>
+    <Box data-reveal sx={dock}>
       <MicButton onClick={onVoice} />
-      <span />
-      <Typography variant="body2" sx={{ gridColumn: 2, fontWeight: 700, whiteSpace: "nowrap" }}>
-        {TEXTS.tapToTalk}
-      </Typography>
+      <Typography variant="body2" sx={{ fontWeight: 700 }}>{TEXTS.tapToTalk}</Typography>
+      <ButtonBase aria-label={TEXTS.write} onClick={() => setTyping(true)} sx={writeChip}>
+        <KeyboardRounded fontSize="small" />
+        {TEXTS.write}
+      </ButtonBase>
     </Box>
   );
 }

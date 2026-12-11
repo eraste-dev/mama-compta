@@ -10,6 +10,10 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// adminPagePath est l'adresse de la page du back-office. Volontairement pas « /admin » :
+// l'adresse évidente invite aux essais. La vraie protection reste la connexion (FR-030).
+const adminPagePath = "/gestion-mc"
+
 // NewRouter construit les routes. Le journal d'accès de Gin est écarté : il écrit
 // l'adresse des appelants et les identifiants.
 func NewRouter(config Config) http.Handler {
@@ -26,7 +30,7 @@ func NewRouter(config Config) http.Handler {
 	config.mountAdmin(router)
 	if config.StaticDir != "" {
 		router.StaticFile("/", filepath.Join(config.StaticDir, "index.html"))
-		router.StaticFile("/admin", filepath.Join(config.StaticDir, "admin.html"))
+		router.StaticFile(adminPagePath, filepath.Join(config.StaticDir, "admin.html"))
 		router.Static("/assets", filepath.Join(config.StaticDir, "assets"))
 	}
 	return router

@@ -4,20 +4,25 @@
 @import '@fontsource/barlow/800.css';
 @import '@fontsource/instrument-serif/400-italic.css';
 
-html, body, #root { height: 100%; }
-ul, ol { margin: 0; padding: 0; list-style: none; }
-
-/* Ambiance : un lavis corail ancré en bas (derrière le micro) et une touche de pêche en haut.
-   Doux, sans forme nette ; le centre reste calme pour que le texte reste lisible au soleil. */
-body { --glow: rgba(255, 104, 62, 0.72); --glow-warm: rgba(255, 184, 108, 0.60); --glow-rose: rgba(255, 140, 160, 0.35); }
-[data-color-scheme='dark'] body { --glow: rgba(226, 84, 40, 0.50); --glow-warm: rgba(190, 80, 30, 0.28); --glow-rose: rgba(170, 50, 90, 0.30); }
+html, body, /* Animation façon « aurore » : chaque lavis dérive lentement sur sa propre durée, d'où un mouvement
+   qui ne se répète jamais à l'identique. Les positions sont des propriétés typées (@property) pour que
+   le navigateur les interpole ; sans cela un dégradé ne s'anime pas. Coupé si mouvement réduit (ci-dessous). */
+@property --ax { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
+@property --ay { syntax: '<percentage>'; inherits: false; initial-value: 108%; }
+@property --bx { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+@property --by { syntax: '<percentage>'; inherits: false; initial-value: 92%; }
+@property --cx { syntax: '<percentage>'; inherits: false; initial-value: 8%; }
+@property --cy { syntax: '<percentage>'; inherits: false; initial-value: -4%; }
+@keyframes drift-a { 0%, 100% { --ax: 50%; --ay: 108%; } 50% { --ax: 28%; --ay: 96%; } }
+@keyframes drift-b { 0%, 100% { --bx: 100%; --by: 92%; } 50% { --bx: 70%; --by: 80%; } }
+@keyframes drift-c { 0%, 100% { --cx: 8%; --cy: -4%; } 50% { --cx: 38%; --cy: 6%; } }
 #root {
   background-image:
-    radial-gradient(85% 58% at 50% 108%, var(--glow), transparent 72%),
-    radial-gradient(70% 50% at 100% 92%, var(--glow-rose), transparent 70%),
-    radial-gradient(70% 38% at 8% -4%, var(--glow-warm), transparent 72%);
+    radial-gradient(85% 58% at var(--ax) var(--ay), var(--glow), transparent 72%),
+    radial-gradient(70% 50% at var(--bx) var(--by), var(--glow-rose), transparent 70%),
+    radial-gradient(70% 38% at var(--cx) var(--cy), var(--glow-warm), transparent 72%);
+  animation: drift-a 14s ease-in-out infinite, drift-b 19s ease-in-out infinite, drift-c 23s ease-in-out infinite;
 }
-
 
 /* Zones défilantes (SimpleBar) : barre fine, contenu étirable sur toute la hauteur. */
 .scroll-area { flex: 1; min-height: 0; position: relative; }
