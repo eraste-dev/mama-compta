@@ -52,7 +52,7 @@ Mission d'audit, certification des comptes, octroi ou garantie de crédit, conse
 | FR-011 | Le système calcule le résultat jour/semaine/mois (ventes − achats − dépenses pro) | M |
 | FR-012 | Bilan vocal mensuel : chiffre d'affaires, bénéfice estimé, épargne possible, formulé simplement | M |
 | FR-013 | Le bilan mensuel est envoyé via un modèle de message WhatsApp approuvé | M |
-| FR-014 | Alerte si dépenses perso > seuil du bénéfice | S |
+| FR-014 | Alerte si dépenses perso > seuil du bénéfice *(v0.3 : désactivée par défaut, ton neutre, sans reproche)* | C |
 | FR-015 | Alerte stock bas sur déclaration (« il me reste peu de riz ») | C |
 | FR-016 | Si la confiance de transcription est faible, le vocal part en file de revue humaine et l'utilisatrice est informée | M |
 | FR-017 | Onboarding vocal guidé : présentation, consentement oral, 5 questions de baseline | M |
@@ -70,6 +70,11 @@ Mission d'audit, certification des comptes, octroi ou garantie de crédit, conse
 | FR-029 | Un administrateur enregistre une clé API dans le back-office, ensuite jamais réaffichée. **Reporté** : les clés restent des variables d'environnement, aucune clé ne transite ni n'est stockée par l'application | W (V1.5) |
 | FR-030 | Avant d'activer un fournisseur, l'administrateur le teste (connexion et réponse attendue sur une phrase fictive) ; un fournisseur hors de la machine demande en plus un accord explicite (NFR-007) | S |
 | FR-031 | Chaque connexion, test et changement de fournisseur est journalisé en ajout seul : qui, quoi, quand, sans clé ni phrase | S |
+| FR-032 | *(v0.3, à valider)* Bilan vocal du soir : ventes, dépenses et reste de la journée, envoyé en fin de journée | M |
+| FR-033 | *(v0.3, à valider)* Saisie de rattrapage : l'utilisateur donne un total approximatif de la journée (« j'ai vendu environ 25 000 »), enregistré comme tel après confirmation | M |
+| FR-034 | *(v0.3, à valider)* Vente ou achat à crédit minimal : montant, personne, sans échéancier ; exclu du résultat tant qu'il n'est pas encaissé ou payé | S |
+| FR-035 | *(v0.3, à valider)* Code d'accès simple demandé avant les bilans, pour les téléphones partagés ; effacement discret possible | S |
+| FR-036 | *(v0.3, à valider)* Aucune règle du produit ne dépend du sexe de l'utilisateur ; textes sans genre grammatical ; voix paramétrable | M |
 
 ## 5. Exigences non fonctionnelles
 

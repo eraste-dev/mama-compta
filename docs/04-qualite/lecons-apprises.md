@@ -29,3 +29,11 @@ Erreurs rencontrées et manière de ne pas les refaire. Une ligne par leçon : *
 - **Un test qui encode l'ancien comportement** (`engine_test.go` « j'ai vendu du riz » attendait « répéter ») → le mettre à jour en même temps que la règle, et le dire.
 - **Un garde-fou peut créer un nouveau défaut** (écho du prompt : une vraie phrase égale au prompt était jetée) → l'écrire en test avant de le livrer.
 - **Mesurer avant de garder** : une amélioration non prouvée (prompt, seuils) se retire.
+
+## Crédit, dates et règlements (11/12/2026)
+
+- **Un mot ignoré fausse une écriture sans erreur visible** (« à crédit » lu comme comptant, « Mariam m'a payé » lu comme dépense) → tout ce qui change le sens d'une opération doit figurer dans la relecture ; le tester par phrase, pas seulement par montant.
+- **`\b` de Go ne connaît que l'ASCII** : « à », « é » en bordure de mot ne forment pas de limite → utiliser `(?:^|[^\p{L}])` ou `[^\p{L}]|$` pour les mots accentués.
+- **« Elle me paiera demain » n'est pas une vente datée de demain** → retirer les promesses de paiement avant de chercher un jour dans la phrase.
+- **« Crédit » est aussi une marchandise** (unités de téléphone vendues comptant) → ne reconnaître que les formes qui disent un paiement différé (« à crédit », « me paiera », « dette »).
+- **Un règlement est supposé seulement s'il y a quelque chose à régler** : sans achat à crédit ouvert, « j'ai payé … » reste une dépense ordinaire.

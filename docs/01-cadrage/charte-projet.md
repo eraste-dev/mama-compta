@@ -12,7 +12,7 @@
 Des millions de femmes du commerce informel ne laissent aucune trace écrite de leur activité et sont donc invisibles pour les banques. Maman Compta est une comptable IA vocale sur WhatsApp qui tient leur journal par la voix, restitue un bénéfice estimé et prépare, après 6 mois, un relevé d'activité exploitable auprès d'une microfinance.
 
 ## 2. Objectifs
-**Général.** Aider les femmes vulnérables exerçant une activité génératrice de revenus à mieux gérer leur argent, développer leur activité et gagner en autonomie financière.
+**Général.** Aider les commerçantes et commerçants du secteur informel, **en priorité les femmes**, à mieux gérer leur argent, développer leur activité et gagner en autonomie financière. Le service reste ouvert à tous ; la priorité aux femmes guide le recrutement et l'accompagnement, pas l'accès au produit (v0.3, à valider par le Lead).
 
 **Objectifs SMART**
 

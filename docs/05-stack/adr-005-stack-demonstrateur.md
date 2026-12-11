@@ -1,7 +1,7 @@
 # ADR-005 — Stack du démonstrateur et hébergement du pilote
 
 Statut : **choix du technique, à valider par le Lead** · Date : 2026-11-15 · Révisé : 2026-12-10
-Remplace la version précédente (TypeScript de bout en bout) et, pour le démonstrateur, `propositions.md`. Couvre aussi ADR-006 (stockage et hébergement).
+Remplace la version précédente (TypeScript de bout en bout) et, pour le démonstrateur, `propositions.md`. Couvre l'hébergement ; **le stockage est révisé par [ADR-006](adr-006-stockage-base-de-donnees.md)** (PostgreSQL dès le développement, pas de SQLite).
 
 ## Contexte
 - Livrable au 15/12 : **démonstrateur local** avec simulateur. WhatsApp réel et pilote : phase 2.
@@ -16,7 +16,7 @@ Remplace la version précédente (TypeScript de bout en bout) et, pour le démon
 |---|---|---|
 | Cœur métier et API | Go, framework Gin | Seul à calculer et à écrire les écritures |
 | Interface (simulateur, suivi coach) | React + Vite + TypeScript strict | Application statique, aucun rendu serveur |
-| Stockage | SQLite (démo), PostgreSQL (pilote), accès par sqlc | Derrière une interface ; les requêtes SQL seront à revoir au passage à PostgreSQL |
+| Stockage | ~~SQLite (démo), PostgreSQL (pilote)~~ → **PostgreSQL partout** (ADR-006), accès par sqlc | Derrière une interface ; un seul moteur évite de réécrire les requêtes au pilote |
 | Traitement en arrière-plan | River (pilote) | S'appuie sur PostgreSQL |
 | Contrat interface / API | OpenAPI | Source unique des formats |
 | Tests | `testing`, godog (`.feature` en français), Vitest | Couverture ≥ 80 % |
