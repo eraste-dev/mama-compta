@@ -10,11 +10,11 @@ export function RecentEntries({ onOpen }: { onOpen: () => void }) {
 
   return (
     <>
-      <Typography variant="body2" color="text.secondary" sx={{ px: 1.5, pt: 3, pb: 1 }}>
+      <Typography variant="body2" color="text.secondary" sx={{ px: 1.5, pt: 4, pb: 1 }}>
         {TEXTS.recent}
       </Typography>
       {!entries.length && (
-        <Typography variant="body2" sx={{ px: 1.5 }}>{isError ? TEXTS.loadError : TEXTS.noRecent}</Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ px: 1.5, py: 1 }}>{isError ? TEXTS.loadError : TEXTS.noRecent}</Typography>
       )}
       {entries.map((entry) => (
         <DrawerRow key={entry.id} onClick={onOpen}>

@@ -1,5 +1,5 @@
 /** Types propres à l'interface. */
-export type Screen = "talk" | "follow" | "voice" | "pricing";
+export type Screen = "talk" | "follow" | "pricing";
 
 /** Écrans du back-office. */
 export type AdminScreen = "providers" | "reviews" | "audit";

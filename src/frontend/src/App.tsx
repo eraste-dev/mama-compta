@@ -19,11 +19,10 @@ export function App() {
   const sidebar = useSidebar();
   const conversation = useConversation(DEMO_MERCHANT);
   const [isListening, setListening] = useState(false);
-  // « Message vocal » n'est pas un écran : il ouvre l'écoute sous la discussion.
-  // Toute autre navigation la ferme, et donc coupe le micro.
+  // L'écoute s'ouvre sous la discussion (bouton micro) ; toute navigation la ferme, et donc coupe le micro.
   const go = (target: Screen) => {
-    setListening(target === "voice");
-    setScreen(target === "voice" ? "talk" : target);
+    setListening(false);
+    setScreen(target);
   };
   const startOver = () => {
     go("talk");
@@ -35,15 +34,16 @@ export function App() {
     flexDirection: "column",
     flex: 1,
     minHeight: 0,
-    px: { xs: 2, md: 4 },
+    // La discussion occupe toute la largeur (barre de défilement au bord) ; les autres écrans restent étroits.
+    ...(name === "talk" ? {} : { px: { xs: 2, md: 4 }, maxWidth: 1040, width: 1, mx: "auto" }),
   });
 
   return (
     <Box sx={{ display: "flex" }}>
     <MenuDrawer sidebar={sidebar} screen={screen} onChange={go} onNewChat={startOver} />
     <Box ref={shell} sx={{ flex: 1, minWidth: 0, height: "100dvh", display: "flex", flexDirection: "column",
-      maxWidth: 1040, mx: "auto" }}>
-      <TopBar screen={screen} onChange={go} sidebar={sidebar} />
+      width: 1 }}>
+      <TopBar screen={screen} onChange={go} sidebar={sidebar} onNewChat={startOver} canReset={conversation.lines.length > 0} />
       <Box component="main" sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
         <Box sx={pane("talk")}>
           <TalkView conversation={conversation} active={screen === "talk"} isListening={isListening} onListen={setListening} />

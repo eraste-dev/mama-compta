@@ -24,7 +24,7 @@ export function DrawerContent({ sidebar, screen, onChange, onNewChat, onSearch }
     <>
       <DrawerHeader onSearch={onSearch} onClose={sidebar.close} />
       <ScrollArea>
-        <Box ref={list} sx={{ display: "flex", flexDirection: "column", gap: 0.25, pb: 2 }}>
+        <Box ref={list} sx={{ display: "flex", flexDirection: "column", gap: 0.5, pb: 2 }}>
           <DrawerRow isSelected={screen === "talk"} onClick={then(onNewChat)}>
             <EditSquare fontSize="small" />
             {TEXTS.newChat}

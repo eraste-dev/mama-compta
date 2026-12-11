@@ -33,14 +33,14 @@ export function TalkView({ conversation, active, isListening, onListen }: Props)
 
   return (
     <Box ref={view}
-      sx={{ flex: 1, minHeight: 0, width: 1, maxWidth: 960, mx: "auto", display: "flex", flexDirection: "column", gap: 1.5,
-        // Seul l'accueil prend toute la largeur ; la discussion et la saisie restent étroites.
-        "& > :not([aria-live])": { width: 1, maxWidth: 600, mx: "auto" } }}>
+      sx={{ flex: 1, minHeight: 0, width: 1, display: "flex", flexDirection: "column", gap: 1.5,
+        // La zone défilante prend toute la largeur ; alertes et saisie restent dans une colonne étroite.
+        "& > :not([aria-live])": { width: "calc(100% - 32px)", maxWidth: 600, mx: "auto" } }}>
       <ScrollArea aria-live="polite">
         {lines.length === 0 ? (
           <Welcome onStart={(phrase) => void send(phrase)} />
         ) : (
-          <Box component="ul" sx={{ mt: "auto", width: 1, maxWidth: 600, mx: "auto", display: "flex", flexDirection: "column", gap: 1 }}>
+          <Box component="ul" sx={{ mt: "auto", width: "calc(100% - 32px)", maxWidth: 600, mx: "auto", pb: 1, display: "flex", flexDirection: "column", gap: 2 }}>
             {lines.map((line) => (
               <Bubble key={line.id} line={line} />
             ))}

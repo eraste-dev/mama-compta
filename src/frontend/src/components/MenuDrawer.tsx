@@ -7,7 +7,8 @@ import { DrawerContent } from "./DrawerContent";
 import { MiniRail } from "./MiniRail";
 import { SearchDialog } from "./SearchDialog";
 
-const paper = { p: 1.5, gap: 1, display: "flex", flexDirection: "column" };
+// Marges sur la grille de 4 px : 16 autour, 24 entre la tête et la liste.
+const paper = { p: 2, gap: 3, display: "flex", flexDirection: "column" };
 
 function Panel(props: MenuProps & { onSearch: () => void }) {
   const { sidebar, screen, onChange, onNewChat, onSearch } = props;
