@@ -1,5 +1,13 @@
 /** Appels à l'API ; toute réponse est validée avant usage. */
-import { journalSchema, replySchema, transcriptionSchema, type Journal, type Reply } from "../types/api";
+import {
+  journalSchema,
+  replySchema,
+  transcriptionSchema,
+  type Journal,
+  type Outgoing,
+  type Reply,
+  type Transcription,
+} from "../types/api";
 
 async function readJson(response: Response): Promise<unknown> {
   if (!response.ok) throw new Error(`Réponse ${response.status}`);
@@ -7,11 +15,11 @@ async function readJson(response: Response): Promise<unknown> {
 }
 
 /** Envoie une phrase ; retourne la réponse à dire et ce qui est attendu (FR-006). */
-export async function sendMessage(merchantId: string, text: string): Promise<Reply> {
+export async function sendMessage(merchantId: string, { text, doubtful }: Outgoing): Promise<Reply> {
   const response = await fetch("/api/messages", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ merchantId, text, messageId: crypto.randomUUID() }),
+    body: JSON.stringify({ merchantId, text, doubtful, messageId: crypto.randomUUID() }),
   });
   return replySchema.parse(await readJson(response));
 }
@@ -21,12 +29,12 @@ export async function fetchJournal(merchantId: string): Promise<Journal> {
   return journalSchema.parse(await readJson(await fetch(`/api/merchants/${merchantId}/journal`)));
 }
 
-/** Transcrit un vocal ; chaîne vide si rien n'est audible (FR-002). */
-export async function transcribe(audio: Blob): Promise<string> {
+/** Transcrit un vocal ; texte vide si rien n'est audible (FR-002), `doubtful` si le doute est fort (FR-016). */
+export async function transcribe(audio: Blob): Promise<Transcription> {
   const response = await fetch("/api/transcriptions", {
     method: "POST",
     headers: { "Content-Type": audio.type },
     body: audio,
   });
-  return transcriptionSchema.parse(await readJson(response)).text;
+  return transcriptionSchema.parse(await readJson(response));
 }

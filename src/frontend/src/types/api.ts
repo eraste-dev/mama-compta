@@ -16,7 +16,8 @@ export const replySchema = z.object({
   expects: z.enum(["", "yes_no", "scale"]),
   proposal: z.object({ kind, amount: z.number().int() }).nullable(),
 });
-export const transcriptionSchema = z.object({ text: z.string() });
+/** `doubtful` : la transcription doute d'elle-même ; la conversation décide de la revue (FR-016). */
+export const transcriptionSchema = z.object({ text: z.string(), doubtful: z.boolean().default(false) });
 export const journalSchema = z.object({
   entries: z.array(entry),
   day: result,
@@ -26,6 +27,13 @@ export const journalSchema = z.object({
 
 export type EntryKind = z.infer<typeof kind>;
 export type Reply = z.infer<typeof replySchema>;
+export type Transcription = z.infer<typeof transcriptionSchema>;
+
+/** Une phrase à envoyer ; `doubtful` vient d'un vocal mal transcrit (FR-016). */
+export interface Outgoing {
+  text: string;
+  doubtful: boolean;
+}
 export type Expects = Reply["expects"];
 export type Entry = z.infer<typeof entry>;
 export type Journal = z.infer<typeof journalSchema>;

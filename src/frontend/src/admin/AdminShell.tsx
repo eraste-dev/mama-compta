@@ -1,6 +1,7 @@
 /** Coquille du back-office : barre bleue en haut, navigation à gauche, barre d'état en bas. */
 import FactCheckOutlined from "@mui/icons-material/FactCheckOutlined";
 import HistoryOutlined from "@mui/icons-material/HistoryOutlined";
+import RecordVoiceOverOutlined from "@mui/icons-material/RecordVoiceOverOutlined";
 import LogoutRounded from "@mui/icons-material/LogoutRounded";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
@@ -26,6 +27,7 @@ interface Props {
 
 const NAV = [
   { screen: "providers", label: ADMIN.navProviders, Icon: FactCheckOutlined },
+  { screen: "reviews", label: ADMIN.navReviews, Icon: RecordVoiceOverOutlined },
   { screen: "audit", label: ADMIN.navAudit, Icon: HistoryOutlined },
 ] as const;
 

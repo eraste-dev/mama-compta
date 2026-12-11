@@ -33,7 +33,7 @@ const messages = {
 };
 
 interface Props {
-  onSend: (text: string) => Promise<Reply | null>;
+  onSend: (text: string, doubtful: boolean) => Promise<Reply | null>;
   onClose: () => void;
   onMute: () => void;
 }

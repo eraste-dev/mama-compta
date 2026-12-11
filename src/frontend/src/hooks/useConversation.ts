@@ -3,7 +3,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ANSWERS } from "../constants/texts";
 import { sendMessage } from "../services/api";
-import type { Line, Reply } from "../types/api";
+import type { Line, Outgoing, Reply } from "../types/api";
+
+const said = (text: string, doubtful = false): Outgoing => ({ text, doubtful });
 
 const line = (author: Line["author"], text: string): Line => ({
   id: crypto.randomUUID(),
@@ -16,8 +18,8 @@ export function useConversation(merchantId: string) {
   const [last, setLast] = useState<Reply | null>(null);
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: (text: string) => sendMessage(merchantId, text),
-    onSuccess: (reply, text) => {
+    mutationFn: (outgoing: Outgoing) => sendMessage(merchantId, outgoing),
+    onSuccess: (reply, { text }) => {
       setLines((previous) => [...previous, line("merchant", text), line("assistant", reply.reply)]);
       setLast(reply);
       void queryClient.invalidateQueries({ queryKey: ["journal", merchantId] });
@@ -34,7 +36,7 @@ export function useConversation(merchantId: string) {
     /** Vide l'écran ; une question en attente (montant, effacement) reçoit « non » (FR-007, FR-019). */
     reset: async () => {
       try {
-        if (last?.expects) await mutation.mutateAsync(ANSWERS.no);
+        if (last?.expects) await mutation.mutateAsync(said(ANSWERS.no));
       } catch {
         return; // L'erreur est affichée et la question reste visible.
       }
@@ -42,9 +44,9 @@ export function useConversation(merchantId: string) {
       setLast(null);
     },
     /** Retourne false si l'envoi a échoué, pour ne pas effacer la saisie. */
-    send: (text: string) => mutation.mutateAsync(text).then(() => true, () => false),
+    send: (text: string) => mutation.mutateAsync(said(text)).then(() => true, () => false),
     /** Comme send, mais rend la réponse pour la dire ; null si l'envoi a échoué. */
-    ask: (text: string) => mutation.mutateAsync(text).catch(() => null),
+    ask: (text: string, doubtful = false) => mutation.mutateAsync(said(text, doubtful)).catch(() => null),
   };
 }
 

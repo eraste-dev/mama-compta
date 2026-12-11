@@ -277,6 +277,22 @@ describe("vocal", () => {
     expect(stop).toHaveBeenCalled();
   });
 
+  it("transmet le doute de la transcription pour la revue humaine (FR-016)", async () => {
+    const { calls } = openVoice(() => Response.json({ text: "j'ai vendu du riz pour cinq mil", doubtful: true }));
+    await sendVoice();
+    await screen.findByText("Vous confirmez ?");
+    const sent = calls.mock.calls.find(([url]) => url === "/api/messages");
+    expect(JSON.parse(String(sent?.[1]?.body))).toMatchObject({ text: "j'ai vendu du riz pour cinq mil", doubtful: true });
+  });
+
+  it("ne marque pas un message tapé comme douteux (FR-016)", async () => {
+    const { calls } = openVoice(() => Response.json({ text: "bonjour" }));
+    await sendVoice();
+    await screen.findByText("Vous confirmez ?");
+    const sent = calls.mock.calls.find(([url]) => url === "/api/messages");
+    expect(JSON.parse(String(sent?.[1]?.body)).doubtful).toBe(false);
+  });
+
   it("le dit et n'envoie aucun message quand rien n'est entendu (FR-016)", async () => {
     const { calls } = openVoice(() => Response.json({ text: "" }));
     await sendVoice();

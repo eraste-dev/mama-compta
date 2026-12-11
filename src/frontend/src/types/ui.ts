@@ -2,7 +2,7 @@
 export type Screen = "talk" | "follow" | "voice" | "pricing";
 
 /** Écrans du back-office. */
-export type AdminScreen = "providers" | "audit";
+export type AdminScreen = "providers" | "reviews" | "audit";
 
 export type MicStatus = "pending" | "listening" | "unavailable";
 

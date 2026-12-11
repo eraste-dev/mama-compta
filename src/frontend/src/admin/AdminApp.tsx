@@ -10,6 +10,7 @@ import { AdminShell } from "./AdminShell";
 import { AuditView } from "./AuditView";
 import { LoginView } from "./LoginView";
 import { ProvidersView } from "./ProvidersView";
+import { ReviewsView } from "./ReviewsView";
 
 export function AdminApp() {
   const queryClient = useQueryClient();
@@ -26,7 +27,9 @@ export function AdminApp() {
 
   return (
     <AdminShell actor={session.data.actor} screen={screen} onChange={setScreen} onLogout={() => signOut.mutate()}>
-      {screen === "providers" ? <ProvidersView onSessionLost={leave} /> : <AuditView onSessionLost={leave} />}
+      {screen === "providers" && <ProvidersView onSessionLost={leave} />}
+      {screen === "reviews" && <ReviewsView onSessionLost={leave} />}
+      {screen === "audit" && <AuditView onSessionLost={leave} />}
     </AdminShell>
   );
 }

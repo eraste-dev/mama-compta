@@ -3,10 +3,12 @@
 import { z } from "zod";
 import {
   eventsSchema,
+  reviewsSchema,
   rolesSchema,
   sessionSchema,
   testResultSchema,
   type AuditEvent,
+  type Review,
   type RoleName,
   type RoleView,
   type TestResult,
@@ -48,3 +50,9 @@ export const testProvider = (role: RoleName, name: string): Promise<TestResult> 
   request("/providers/test", testResultSchema, { role, name });
 export const activateProvider = (role: RoleName, name: string, acceptsExternalData: boolean) =>
   request("/providers/activate", rolesSchema, { role, name, acceptsExternalData });
+
+export const fetchReviews = (): Promise<Review[]> => request("/reviews", reviewsSchema);
+/** Le texte corrigé ne crée aucune écriture : la commerçante confirmera elle-même (FR-007). */
+export const resolveReview = (id: string, text: string): Promise<Review[]> =>
+  request(`/reviews/${id}/resolve`, reviewsSchema, { text });
+export const rejectReview = (id: string): Promise<Review[]> => request(`/reviews/${id}/reject`, reviewsSchema, {});

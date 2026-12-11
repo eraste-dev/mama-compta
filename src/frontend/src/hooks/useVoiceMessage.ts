@@ -10,7 +10,7 @@ import type { Recording, VoiceStep } from "../types/ui";
 
 interface Wiring {
   recording: RefObject<Recording | null>;
-  send: (text: string) => Promise<Reply | null>;
+  send: (text: string, doubtful: boolean) => Promise<Reply | null>;
   onDone: () => void;
   /** Repart sur le même micro après un vocal raté. */
   restart: () => void;
@@ -22,9 +22,9 @@ export function useVoiceMessage({ recording, send, onDone, restart, onMute }: Wi
   const [step, setStep] = useState<VoiceStep>("recording");
 
   async function deliver(current: Recording) {
-    const text = await transcribe(await current.finish());
-    if (!text) return setStep("nothingHeard");
-    const reply = await send(text);
+    const heard = await transcribe(await current.finish());
+    if (!heard.text) return setStep("nothingHeard");
+    const reply = await send(heard.text, heard.doubtful);
     if (reply && !speak(reply.reply)) onMute();
     onDone();
   }

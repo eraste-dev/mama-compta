@@ -22,9 +22,17 @@ const event = z.object({
   detail: z.string().optional(),
 });
 
+const review = z.object({
+  id: z.string(),
+  text: z.string(),
+  reason: z.enum(["low_confidence", "unclear_twice"]),
+  queuedAt: z.string(),
+});
+
 export const sessionSchema = z.object({ actor: z.string() });
 export const rolesSchema = z.array(role);
 export const eventsSchema = z.array(event);
+export const reviewsSchema = z.array(review);
 export const testResultSchema = z.object({
   ok: z.boolean(),
   latencyMs: z.number().int(),
@@ -35,6 +43,8 @@ export type Provider = z.infer<typeof provider>;
 export type RoleName = z.infer<typeof role>["role"];
 export type RoleView = z.infer<typeof role>;
 export type AuditEvent = z.infer<typeof event>;
+/** Un vocal à vérifier : le texte entendu, jamais l'audio ni la commerçante (FR-016, FR-020). */
+export type Review = z.infer<typeof review>;
 export type TestResult = z.infer<typeof testResultSchema>;
 
 /** Une ligne du tableau : un fournisseur et le rôle qu'il pourrait tenir. */
