@@ -31,7 +31,9 @@ func (e *Engine) Expectation(merchantID string) Expectation {
 		return Expectation{}
 	case s.consent == nil && s.consentAsked:
 		return Expectation{Answer: AnswerYesNo}
-	case s.proposal == nil || s.proposal.needsAmount || e.now().After(s.proposal.pending.ExpiresAt):
+	case s.proposal == nil || e.now().After(s.proposal.pending.ExpiresAt):
+		return Expectation{}
+	case s.proposal.asksInWords():
 		return Expectation{}
 	}
 	answer := AnswerYesNo

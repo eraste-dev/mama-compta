@@ -31,6 +31,10 @@ func (j *Journal) Record(ctx context.Context, draft Draft) (Entry, error) {
 	if !isValid(draft) {
 		return Entry{}, ErrInvalidDraft
 	}
+	draft, err := j.prepare(draft)
+	if err != nil {
+		return Entry{}, err
+	}
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	history, err := j.History(ctx, draft.MerchantID)

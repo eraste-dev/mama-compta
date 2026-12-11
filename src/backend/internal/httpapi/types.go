@@ -6,19 +6,20 @@ import (
 
 	"mamancompta/internal/admin"
 	"mamancompta/internal/conversation"
-	"mamancompta/internal/entries"
+	"mamancompta/internal/digest"
+	"mamancompta/internal/reporting"
 	"mamancompta/internal/review"
 	"mamancompta/internal/speech"
 )
 
-// Dialogue est ce que l'API attend de la conversation : trois gestes, pas le moteur entier.
+// Dialogue est ce que l'API attend de la conversation : quatre gestes, pas le moteur entier.
 // Le moteur la satisfait ; un faux la remplace dans les tests (principes D et I de SOLID).
 //
 // Pattern : Port (côté consommateur).
 type Dialogue interface {
 	Handle(ctx context.Context, msg conversation.Message) (string, error)
 	Expectation(merchantID string) conversation.Expectation
-	Journal(ctx context.Context, merchantID string) ([]entries.Entry, error)
+	Books(ctx context.Context, merchantID string) (reporting.Books, error)
 }
 
 var _ Dialogue = (*conversation.Engine)(nil)
@@ -49,6 +50,15 @@ type Reviews interface {
 
 var _ Reviews = (*review.Queue)(nil)
 
+// Outbox est ce que l'API attend de la boîte d'envoi.
+//
+// Pattern : Port (côté consommateur), satisfait par *digest.Mailbox.
+type Outbox interface {
+	Messages(merchantID string) []digest.Outgoing
+}
+
+var _ Outbox = (*digest.Mailbox)(nil)
+
 // Config regroupe ce dont le routeur a besoin.
 type Config struct {
 	Engine    Dialogue
@@ -59,6 +69,9 @@ type Config struct {
 	// Reviews est facultative et n'a de sens qu'avec le back-office : sans l'un des deux,
 	// ses adresses répondent 404.
 	Reviews Reviews
+	// Outbox est facultative : les messages envoyés par le système, dont le bilan du soir (FR-032).
+	// nil : l'adresse répond 404.
+	Outbox Outbox
 	// Transcriber est facultatif ; nil : la voix répond « non configurée ».
 	Transcriber speech.Transcriber
 }
@@ -77,6 +90,12 @@ type entryView struct {
 	Amount     int64     `json:"amount"`
 	Label      string    `json:"label"`
 	RecordedAt time.Time `json:"recordedAt"`
+	// OccurredOn est le jour de l'opération (AAAA-MM-JJ), distinct du jour d'enregistrement (FR-033).
+	OccurredOn   string `json:"occurredOn"`
+	Estimated    bool   `json:"estimated"`
+	Pending      bool   `json:"pending"` // à crédit (FR-034)
+	Counterparty string `json:"counterparty"`
+	Left         int64  `json:"left"` // reste à encaisser ou à payer, zéro si réglé ou comptant
 }
 
 type resultView struct {
@@ -89,6 +108,9 @@ type journalView struct {
 	Day     resultView  `json:"day"`
 	Week    resultView  `json:"week"`
 	Month   resultView  `json:"month"`
+	// ToCollect et ToPay : ce qui reste dû, toutes dates confondues (FR-034).
+	ToCollect int64 `json:"toCollect"`
+	ToPay     int64 `json:"toPay"`
 }
 
 // replyView est la réponse de POST /api/messages.

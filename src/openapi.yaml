@@ -62,6 +62,22 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Journal" }
+  /api/merchants/{merchantId}/outbox:
+    get:
+      summary: Messages envoyés par le système, dont le bilan du soir (FR-032) ; 404 sans boîte d'envoi
+      parameters: [{ name: merchantId, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: Messages, du plus ancien au plus récent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  messages:
+                    type: array
+                    items: { type: object, properties: { at: { type: string, format: date-time }, text: { type: string } } }
+        "404": { description: Pas de boîte d'envoi }
   # Back-office (FR-028, FR-030, FR-031) : présent seulement si ADMIN_PASSWORD_HASH est défini.
   # Session par cookie HttpOnly SameSite=Strict (mc_admin) ; toute écriture d'une autre origine est refusée (403).
   /api/admin/login:
@@ -112,6 +128,11 @@ components:
         amount: { type: integer, description: FCFA }
         label: { type: string }
         recordedAt: { type: string, format: date-time }
+        occurredOn: { type: string, format: date, description: Jour de l'opération (FR-033) }
+        estimated: { type: boolean, description: Montant approximatif, dit « environ » (FR-033) }
+        pending: { type: boolean, description: Vente ou achat à crédit (FR-034) }
+        counterparty: { type: string, description: Client ou fournisseur dit, peut être vide }
+        left: { type: integer, description: Reste à encaisser ou à payer en FCFA, zéro si réglé }
     Journal:
       type: object
       properties:
@@ -119,3 +140,5 @@ components:
         day: { $ref: "#/components/schemas/Result" }
         week: { $ref: "#/components/schemas/Result" }
         month: { $ref: "#/components/schemas/Result" }
+        toCollect: { type: integer, description: Reste à encaisser en FCFA, toutes dates confondues }
+        toPay: { type: integer, description: Reste à payer en FCFA, toutes dates confondues }

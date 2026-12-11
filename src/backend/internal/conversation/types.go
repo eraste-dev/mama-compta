@@ -7,6 +7,7 @@ import (
 
 	"mamancompta/internal/confirmation"
 	"mamancompta/internal/entries"
+	"mamancompta/internal/money"
 )
 
 const (
@@ -40,6 +41,19 @@ type heard struct {
 	// askAmount : l'opération vient des règles, donc sûre ; sans montant, on le demande.
 	// Venue du modèle, une phrase sans montant fait seulement répéter (FR-004).
 	askAmount bool
+	// who : le nom répondu à la question « à qui ? » ; whoAsked : on a déjà demandé, une seule fois.
+	who      string
+	whoAsked bool
+	// natureKnown : la nature d'une dépense est dite, inutile de la redemander (FR-033).
+	natureKnown bool
+}
+
+// utterance est une phrase comprise à moitié : l'écriture préparée, le texte où lire le montant
+// et le droit de demander ce montant s'il manque.
+type utterance struct {
+	draft  entries.Draft
+	text   string
+	mayAsk bool
 }
 
 // proposal est ce qui attend une réponse : une écriture ou une annulation.
@@ -51,6 +65,52 @@ type proposal struct {
 	// needsAmount : l'opération est comprise mais le montant manque, sans écriture à relire.
 	needsAmount bool
 	erase       bool // la proposition efface toutes les données (FR-019)
+	// needsShape : « j'ai fait 25 000 » attend « une vente » ou « le total » ; needsKind : un total
+	// de dépenses attend sa nature. origin est la phrase à reprendre avec la réponse (FR-033).
+	needsShape, needsKind bool
+	origin                Message
+	// fixed : le montant est calculé (différence d'un total), une correction ne le change pas.
+	fixed bool
+	// needsWho : le nom d'un crédit est demandé ; said est ce qui avait été compris (FR-034).
+	needsWho bool
+	said     heard
+	// digest : la proposition change le bilan du soir (FR-032).
+	digest *digestChange
+	// cancelSettlement : la proposition annule ce règlement.
+	cancelSettlement string
+	// settle : la proposition règle ce crédit. choices : plusieurs crédits possibles, on
+	// demande lequel (FR-034).
+	settle  *openCredit
+	choices []openCredit
+}
+
+// asksInWords : la question attend une réponse libre, pas oui ou non, donc pas de boutons.
+func (p proposal) asksInWords() bool {
+	return p.needsWho || p.needsAmount || p.needsShape || p.needsKind || len(p.choices) > 0
+}
+
+// isFixed : seul « oui » ou « non » résout la proposition, un montant dit ne la corrige pas.
+func (p proposal) isFixed() bool {
+	return p.cancelID != "" || p.cancelSettlement != "" || p.fixed || p.digest != nil
+}
+
+// waitsToWrite : la proposition attend le « oui » d'une écriture ou d'un règlement, donc pas encore comptée.
+func (p proposal) waitsToWrite() bool {
+	return p.digest == nil && !p.erase && p.cancelID == "" && p.cancelSettlement == "" &&
+		(p.draft.Kind != 0 || p.settle != nil)
+}
+
+// digestChange est le changement de bilan du soir qui attend sa confirmation.
+type digestChange struct {
+	enabled bool
+	hour    int
+	setHour bool
+}
+
+// openCredit est une vente ou un achat à crédit dont il reste quelque chose à régler (FR-034).
+type openCredit struct {
+	entry entries.Entry
+	left  money.Amount
 }
 
 // session est l'état d'une commerçante. Perdu à l'arrêt tant qu'il n'y a pas de base.

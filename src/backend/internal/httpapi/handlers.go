@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"regexp"
+	"time"
 
 	"github.com/gin-gonic/gin"
 
@@ -45,17 +46,18 @@ func (config Config) getJournal(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "requête invalide"})
 		return
 	}
-	active, err := config.Engine.Journal(c.Request.Context(), merchantID)
+	books, err := config.Engine.Books(c.Request.Context(), merchantID)
 	if err != nil {
 		fail(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, config.view(active))
+	c.JSON(http.StatusOK, config.view(books))
 }
 
-func (config Config) view(active []entries.Entry) journalView {
+func (config Config) view(books reporting.Books) journalView {
+	active := books.Entries
 	summary := func(period reporting.Period) resultView {
-		s := reporting.Summarize(active, period, config.Now())
+		s := reporting.Summarize(books, period, config.Now())
 		return resultView{Net: int64(s.Net), HasData: s.HasData}
 	}
 	view := journalView{
@@ -63,10 +65,22 @@ func (config Config) view(active []entries.Entry) journalView {
 		Day:     summary(reporting.Day), Week: summary(reporting.Week), Month: summary(reporting.Month),
 	}
 	for _, e := range active {
-		view.Entries = append(view.Entries, entryView{
-			ID: e.ID, Kind: kindCodes[e.Kind], Amount: int64(e.Amount),
-			Label: e.Label, RecordedAt: e.RecordedAt,
-		})
+		view.Entries = append(view.Entries, entryOf(e, books.Settlements))
+	}
+	owed := reporting.Summarize(books, reporting.Day, config.Now())
+	view.ToCollect, view.ToPay = int64(owed.ToCollect), int64(owed.ToPay)
+	return view
+}
+
+// entryOf présente une écriture avec son crédit, son jour et ce qui reste à régler.
+func entryOf(e entries.Entry, settlements []entries.Settlement) entryView {
+	view := entryView{
+		ID: e.ID, Kind: kindCodes[e.Kind], Amount: int64(e.Amount), Label: e.Label, RecordedAt: e.RecordedAt,
+		OccurredOn: e.Day().Format(time.DateOnly), Estimated: e.Estimated,
+		Pending: e.Payment == entries.Pending, Counterparty: e.Counterparty,
+	}
+	if view.Pending {
+		view.Left = int64(entries.LeftToSettle(e, settlements))
 	}
 	return view
 }

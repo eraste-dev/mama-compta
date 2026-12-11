@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"mamancompta/internal/conversation"
-	"mamancompta/internal/entries"
+	"mamancompta/internal/reporting"
 	"mamancompta/internal/review"
 )
 
@@ -151,8 +151,8 @@ func (f *fakeDialogue) Handle(_ context.Context, msg conversation.Message) (stri
 func (f *fakeDialogue) Expectation(string) conversation.Expectation {
 	return conversation.Expectation{}
 }
-func (f *fakeDialogue) Journal(context.Context, string) ([]entries.Entry, error) {
-	return nil, nil
+func (f *fakeDialogue) Books(context.Context, string) (reporting.Books, error) {
+	return reporting.Books{}, nil
 }
 
 // FR-016 : le doute de la transcription arrive jusqu'à la conversation.

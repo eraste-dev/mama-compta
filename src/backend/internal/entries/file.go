@@ -1,12 +1,9 @@
 package entries
 
 import (
-	"bufio"
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
-	"io/fs"
 	"os"
 	"sync"
 )
@@ -15,39 +12,37 @@ const filePermissions = 0o600 // lisible par le seul propriétaire
 
 // FileRepository garde le journal dans un fichier JSON Lines, une écriture par ligne,
 // en ajout seul : un ajout n'écrit qu'une ligne et force l'écriture sur le disque.
+// Les règlements sont dans un second fichier voisin (file_settlements.go).
 // Les lectures se font en mémoire. Convient à un seul processus (démonstration) ; le
-// pilote passera à PostgreSQL derrière la même interface (ADR-005).
+// pilote passera à PostgreSQL derrière la même interface (ADR-005, ADR-006).
 //
-// Pattern : Repository (adaptateur de stockage), FR-009, FR-019.
+// Pattern : Repository (adaptateur de stockage), FR-009, FR-019, FR-034.
 type FileRepository struct {
-	mu     sync.Mutex
-	path   string
-	memory *MemoryRepository
+	mu              sync.Mutex
+	path            string
+	settlementsPath string
+	memory          *MemoryRepository
 }
 
-// OpenFileRepository charge le fichier s'il existe, sinon part d'un journal vide.
+// OpenFileRepository charge les fichiers s'ils existent, sinon part d'un journal vide.
 // Erreur : fichier illisible ou ligne corrompue. Le démarrage s'arrête alors plutôt
 // que de repartir d'un journal tronqué.
 func OpenFileRepository(path string) (*FileRepository, error) {
-	repo := &FileRepository{path: path, memory: NewMemoryRepository()}
-	file, err := os.Open(path) //nolint:gosec // chemin choisi par l'exploitant
-	if errors.Is(err, fs.ErrNotExist) {
-		return repo, nil
+	repo := &FileRepository{
+		path: path, settlementsPath: path + settlementsSuffix, memory: NewMemoryRepository(),
 	}
-	if err != nil {
-		return nil, fmt.Errorf("journal illisible : %w", err)
-	}
-	defer func() { _ = file.Close() }()
-	scanner := bufio.NewScanner(file)
-	for line := 1; scanner.Scan(); line++ {
+	err := readLines(path, func(line []byte) error {
 		var entry Entry
-		if err := json.Unmarshal(scanner.Bytes(), &entry); err != nil {
-			return nil, fmt.Errorf("journal corrompu, ligne %d : %w", line, err)
+		if err := json.Unmarshal(line, &entry); err != nil {
+			return err
 		}
-		_ = repo.memory.Append(context.Background(), entry)
+		return repo.memory.Append(context.Background(), entry)
+	})
+	if err != nil {
+		return nil, err
 	}
-	if err := scanner.Err(); err != nil {
-		return nil, fmt.Errorf("journal illisible : %w", err)
+	if err := repo.loadSettlements(); err != nil {
+		return nil, err
 	}
 	return repo, nil
 }
@@ -60,14 +55,7 @@ func (r *FileRepository) Append(ctx context.Context, entry Entry) error {
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	//nolint:gosec // chemin choisi par l'exploitant
-	file, err := os.OpenFile(r.path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, filePermissions)
-	if err != nil {
-		return err
-	}
-	_, writeErr := file.Write(append(line, '\n'))
-	syncErr := file.Sync()
-	if err := errors.Join(writeErr, syncErr, file.Close()); err != nil {
+	if err := appendLine(r.path, line); err != nil {
 		return err
 	}
 	return r.memory.Append(ctx, entry)
@@ -78,7 +66,7 @@ func (r *FileRepository) List(ctx context.Context, merchantID string) ([]Entry, 
 	return r.memory.List(ctx, merchantID)
 }
 
-// Erase implémente Repository : réécrit le fichier sans la commerçante, puis le
+// Erase implémente Repository : réécrit les fichiers sans la commerçante, puis les
 // remplace d'un seul geste pour ne jamais laisser un fichier à moitié écrit.
 func (r *FileRepository) Erase(ctx context.Context, merchantID string) error {
 	r.mu.Lock()
@@ -86,7 +74,7 @@ func (r *FileRepository) Erase(ctx context.Context, merchantID string) error {
 	if err := r.memory.Erase(ctx, merchantID); err != nil {
 		return err
 	}
-	return r.rewrite(ctx)
+	return errors.Join(r.rewrite(ctx), r.rewriteSettlements())
 }
 
 // rewrite réécrit tout le journal dans un fichier voisin puis le met à la place de l'ancien.

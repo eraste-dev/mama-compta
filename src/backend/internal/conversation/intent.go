@@ -26,7 +26,7 @@ var (
 		kind  entries.Kind
 	}{
 		// Passé et présent : « j'ai vendu », « je vends ». \b écarte « vendredi ».
-		{regexp.MustCompile(`vendu|vente|\bvends?\b|\bvendre\b`), entries.Sale},
+		{regexp.MustCompile(`vendu|vente|\bvends?\b|\bvendre\b|ma journée`), entries.Sale},
 		{regexp.MustCompile(`acheté|achat|achète`), entries.Purchase},
 		{regexp.MustCompile(`dépens|payé|\bpaie\b|\bpaye\b`), entries.BusinessExpense},
 	}
@@ -47,7 +47,7 @@ func operationKind(text string) entries.Kind {
 		}
 		return operation.kind
 	}
-	return 0
+	return creditKind(text)
 }
 
 // periodOf déduit la période d'une question ; le jour par défaut.

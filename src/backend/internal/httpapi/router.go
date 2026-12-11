@@ -22,6 +22,7 @@ func NewRouter(config Config) http.Handler {
 	router.POST("/api/messages", config.postMessage)
 	router.POST(transcriptionPath, config.postTranscription)
 	router.GET("/api/merchants/:merchantId/journal", config.getJournal)
+	router.GET("/api/merchants/:merchantId/outbox", config.getOutbox)
 	config.mountAdmin(router)
 	if config.StaticDir != "" {
 		router.StaticFile("/", filepath.Join(config.StaticDir, "index.html"))

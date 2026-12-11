@@ -44,11 +44,12 @@ func routerConfig(loaded config.Config) httpapi.Config {
 	voice := &speech.Switch{}
 	apply(engine, voice)(config.RoleLLM, loaded.Provider)
 	apply(engine, voice)(config.RoleSTT, loaded.STT)
+	box := startDigest(engine)
 	queue := reviewQueue()
 	engine.UseReviewer(queue)
 	router := httpapi.Config{
 		Engine: engine, Transcriber: voice, Now: time.Now, StaticDir: os.Getenv("STATIC_DIR"),
-		Reviews: queue,
+		Reviews: queue, Outbox: box,
 	}
 	// Une valeur nil typée dans l'interface passerait pour un back-office actif.
 	if office := backoffice(loaded, apply(engine, voice)); office != nil {

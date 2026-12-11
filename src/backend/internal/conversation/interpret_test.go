@@ -99,7 +99,9 @@ func TestModelCanRecogniseAQuestion(t *testing.T) {
 	h.expect("comment va mon commerce", messages.Balance(h.emptyBalance()))
 }
 
-func (h *harness) emptyBalance() reporting.Balance { return reporting.MonthlyBalance(nil, h.now) }
+func (h *harness) emptyBalance() reporting.Balance {
+	return reporting.MonthlyBalance(reporting.Books{}, h.now)
+}
 
 // FR-028 : retirer le modèle à chaud ramène aux règles seules.
 func TestRemovingTheInterpreterFallsBackToRules(t *testing.T) {

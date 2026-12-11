@@ -27,6 +27,8 @@ type Engine struct {
 	interpreter understanding.Interpreter
 	// reviewer est facultatif : sans lui, un message douteux fait seulement répéter.
 	reviewer Reviewer
+	// profiles est facultatif : sans lui, pas de bilan du soir automatique (FR-032).
+	profiles Profiles
 }
 
 // NewEngine assemble le moteur avec son journal et son horloge.

@@ -47,7 +47,7 @@ func (e *Engine) interpret(ctx context.Context, s *session, msg Message) (string
 		return messages.Repeat, nil
 	}
 	if kind, ok := modelKinds[found.Intent]; ok {
-		return e.propose(s, msg, heard{kind: kind, label: labelFor(text, found.Product)}), nil
+		return e.propose(ctx, s, msg, heard{kind: kind, label: labelFor(text, found.Product)})
 	}
 	if period, ok := modelPeriods[found.Intent]; ok {
 		return e.result(ctx, msg.MerchantID, period)

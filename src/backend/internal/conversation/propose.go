@@ -3,6 +3,7 @@ package conversation
 import (
 	"context"
 	"errors"
+	"time"
 
 	"mamancompta/internal/confirmation"
 	"mamancompta/internal/entries"
@@ -10,54 +11,106 @@ import (
 	"mamancompta/internal/money"
 )
 
-// propose relit une opération sans rien écrire (FR-006, FR-007).
-func (e *Engine) propose(s *session, msg Message, said heard) string {
+// propose relit une opération sans rien écrire (FR-006, FR-007). Le crédit et le jour dits
+// sont lus ici, pour que les règles comme le modèle les respectent (FR-033, FR-034).
+func (e *Engine) propose(ctx context.Context, s *session, msg Message, said heard) (string, error) {
 	s.proposal = nil
-	draft := entries.Draft{
-		MerchantID: msg.MerchantID, Author: msg.MerchantID,
-		Kind: said.kind, Label: said.label,
+	text := normalize(msg.Text)
+	day, future := spokenDay(text, e.today())
+	if future {
+		return messages.OnlyPast, nil
 	}
-	return e.withAmount(s, draft, normalize(msg.Text), said.askAmount)
+	draft, refusal := draftOf(msg, said, text, day)
+	switch {
+	case refusal != "":
+		return refusal, nil
+	case draft.Payment == entries.Pending && draft.Counterparty == "" && !said.whoAsked:
+		return e.askCreditWho(s, msg, said, draft), nil
+	case draft.Label == totalLabel && said.kind == entries.BusinessExpense && !said.natureKnown:
+		return e.askNature(s, msg, draft), nil
+	}
+	return e.withAmount(ctx, s, utterance{draft: draft, text: text, mayAsk: said.askAmount})
+}
+
+// draftOf prépare l'écriture d'une phrase : crédit, tiers, jour, estimation ou total de journée.
+// Le refus, non vide, dit pourquoi la phrase ne peut pas devenir une écriture (FR-033, FR-034).
+func draftOf(msg Message, said heard, text string, day time.Time) (entries.Draft, string) {
+	pending, who := creditOf(msg.Text)
+	if said.whoAsked {
+		who = said.who
+	}
+	total := isDayTotal(text, said.label)
+	switch {
+	case pending && total:
+		return entries.Draft{}, messages.TotalNoCredit
+	case pending && said.kind != entries.Sale && said.kind != entries.Purchase:
+		return entries.Draft{}, messages.CreditNotAllowed
+	}
+	draft := entries.Draft{
+		MerchantID: msg.MerchantID, Author: msg.MerchantID, Kind: said.kind, Label: said.label,
+		OccurredOn: day, Counterparty: who, Estimated: total || estimatedWords.MatchString(text),
+	}
+	if pending {
+		draft.Payment = entries.Pending
+	}
+	if total {
+		draft.Label = totalLabel
+	}
+	return draft, ""
+}
+
+// readBack relit une opération avec tout ce qui en change le sens : crédit, tiers et jour.
+func (e *Engine) readBack(draft entries.Draft, amount money.Amount) string {
+	return messages.ReadBack(messages.Reading{
+		Kind: draft.Kind, Amount: amount, Pending: draft.Payment == entries.Pending,
+		Who: draft.Counterparty, When: messages.DayPhrase(draft.OccurredOn, e.today()),
+		Estimated: draft.Estimated, DayTotal: draft.Label == totalLabel,
+	})
 }
 
 // withAmount lit le montant d'une phrase et décide de la suite : relire, demander
 // l'échelle, demander le montant (si mayAsk) ou faire répéter. Aucune écriture ici.
-func (e *Engine) withAmount(s *session, draft entries.Draft, text string, mayAsk bool) string {
-	amount, err := money.Parse(text)
+func (e *Engine) withAmount(ctx context.Context, s *session, u utterance) (string, error) {
+	amount, err := money.Parse(u.text)
 	switch {
 	case errors.Is(err, money.ErrAmbiguous):
-		heard, _ := money.Candidate(text)
-		s.proposal = e.newProposal(draft, heard)
+		heard, _ := money.Candidate(u.text)
+		s.proposal = e.newProposal(u.draft, heard)
 		s.proposal.needsScale = true
-		return messages.ClarifyAmount(heard)
-	case errors.Is(err, money.ErrNoAmount) && mayAsk:
-		s.proposal = e.newProposal(draft, 0)
+		return messages.ClarifyAmount(heard), nil
+	case errors.Is(err, money.ErrNoAmount) && u.mayAsk:
+		s.proposal = e.newProposal(u.draft, 0)
 		s.proposal.needsAmount = true
-		return messages.AskAmount
+		return messages.AskAmount, nil
 	case err != nil:
-		return messages.Repeat
+		return messages.Repeat, nil
 	}
-	s.proposal = e.newProposal(draft, amount)
-	return messages.ReadBack(draft.Kind, amount)
+	return e.offer(ctx, s, u.draft, amount)
 }
 
 // provideAmount reprend une opération comprise dont le montant manquait. Un refus la
 // ferme ; une réponse sans montant le redemande, sans jamais rien écrire (FR-007).
-func (e *Engine) provideAmount(s *session, current proposal, text string) string {
+func (e *Engine) provideAmount(
+	ctx context.Context, s *session, current proposal, text string,
+) (string, error) {
 	if confirmation.Answer(text) == confirmation.Cancelled {
 		s.proposal = nil
-		return messages.NotNoted
+		return messages.NotNoted, nil
 	}
-	return e.withAmount(s, current.draft, normalize(text), true)
+	return e.withAmount(ctx, s, utterance{draft: current.draft, text: normalize(text), mayAsk: true})
 }
 
 // proposeCancel demande confirmation avant d'annuler la dernière écriture (FR-008).
 func (e *Engine) proposeCancel(ctx context.Context, s *session, merchantID string) (string, error) {
-	active, err := e.journal.Active(ctx, merchantID)
+	books, err := e.Books(ctx, merchantID)
 	if err != nil {
 		return "", err
 	}
 	s.proposal = nil
+	if reply, ok := e.latestSettlementCancel(s, books); ok {
+		return reply, nil
+	}
+	active := books.Entries
 	if len(active) == 0 {
 		return messages.NothingToCancel, nil
 	}
