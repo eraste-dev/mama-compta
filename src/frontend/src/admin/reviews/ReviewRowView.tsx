@@ -5,8 +5,8 @@ import TableCell from "@mui/material/TableCell";
 import TableRow from "@mui/material/TableRow";
 import TextField from "@mui/material/TextField";
 import { useState } from "react";
-import { ADMIN } from "../constants/texts";
-import type { Review } from "../types/admin";
+import { ADMIN } from "../../constants/texts";
+import type { Review } from "../../types/admin";
 
 interface Props {
   review: Review;

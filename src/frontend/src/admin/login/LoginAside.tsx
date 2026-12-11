@@ -6,8 +6,8 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import gsap from "gsap";
 import { useRef } from "react";
-import { ADMIN } from "../constants/texts";
-import { canAnimate, useReveal } from "../hooks/useReveal";
+import { ADMIN } from "../../constants/texts";
+import { canAnimate, useReveal } from "../../hooks/useReveal";
 
 export function LoginAside() {
   const root = useRef<HTMLElement>(null);

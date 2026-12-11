@@ -1,17 +1,10 @@
 /** Actions du tableau des fournisseurs : tester, activer, et le message qui en résulte (FR-028, FR-030). */
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ADMIN } from "../constants/texts";
-import { activateProvider, AdminError, testProvider } from "../services/adminApi";
-import type { Notice, ProviderRow } from "../types/admin";
-
-const errors: Record<string, string> = ADMIN.errors;
-
-/** Phrase simple pour une erreur du serveur ; la session expirée est dite à part. */
-export const explain = (error: unknown): string => {
-  if (error instanceof AdminError && error.status === 401) return ADMIN.errors.session;
-  return (error instanceof AdminError && errors[error.code]) || ADMIN.errors.generic;
-};
+import { ADMIN } from "../../constants/texts";
+import { activateProvider, AdminError, testProvider } from "../../services/adminApi";
+import type { Notice, ProviderRow } from "../../types/admin";
+import { explain } from "../shared/explain";
 
 export function useProviderActions(onSessionLost: () => void) {
   const queryClient = useQueryClient();

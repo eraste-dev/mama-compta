@@ -8,7 +8,7 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import { useState } from "react";
-import { ADMIN } from "../constants/texts";
+import { ADMIN } from "../../constants/texts";
 
 interface Props {
   isOpen: boolean;

@@ -13,9 +13,9 @@ import ListItemText from "@mui/material/ListItemText";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
-import { ADMIN } from "../constants/texts";
-import type { AdminScreen } from "../types/ui";
-import { dockerBlue, surface } from "./adminTheme";
+import { ADMIN } from "../../constants/texts";
+import type { AdminScreen } from "../../types/ui";
+import { dockerBlue, surface } from "../theme/adminTheme";
 
 interface Props {
   actor: string;

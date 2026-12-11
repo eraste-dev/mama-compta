@@ -10,8 +10,8 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
-import { ADMIN } from "../constants/texts";
-import { fetchReviews } from "../services/adminApi";
+import { ADMIN } from "../../constants/texts";
+import { fetchReviews } from "../../services/adminApi";
 import { ReviewRowView } from "./ReviewRowView";
 import { useReviewActions } from "./useReviewActions";
 

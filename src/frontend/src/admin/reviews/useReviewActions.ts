@@ -1,9 +1,9 @@
 /** Actions de la file de revue : corriger ou rejeter un vocal, et le message qui en résulte (FR-016, FR-021). */
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { AdminError, rejectReview, resolveReview } from "../services/adminApi";
-import type { Notice } from "../types/admin";
-import { explain } from "./useProviderActions";
+import { AdminError, rejectReview, resolveReview } from "../../services/adminApi";
+import type { Notice } from "../../types/admin";
+import { explain } from "../shared/explain";
 
 export function useReviewActions(onSessionLost: () => void) {
   const queryClient = useQueryClient();

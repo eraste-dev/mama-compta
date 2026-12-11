@@ -6,11 +6,11 @@ import { useState } from "react";
 import { ADMIN } from "../constants/texts";
 import { fetchSession, logout } from "../services/adminApi";
 import type { AdminScreen } from "../types/ui";
-import { AdminShell } from "./AdminShell";
-import { AuditView } from "./AuditView";
-import { LoginView } from "./LoginView";
-import { ProvidersView } from "./ProvidersView";
-import { ReviewsView } from "./ReviewsView";
+import { AdminShell } from "./layout/AdminShell";
+import { AuditView } from "./audit/AuditView";
+import { LoginView } from "./login/LoginView";
+import { ProvidersView } from "./providers/ProvidersView";
+import { ReviewsView } from "./reviews/ReviewsView";
 
 export function AdminApp() {
   const queryClient = useQueryClient();

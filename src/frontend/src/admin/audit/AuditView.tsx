@@ -11,9 +11,9 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
-import { ADMIN } from "../constants/texts";
-import { fetchEvents } from "../services/adminApi";
-import type { AuditEvent } from "../types/admin";
+import { ADMIN } from "../../constants/texts";
+import { fetchEvents } from "../../services/adminApi";
+import type { AuditEvent } from "../../types/admin";
 
 const COLOR = { ok: "success", failed: "error", refused: "warning" } as const;
 

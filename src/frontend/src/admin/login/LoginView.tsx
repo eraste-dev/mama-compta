@@ -13,11 +13,11 @@ import { ThemeProvider } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useMutation } from "@tanstack/react-query";
 import { useMemo, useRef, useState, type FormEvent } from "react";
-import { ADMIN } from "../constants/texts";
-import { useReveal } from "../hooks/useReveal";
-import { AdminError, login } from "../services/adminApi";
+import { ADMIN } from "../../constants/texts";
+import { useReveal } from "../../hooks/useReveal";
+import { AdminError, login } from "../../services/adminApi";
 import { LoginAside } from "./LoginAside";
-import { makeLoginTheme } from "./loginTheme";
+import { makeLoginTheme } from "../theme/loginTheme";
 
 const messageFor = (error: unknown) =>
   error instanceof AdminError && error.status === 401

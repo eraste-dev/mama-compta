@@ -7,8 +7,8 @@ import IconButton from "@mui/material/IconButton";
 import TableCell from "@mui/material/TableCell";
 import TableRow from "@mui/material/TableRow";
 import Tooltip from "@mui/material/Tooltip";
-import { ADMIN } from "../constants/texts";
-import type { ProviderRow } from "../types/admin";
+import { ADMIN } from "../../constants/texts";
+import type { ProviderRow } from "../../types/admin";
 
 const ROLE_NAMES = { llm: ADMIN.roleLlm, stt: ADMIN.roleStt };
 const isRules = (row: ProviderRow) => row.name === "rules";
