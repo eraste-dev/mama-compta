@@ -164,6 +164,11 @@ paths:
       summary: "Journal de la période en CSV (FR-022) : une ligne par écriture, montants entiers, sans identifiant ; envoyé puis oublié (no-store)"
       parameters: [{ name: period, in: query, schema: { type: string, enum: [month, week], default: month } }]
       responses: { "200": { description: Fichier CSV à télécharger }, "404": { description: Commerçante inconnue } }
+  /api/merchants/{merchantId}/export.pdf:
+    get:
+      summary: "Rapport de la période en PDF (FR-022) : chiffres, marge par produit, observations, mention « non audité » ; sans identifiant ; envoyé puis oublié (no-store)"
+      parameters: [{ name: period, in: query, schema: { type: string, enum: [month, week], default: month } }]
+      responses: { "200": { description: Fichier PDF à télécharger }, "400": { description: Période inconnue }, "404": { description: Commerçante inconnue } }
   /api/merchants/{merchantId}/outbox:
     get:
       summary: Messages envoyés par le système, dont le bilan du soir (FR-032) ; 404 sans boîte d'envoi

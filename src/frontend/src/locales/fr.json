@@ -69,7 +69,8 @@
     "reportNothing": "Rien de noté sur cette période.",
     "reportError": "Le rapport est indisponible.",
     "reportExport": "Télécharger le journal (CSV)",
-    "reportNotice": "Chiffres non audités : ils reprennent seulement ce que vous avez noté."
+    "reportNotice": "Chiffres non audités : ils reprennent seulement ce que vous avez noté.",
+    "reportExportPdf": "Télécharger le rapport (PDF)"
   },
   "kinds": {
     "sale": "Vente",

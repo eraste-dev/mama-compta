@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"bytes"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -89,4 +90,32 @@ func (config Config) getExportCSV(c *gin.Context) {
 	if err := export.WriteCSV(c.Writer, books, period, config.Now()); err != nil {
 		fail(c, err)
 	}
+}
+
+// getExportPDF envoie le rapport de la période en PDF, avec la mention « non audité », sans le garder (FR-022, NFR-005).
+// Le document est fabriqué en mémoire avant d'être envoyé : une erreur ne laisse jamais un fichier à moitié écrit.
+func (config Config) getExportPDF(c *gin.Context) {
+	id, period, ok := config.reportContext(c)
+	if !ok {
+		return
+	}
+	books, err := config.Engine.Books(c.Request.Context(), id)
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	now := config.Now()
+	report := reporting.BuildReport(books, period, now)
+	input := export.PDFInput{Report: report, From: reporting.PeriodStart(period, now), To: now}
+	for _, o := range reporting.Observe(books, report, now) {
+		input.Observations = append(input.Observations, messages.Observation(o))
+	}
+	var document bytes.Buffer
+	if err := export.WritePDF(&document, input); err != nil {
+		fail(c, err)
+		return
+	}
+	c.Header("Content-Disposition", `attachment; filename="rapport.pdf"`)
+	c.Header("Cache-Control", "no-store")
+	c.Data(http.StatusOK, "application/pdf", document.Bytes())
 }

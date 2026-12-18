@@ -57,6 +57,10 @@ export async function fetchReport(merchantId: string, period: ReportPeriod): Pro
 export const exportCsvUrl = (merchantId: string, period: ReportPeriod): string =>
   `/api/merchants/${merchantId}/export.csv?period=${period}`;
 
+/** Adresse du rapport PDF de la période, avec la mention « non audité » (FR-022). */
+export const exportPdfUrl = (merchantId: string, period: ReportPeriod): string =>
+  `/api/merchants/${merchantId}/export.pdf?period=${period}`;
+
 /** Transcrit un vocal ; texte vide si rien n'est audible (FR-002), `doubtful` si le doute est fort (FR-016). */
 export async function transcribe(audio: Blob): Promise<Transcription> {
   const response = await fetch("/api/transcriptions", {

@@ -61,3 +61,29 @@ func TestExportOfAnUnknownMerchantLooksNonexistent(t *testing.T) {
 		t.Fatalf("%d %q / %d %q", a.Code, a.Body.String(), b.Code, b.Body.String())
 	}
 }
+
+// FR-022 : le PDF est un téléchargement qui porte la mention « non audité » et aucun identifiant.
+func TestPDFExportIsADownloadWithTheUnauditedNotice(t *testing.T) {
+	router := newTestRouter()
+	say(t, router, "demo-1", "j'ai vendu pour 75 000 de riz", "oui")
+	got := call(router, http.MethodGet, "/api/merchants/demo-1/export.pdf?period=month", "")
+	body := got.Body.String()
+	if got.Code != 200 || got.Header().Get("Content-Type") != "application/pdf" ||
+		!strings.Contains(got.Header().Get("Content-Disposition"), "attachment") || got.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("en-têtes %d %v", got.Code, got.Header())
+	}
+	if !strings.HasPrefix(body, "%PDF-") || !strings.Contains(body, "75 000 F") || !strings.Contains(body, "non aud") || strings.Contains(body, "demo-1") {
+		t.Fatal("contenu du PDF inattendu")
+	}
+}
+
+func TestPDFExportOfAnUnknownMerchantLooksNonexistent(t *testing.T) {
+	config := newTestConfig()
+	config.Registry = &fakeRegistry{issued: map[string]bool{"m1": true}}
+	router := NewRouter(config)
+	a := call(router, http.MethodGet, "/api/merchants/m2/export.pdf", "")
+	b := call(router, http.MethodGet, "/api/merchants/m3/export.pdf", "")
+	if a.Code != http.StatusNotFound || a.Body.String() != b.Body.String() {
+		t.Fatalf("%d / %d", a.Code, b.Code)
+	}
+}

@@ -12,7 +12,7 @@ import { useState } from "react";
 import { TEXTS } from "../constants/texts";
 import { useMerchantId } from "../hooks/useMerchantId";
 import { useReport } from "../hooks/useReport";
-import { exportCsvUrl } from "../services/api";
+import { exportCsvUrl, exportPdfUrl } from "../services/api";
 import { formatFrancs } from "../services/format";
 import type { Report, ReportPeriod } from "../types/api";
 
@@ -67,10 +67,16 @@ export function ReportCard() {
           {data.observations.map((text) => <Typography key={text} variant="body2">{text}</Typography>)}
         </>
       )}
-      <Button variant="outlined" startIcon={<FileDownloadOutlined />} href={exportCsvUrl(merchantId, period)} download="journal.csv"
-        sx={{ alignSelf: "flex-start", minHeight: 48 }}>
-        {TEXTS.reportExport}
-      </Button>
+      <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+        <Button variant="outlined" startIcon={<FileDownloadOutlined />} href={exportPdfUrl(merchantId, period)} download="rapport.pdf"
+          sx={{ minHeight: 48 }}>
+          {TEXTS.reportExportPdf}
+        </Button>
+        <Button variant="outlined" startIcon={<FileDownloadOutlined />} href={exportCsvUrl(merchantId, period)} download="journal.csv"
+          sx={{ minHeight: 48 }}>
+          {TEXTS.reportExport}
+        </Button>
+      </Box>
       <Typography variant="caption" color="text.secondary">{TEXTS.reportNotice}</Typography>
     </Box>
   );

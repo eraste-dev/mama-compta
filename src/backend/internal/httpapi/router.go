@@ -35,6 +35,7 @@ func NewRouter(config Config) http.Handler {
 	router.GET("/api/merchants/:merchantId/journal", config.getJournal)
 	router.GET("/api/merchants/:merchantId/report", config.getReport)
 	router.GET("/api/merchants/:merchantId/export.csv", config.getExportCSV)
+	router.GET("/api/merchants/:merchantId/export.pdf", config.getExportPDF)
 	router.GET("/api/merchants/:merchantId/outbox", config.getOutbox)
 	config.mountAdmin(router)
 	if config.StaticDir != "" {

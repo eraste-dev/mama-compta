@@ -35,6 +35,7 @@ describe("rapport d'activité (FR-040, FR-041, FR-022)", () => {
     expect(screen.getByText(/poisson a coûté/)).toBeTruthy();
     const link = screen.getByRole("link", { name: /Télécharger le journal/ });
     expect(link.getAttribute("href")).toContain("/export.csv?period=month");
+    expect(screen.getByRole("link", { name: /Télécharger le rapport/ }).getAttribute("href")).toContain("/export.pdf?period=month");
     expect(screen.getByText(/non audités/)).toBeTruthy();
   });
 
