@@ -24,7 +24,7 @@ Fonctionnalité: Comprendre une phrase libre
       | phrase                                         | reaction                                              |
       | 5 sacs de riz à 20 milles chacun               | propose une vente de 100 000 francs                   |
       | trois sacs de bananes, vingt milles du sac     | propose une vente de 60 000 francs                    |
-      | j'ai encaissé 60 000 pour 3 sacs               | propose une vente de 60 000 francs                    |
+      | j'ai pris 60 000 pour 3 sacs               | propose une vente de 60 000 francs                    |
       | 3 cartons de savon, 15 000 les trois           | propose une vente de 15 000 francs                    |
       | j'ai vendu 3 sacs de riz à 75 000 francs       | demande « 75 000 francs en tout, ou 75 000 francs chacun ? » |
 

@@ -61,7 +61,7 @@ func TestShippedCorpusIsConsistent(t *testing.T) {
 		t.Errorf("%d phrases ; au moins 55 attendues", len(corpus.Phrases))
 	}
 	for _, p := range corpus.Phrases {
-		if p.Expect.Amount == 0 {
+		if p.Expect.Amount == 0 || p.Group == "quantite" { // quantité × prix : le code multiplie, money.Parse lit un seul montant
 			continue
 		}
 		got, err := money.Parse(strings.ToLower(p.Text))

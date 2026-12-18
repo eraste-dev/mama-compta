@@ -4,28 +4,19 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"regexp"
 
 	"github.com/gin-gonic/gin"
 
 	"mamancompta/internal/admin"
+	"mamancompta/internal/aiconfig"
 	"mamancompta/internal/review"
 )
 
 const sessionSeconds = 8 * 60 * 60 // le cookie vit plus que l'inactivité tolérée, qui reste la limite réelle
 
-// namePattern limite rôle et fournisseur aux noms du fichier de configuration.
-var namePattern = regexp.MustCompile(`^[a-z0-9_-]{1,32}$`)
-
 type loginRequest struct {
 	Username string `json:"username" binding:"required,max=64"`
 	Password string `json:"password" binding:"required,max=72"` // bcrypt ignore le reste
-}
-
-type providerRequest struct {
-	Role                string `json:"role" binding:"required"`
-	Name                string `json:"name" binding:"required"`
-	AcceptsExternalData bool   `json:"acceptsExternalData"`
 }
 
 // refusals traduit les refus du back-office en code HTTP et en code lisible par l'interface.
@@ -34,10 +25,20 @@ var refusals = []struct {
 	status int
 	code   string
 }{
-	{admin.ErrUnknownProvider, http.StatusNotFound, "unknown_provider"},
-	{admin.ErrKeyMissing, http.StatusConflict, "key_missing"},
-	{admin.ErrNotTested, http.StatusConflict, "not_tested"},
-	{admin.ErrConsentRequired, http.StatusConflict, "consent_required"},
+	{aiconfig.ErrUnknownProvider, http.StatusNotFound, "unknown_provider"},
+	{aiconfig.ErrUnknownModel, http.StatusNotFound, "unknown_model"},
+	{aiconfig.ErrUnknownAction, http.StatusNotFound, "unknown_action"},
+	{aiconfig.ErrInvalidName, http.StatusBadRequest, "invalid_name"},
+	{aiconfig.ErrInvalidAddress, http.StatusBadRequest, "invalid_address"},
+	{aiconfig.ErrInvalidSetting, http.StatusBadRequest, "invalid_setting"},
+	{aiconfig.ErrKeyMissing, http.StatusConflict, "key_missing"},
+	{aiconfig.ErrNotTested, http.StatusConflict, "not_tested"},
+	{aiconfig.ErrConsentRequired, http.StatusConflict, "consent_required"},
+	{aiconfig.ErrLocalOnly, http.StatusConflict, "local_only"},
+	{aiconfig.ErrWrongKind, http.StatusConflict, "wrong_kind"},
+	{aiconfig.ErrInUse, http.StatusConflict, "in_use"},
+	{aiconfig.ErrDuplicate, http.StatusConflict, "duplicate"},
+	{aiconfig.ErrNoProbe, http.StatusNotImplemented, "no_probe"},
 	{review.ErrNotFound, http.StatusNotFound, "not_found"},
 	{review.ErrAlreadyDone, http.StatusConflict, "already_done"},
 	{review.ErrInvalidText, http.StatusBadRequest, "invalid_text"},
@@ -56,14 +57,10 @@ func (config Config) mountAdmin(router *gin.Engine) {
 		c.JSON(http.StatusOK, gin.H{"actor": c.GetString(actorKey)})
 	})
 	guarded.POST("/logout", config.logout)
-	guarded.GET("/providers", func(c *gin.Context) {
-		c.JSON(http.StatusOK, config.Administration.Providers())
-	})
-	guarded.POST("/providers/test", config.testProvider)
-	guarded.POST("/providers/activate", config.activateProvider)
 	guarded.GET("/events", func(c *gin.Context) {
 		c.JSON(http.StatusOK, config.Administration.Events())
 	})
+	config.mountAIAdmin(guarded)
 	config.mountReviews(guarded)
 	config.mountAccountAdmin(guarded)
 }
@@ -96,43 +93,6 @@ func (config Config) logout(c *gin.Context) {
 	}
 	setSessionCookie(c, "", -1)
 	c.JSON(http.StatusOK, gin.H{"ok": true})
-}
-
-// bindProvider lit et valide un nom de rôle et de fournisseur.
-func bindProvider(c *gin.Context) (providerRequest, bool) {
-	var body providerRequest
-	invalid := c.ShouldBindJSON(&body) != nil ||
-		!namePattern.MatchString(body.Role) || !namePattern.MatchString(body.Name)
-	if invalid {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "requête invalide"})
-		return body, false
-	}
-	return body, true
-}
-
-func (config Config) testProvider(c *gin.Context) {
-	body, ok := bindProvider(c)
-	if !ok {
-		return
-	}
-	actor := c.GetString(actorKey)
-	result, err := config.Administration.Test(c.Request.Context(), body.Role, body.Name, actor)
-	if refused(c, err) {
-		return
-	}
-	c.JSON(http.StatusOK, result)
-}
-
-func (config Config) activateProvider(c *gin.Context) {
-	body, ok := bindProvider(c)
-	if !ok {
-		return
-	}
-	req := admin.Activation{Role: body.Role, Name: body.Name, AcceptsExternalData: body.AcceptsExternalData}
-	if refused(c, config.Administration.Activate(c.Request.Context(), req, c.GetString(actorKey))) {
-		return
-	}
-	c.JSON(http.StatusOK, config.Administration.Providers())
 }
 
 // refused répond à une erreur du back-office ; faux si err est nil.

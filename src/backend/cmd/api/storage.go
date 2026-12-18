@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"mamancompta/internal/account"
+	"mamancompta/internal/aiconfig"
 	"mamancompta/internal/chat"
 	"mamancompta/internal/conversation"
 	"mamancompta/internal/digest"
@@ -22,8 +23,9 @@ type storage struct {
 	profiles profile.Repository
 	markers  digest.Markers
 	registry httpapi.Registry
-	accounts account.Repository // nil sans base : pas de comptes
-	chats    chat.Repository    // nil sans base : conversations non conservées (FR-039)
+	accounts account.Repository  // nil sans base : pas de comptes
+	chats    chat.Repository     // nil sans base : conversations non conservées (FR-039)
+	ai       aiconfig.Repository // nil sans base : configuration d'IA en mémoire, reprise du fichier à chaque démarrage
 }
 
 // openStorage choisit le stockage (ADR-006) :
@@ -63,6 +65,6 @@ func openDatabase(path string) storage {
 	slog.Info("données conservées dans une base SQLite")
 	return storage{
 		entries: store.Entries(), consents: store.Consents(), profiles: store.Profiles(),
-		markers: store.Markers(), registry: store.Registry(), accounts: store.Accounts(), chats: store.Chats(),
+		markers: store.Markers(), registry: store.Registry(), accounts: store.Accounts(), chats: store.Chats(), ai: store.AIConfig(),
 	}
 }

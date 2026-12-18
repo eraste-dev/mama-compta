@@ -33,6 +33,7 @@ func (config Config) postMessage(c *gin.Context) {
 	}
 	msg := conversation.Message{
 		ID: body.MessageID, MerchantID: body.MerchantID, Text: body.Text, Doubtful: body.Doubtful,
+		History: config.history(c, body.MerchantID, body.ChatID),
 	}
 	// Le dit est rangé avant le traitement, la réponse après : si la demande efface les données (FR-019),
 	// la conversation a disparu et la réponse ne la recrée pas.

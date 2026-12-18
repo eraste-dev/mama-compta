@@ -55,7 +55,21 @@
     "toPay": "À payer : {amount}",
     "owedToYou": "On vous doit",
     "youOwe": "Vous devez",
-    "demoData": "Démonstration avec une commerçante fictive."
+    "demoData": "Démonstration avec une commerçante fictive.",
+    "reportTitle": "Rapport d'activité",
+    "reportMonth": "Ce mois",
+    "reportWeek": "Cette semaine",
+    "reportSales": "Ventes",
+    "reportPurchases": "Achats",
+    "reportExpenses": "Dépenses du commerce",
+    "reportResult": "Résultat",
+    "reportProducts": "Par produit",
+    "reportMargin": "Marge",
+    "reportMarginUnknown": "marge inconnue",
+    "reportNothing": "Rien de noté sur cette période.",
+    "reportError": "Le rapport est indisponible.",
+    "reportExport": "Télécharger le journal (CSV)",
+    "reportNotice": "Chiffres non audités : ils reprennent seulement ce que vous avez noté."
   },
   "kinds": {
     "sale": "Vente",
@@ -185,13 +199,16 @@
     "logout": "Se déconnecter",
     "navLabel": "Navigation",
     "providersTitle": "Fournisseurs d'IA",
-    "providersHint": "Choisissez qui comprend les phrases et qui transcrit les vocaux. Testez avant d'activer.",
+    "providersHint": "Réglez les fournisseurs et leurs modèles, puis choisissez pour chaque action ceux qui servent. Testez avant d'utiliser.",
     "reviewsTitle": "Vocaux à vérifier",
     "reviewsHint": "Des vocaux que le système n'a pas bien compris. Seul le texte entendu est gardé, jamais l'audio. Votre correction ne note rien : la commerçante devra la confirmer.",
     "reviewsEmpty": "Aucun vocal à vérifier.",
     "colHeard": "Texte entendu",
     "colReason": "Motif",
-    "reasons": { "low_confidence": "Confiance faible", "unclear_twice": "Incompris deux fois" },
+    "reasons": {
+      "low_confidence": "Confiance faible",
+      "unclear_twice": "Incompris deux fois"
+    },
     "correct": "Corriger",
     "reject": "Rejeter",
     "correctedFor": "Texte corrigé pour",
@@ -232,15 +249,25 @@
     "cancel": "Annuler",
     "confirm": "Activer",
     "errors": {
-      "not_tested": "Testez d'abord ce fournisseur.",
+      "not_tested": "Testez d'abord ce modèle.",
       "consent_required": "L'accord est obligatoire.",
-      "key_missing": "La clé de ce fournisseur manque dans l'environnement du serveur.",
+      "key_missing": "La variable de la clé est vide ou introuvable dans l'environnement du serveur.",
       "unknown_provider": "Fournisseur inconnu.",
       "already_done": "Ce vocal a déjà été traité par quelqu'un d'autre.",
       "not_found": "Cet élément n'existe plus.",
       "invalid_text": "Le texte corrigé est vide ou trop long.",
       "generic": "L'action a échoué. Réessayez.",
-      "session": "Votre session a expiré. Reconnectez-vous."
+      "session": "Votre session a expiré. Reconnectez-vous.",
+      "invalid_address": "Cette adresse est refusée : elle doit être en http(s), sans identifiant, et ne pas viser le réseau interne.",
+      "invalid_name": "Ce nom n'est pas permis : lettres, chiffres et quelques signes seulement.",
+      "invalid_setting": "Un réglage n'est pas valide.",
+      "in_use": "Retirez-le d'abord de la liste de l'action qui l'utilise.",
+      "duplicate": "Ce nom existe déjà.",
+      "local_only": "Cette action n'accepte que des fournisseurs dont les données restent sur la machine.",
+      "wrong_kind": "Ce modèle ne convient pas à cette action.",
+      "unknown_model": "Modèle inconnu.",
+      "unknown_action": "Action inconnue.",
+      "no_probe": "Le test n'est pas encore disponible pour ce genre de modèle."
     },
     "auditTitle": "Journal des modifications",
     "auditEmpty": "Aucun événement.",
@@ -255,7 +282,12 @@
       "test": "Test",
       "activate": "Activation",
       "block": "Blocage d'un compte",
-      "unblock": "Déblocage d'un compte"
+      "unblock": "Déblocage d'un compte",
+      "provider_save": "Fournisseur enregistré",
+      "provider_delete": "Fournisseur retiré",
+      "model_save": "Modèle enregistré",
+      "model_delete": "Modèle retiré",
+      "chain_set": "Liste d'une action"
     },
     "results": {
       "ok": "Réussi",
@@ -263,6 +295,80 @@
       "refused": "Refusé"
     },
     "connectedAs": "Connecté :",
-    "providersCount": "fournisseurs"
+    "providersCount": "fournisseurs",
+    "ai": {
+      "actionsTitle": "Actions",
+      "actionsHint": "Le premier modèle de la liste est utilisé. Si ça échoue, le suivant prend le relais.",
+      "providersTitle": "Fournisseurs et modèles",
+      "action": {
+        "understanding": {
+          "title": "Compréhension des écritures",
+          "hint": "Lit chaque phrase d'une commerçante."
+        },
+        "chat": {
+          "title": "Conversation générale",
+          "hint": "Répond aux questions hors comptabilité."
+        },
+        "help": {
+          "title": "Base d'aide",
+          "hint": "Retrouve les textes d'aide (vecteurs)."
+        },
+        "transcription": {
+          "title": "Transcription des vocaux",
+          "hint": "Transforme la voix en texte."
+        }
+      },
+      "localOnly": "Reste sur la machine",
+      "emptyRules": "Aucun modèle : les règles de secours s'appliquent.",
+      "emptyOff": "Aucun modèle : cette action est désactivée.",
+      "first": "Utilisé en premier",
+      "backup": "Secours",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "remove": "Retirer de la liste",
+      "add": "Ajouter un modèle",
+      "addNone": "Aucun modèle disponible pour cette action.",
+      "toTest": "à tester",
+      "online": "en ligne",
+      "newProvider": "Nouveau fournisseur",
+      "editProvider": "Modifier le fournisseur",
+      "addModel": "Ajouter un modèle",
+      "editModel": "Modifier le modèle",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "test": "Tester",
+      "testing": "Test en cours",
+      "tested": "Testé",
+      "untested": "Pas testé",
+      "noModels": "Aucun modèle pour ce fournisseur.",
+      "providerName": "Nom",
+      "providerType": "Type d'adaptateur",
+      "typeOpenAI": "Compatible OpenAI",
+      "baseUrl": "Adresse",
+      "apiKeyEnv": "Variable de la clé",
+      "apiKeyHint": "Le nom de la variable d'environnement du serveur, jamais la clé elle-même.",
+      "noKey": "Aucune clé nécessaire.",
+      "externalData": "Les phrases sortent de la machine",
+      "dataLocal": "Reste sur la machine",
+      "dataExternal": "Sort de la machine",
+      "keyMissing": "Variable introuvable",
+      "modelName": "Nom du modèle",
+      "modelKind": "Genre",
+      "kind": {
+        "text": "Dialogue",
+        "embedding": "Vecteurs",
+        "speech": "Voix"
+      },
+      "effort": "Effort de raisonnement",
+      "effortDefault": "Par défaut",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "deleteProviderTitle": "Retirer ce fournisseur ?",
+      "deleteProviderBody": "Ses modèles seront retirés aussi. Aucun modèle utilisé par une action ne peut partir.",
+      "deleteModelTitle": "Retirer ce modèle ?",
+      "saved": "Enregistré",
+      "removed": "Retiré",
+      "listSaved": "Liste mise à jour"
+    }
   }
 }

@@ -7,10 +7,12 @@ import (
 
 func newBackoffice(t *testing.T) (*Backoffice, *Audit) {
 	t.Helper()
-	auth, clk := newAuth(t)
-	h := newHarness(t)
-	h.clock = clk
-	return NewBackoffice(auth, h.service, h.audit), h.audit
+	auth, _ := newAuth(t)
+	audit, err := OpenAudit("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return NewBackoffice(auth, audit), audit
 }
 
 // FR-031 : connexions, échecs et déconnexions sont tracés, sans mot de passe.

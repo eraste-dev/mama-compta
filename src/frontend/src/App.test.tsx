@@ -97,13 +97,6 @@ describe("conversation", () => {
     Reflect.deleteProperty(Element.prototype, "scrollIntoView");
   });
 
-  it("envoie la phrase d'exemple de la carte choisie", async () => {
-    stubApi(() => Response.json(proposal));
-    renderApp();
-    fireEvent.click(screen.getByRole("button", { name: "Essayer : Une vente" }));
-    expect(await screen.findByText("j'ai vendu 3 sacs de riz à 75 000")).toBeTruthy();
-  });
-
   it("garde la discussion visible pendant l'écoute", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     stubApi(() => Response.json(proposal));

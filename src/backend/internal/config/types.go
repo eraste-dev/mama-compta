@@ -26,6 +26,7 @@ type Provider struct {
 	BaseURL         string
 	Model           string
 	APIKey          string
+	APIKeyEnv       string // nom de la variable d'environnement de la clé, jamais la clé
 	ReasoningEffort string
 	ExternalData    bool // les phrases quittent la machine
 	KeyMissing      bool // variable d'environnement de la clé vide : ni test ni activation

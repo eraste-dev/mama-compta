@@ -33,12 +33,12 @@ func (r *Markers) Begin(ctx context.Context, merchantID string, day, at time.Tim
 		}
 		seen := found.Error == nil
 		if seen && (digest.Status(row.Status) != digest.Failed || row.Attempts >= digest.MaxAttempts ||
-			at.Sub(instant(row.UpdatedAt)) < digest.RetryDelay) {
+			at.Sub(instant(row.ChangedAt)) < digest.RetryDelay) {
 			return nil
 		}
 		next := digestRow{
 			MerchantID: merchantID, Day: nanos(day), Status: string(digest.Sending),
-			Attempts: row.Attempts + 1, UpdatedAt: nanos(at),
+			Attempts: row.Attempts + 1, ChangedAt: nanos(at),
 		}
 		if err := tx.Clauses(clause.OnConflict{UpdateAll: true}).Create(&next).Error; err != nil {
 			return err

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEMO_MERCHANT } from "../constants/texts";
 import { adoptMerchantId, ensureMerchantId, forgetMerchantId, hasAccount, markAccount, storedMerchantId } from "./identity";

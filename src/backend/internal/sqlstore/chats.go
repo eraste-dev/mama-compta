@@ -33,7 +33,7 @@ func (r *Chats) AddUserLine(ctx context.Context, merchantID, chatID, title strin
 			if err := ensureMerchant(tx, merchantID, line.At); err != nil {
 				return err
 			}
-			row := chatRow{MerchantID: merchantID, ID: chatID, Title: title, UpdatedAt: nanos(line.At)}
+			row := chatRow{MerchantID: merchantID, ID: chatID, Title: title, ChangedAt: nanos(line.At)}
 			if err := tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&row).Error; err != nil {
 				return err
 			}
@@ -93,7 +93,7 @@ func (r *Chats) List(ctx context.Context, merchantID string, since time.Time) ([
 		Order("pinned DESC, updated_at DESC").Find(&rows).Error
 	chats := make([]chat.Chat, 0, len(rows))
 	for _, row := range rows {
-		chats = append(chats, chat.Chat{ID: row.ID, Title: row.Title, Pinned: row.Pinned, UpdatedAt: instant(row.UpdatedAt)})
+		chats = append(chats, chat.Chat{ID: row.ID, Title: row.Title, Pinned: row.Pinned, UpdatedAt: instant(row.ChangedAt)})
 	}
 	return chats, err
 }

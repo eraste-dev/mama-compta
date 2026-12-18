@@ -1,25 +1,21 @@
 package admin
 
-import (
-	"context"
-	"errors"
-)
+import "errors"
 
 // unknownActor remplace l'identifiant saisi lors d'un échec : il pourrait être un mot de
 // passe tapé au mauvais endroit.
 const unknownActor = "inconnu"
 
-// Backoffice est la façade de l'administration : connexion, réglages et journal.
-// Elle est ce que la couche web connaît (pattern Facade).
+// Backoffice est la façade de l'administration : connexion et journal. Les fournisseurs d'IA ont leur propre
+// service (paquet aiconfig). Elle est ce que la couche web connaît (pattern Facade).
 type Backoffice struct {
-	auth    *Authenticator
-	service *Service
-	audit   *Audit
+	auth  *Authenticator
+	audit *Audit
 }
 
 // NewBackoffice assemble la façade.
-func NewBackoffice(auth *Authenticator, service *Service, audit *Audit) *Backoffice {
-	return &Backoffice{auth: auth, service: service, audit: audit}
+func NewBackoffice(auth *Authenticator, audit *Audit) *Backoffice {
+	return &Backoffice{auth: auth, audit: audit}
 }
 
 // Login ouvre une session et journalise l'essai (FR-031). Si le journal est
@@ -55,18 +51,8 @@ func (b *Backoffice) Logout(token string) error {
 // Actor retourne l'administrateur d'une session valide.
 func (b *Backoffice) Actor(token string) (string, bool) { return b.auth.Actor(token) }
 
-// Providers décrit les fournisseurs par rôle.
-func (b *Backoffice) Providers() []RoleView { return b.service.Providers() }
-
-// Test essaie un fournisseur (FR-030).
-func (b *Backoffice) Test(ctx context.Context, role, name, actor string) (TestResult, error) {
-	return b.service.Test(ctx, role, name, actor)
-}
-
-// Activate met un fournisseur en service (FR-028).
-func (b *Backoffice) Activate(ctx context.Context, req Activation, actor string) error {
-	return b.service.Activate(ctx, req, actor)
-}
+// Audit retourne le journal d'audit, pour que les autres services y écrivent leurs traces (FR-031).
+func (b *Backoffice) Audit() *Audit { return b.audit }
 
 // Events retourne le journal d'audit, du plus récent au plus ancien (FR-031).
 func (b *Backoffice) Events() []Event {

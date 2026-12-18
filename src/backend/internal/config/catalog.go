@@ -16,6 +16,7 @@ func catalogOf(s section, getenv func(string) string) []Provider {
 		}
 		p := Provider{Name: name, BaseURL: e.BaseURL, Model: e.Model,
 			ReasoningEffort: e.ReasoningEffort, ExternalData: e.ExternalData}
+		p.APIKeyEnv = e.APIKeyEnv
 		if e.APIKeyEnv != "" {
 			p.APIKey = getenv(e.APIKeyEnv)
 			p.KeyMissing = p.APIKey == ""

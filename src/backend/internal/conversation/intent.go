@@ -17,6 +17,7 @@ var (
 	erasure     = regexp.MustCompile(`(?:effac|supprim)\p{L}*.*(?:données|informations)`)
 	greeting    = regexp.MustCompile(`^(?:bonjour|bonsoir|salut)\b`)
 	balance     = regexp.MustCompile(`bilan`)
+	reportWords = regexp.MustCompile(`rapport`) // FR-040
 	shortPeriod = regexp.MustCompile(`semaine|aujourd|journée`)
 	// « combien on me doit », « qui me doit de l'argent » : une question, pas une opération.
 	owedQuery = regexp.MustCompile(`combien.*\bdoi(?:t|vent)\b|\bqui m(?:e|'en) doit|\bqui me doivent`)

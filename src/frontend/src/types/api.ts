@@ -33,6 +33,22 @@ export const journalSchema = z.object({
   toPay: z.number().int().default(0),
 });
 
+/** Le rapport d'activité d'une période : chiffres, détail par produit, au plus trois observations (FR-040, FR-041). */
+export const reportSchema = z.object({
+  period: z.enum(["month", "week"]),
+  hasData: z.boolean(),
+  sales: z.number().int(),
+  purchases: z.number().int(),
+  expenses: z.number().int(),
+  result: z.number().int(),
+  products: z.array(
+    z.object({ label: z.string(), sales: z.number().int(), purchases: z.number().int(), margin: z.number().int(), marginKnown: z.boolean() }),
+  ),
+  observations: z.array(z.string()),
+});
+export type Report = z.infer<typeof reportSchema>;
+export type ReportPeriod = Report["period"];
+
 export type EntryKind = z.infer<typeof kind>;
 export type Reply = z.infer<typeof replySchema>;
 export type Transcription = z.infer<typeof transcriptionSchema>;

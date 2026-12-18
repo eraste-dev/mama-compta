@@ -49,7 +49,7 @@ func draftOf(msg Message, said heard, text string, day time.Time) (entries.Draft
 	if said.whoAsked {
 		who = said.who
 	}
-	total := isDayTotal(text, said.label)
+	total := isDayTotal(text, said.label) && !(said.quantity > 1 && !wholeDay.MatchString(text))
 	switch {
 	case pending && total:
 		return entries.Draft{}, messages.TotalNoCredit

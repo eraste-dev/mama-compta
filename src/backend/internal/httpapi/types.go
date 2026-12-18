@@ -33,9 +33,6 @@ type Administration interface {
 	Login(user, password string) (string, error)
 	Logout(token string) error
 	Actor(token string) (string, bool)
-	Providers() []admin.RoleView
-	Test(ctx context.Context, role, name, actor string) (admin.TestResult, error)
-	Activate(ctx context.Context, req admin.Activation, actor string) error
 	Events() []admin.Event
 }
 
@@ -104,6 +101,8 @@ type Config struct {
 	StaticDir string // interface compilée ; vide : aucune
 	// Administration est facultative ; nil : pas de back-office, ses adresses répondent 404.
 	Administration Administration
+	// AIConfig est facultatif et n'a de sens qu'avec le back-office : fournisseurs et modèles d'IA (FR-042, FR-043).
+	AIConfig AIConfig
 	// Reviews est facultative et n'a de sens qu'avec le back-office : sans l'un des deux,
 	// ses adresses répondent 404.
 	Reviews Reviews

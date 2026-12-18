@@ -1,8 +1,11 @@
 package conversation
 
 import (
+	"context"
+	"log/slog"
 	"strings"
 
+	"mamancompta/internal/assistant"
 	"mamancompta/internal/entries"
 	"mamancompta/internal/reporting"
 	"mamancompta/internal/understanding"
@@ -41,4 +44,38 @@ func labelFor(text, product string) string {
 		return word
 	}
 	return ""
+}
+
+// UseAssistant branche le modèle qui répond aux questions hors comptabilité (ADR-008). Il ne voit que la
+// question, jamais le journal, et ne peut rien écrire. nil le retire ; le changement est possible à chaud (FR-043).
+func (e *Engine) UseAssistant(a assistant.Assistant) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.assistant = a
+}
+
+// Helper retrouve les textes d'aide de l'application proches d'une question (ADR-008, base d'aide locale).
+// Port côté consommateur ; en panne ou sans réponse proche, l'assistant répond sans eux.
+type Helper interface {
+	Find(ctx context.Context, question string) ([]string, error)
+}
+
+// UseHelp branche la base d'aide ; nil la retire. Changement possible à chaud (FR-043).
+func (e *Engine) UseHelp(h Helper) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.help = h
+}
+
+// helpFor cherche l'aide utile à la question ; une panne n'empêche jamais de répondre.
+func (e *Engine) helpFor(ctx context.Context, question string) []string {
+	if e.help == nil {
+		return nil
+	}
+	found, err := e.help.Find(ctx, question)
+	if err != nil {
+		slog.WarnContext(ctx, "base d'aide indisponible", "error", err)
+		return nil
+	}
+	return found
 }

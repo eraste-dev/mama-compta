@@ -1,11 +1,14 @@
 /** Appels à l'API ; toute réponse est validée avant usage. */
 import {
   journalSchema,
+  reportSchema,
   replySchema,
   transcriptionSchema,
   type Journal,
   type Outgoing,
   type Reply,
+  type Report,
+  type ReportPeriod,
   type Transcription,
 } from "../types/api";
 import { forgetMerchantId } from "./identity";
@@ -42,6 +45,17 @@ export async function fetchJournal(merchantId: string): Promise<Journal> {
   forgetIfUnknown(response);
   return journalSchema.parse(await readJson(response));
 }
+
+/** Lit le rapport d'activité de la période (FR-040). */
+export async function fetchReport(merchantId: string, period: ReportPeriod): Promise<Report> {
+  const response = await fetch(`/api/merchants/${merchantId}/report?period=${period}`);
+  forgetIfUnknown(response);
+  return reportSchema.parse(await readJson(response));
+}
+
+/** Adresse du fichier CSV de la période : un lien de téléchargement, le serveur ne garde rien (FR-022). */
+export const exportCsvUrl = (merchantId: string, period: ReportPeriod): string =>
+  `/api/merchants/${merchantId}/export.csv?period=${period}`;
 
 /** Transcrit un vocal ; texte vide si rien n'est audible (FR-002), `doubtful` si le doute est fort (FR-016). */
 export async function transcribe(audio: Blob): Promise<Transcription> {

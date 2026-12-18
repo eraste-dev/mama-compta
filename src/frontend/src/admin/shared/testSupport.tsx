@@ -9,14 +9,27 @@ import { vi } from "vitest";
 import { AdminApp } from "../AdminApp";
 import { adminTheme } from "../theme/adminTheme";
 
-export const provider = (name: string, extra: object = {}) => ({
-  name, model: "m", host: "h", externalData: false, keyMissing: false, active: false, testedAt: null, ...extra,
+const model = (id: string, name: string, extra: object = {}) => ({
+  id, name, kind: "text", reasoningEffort: "", testedAt: null, ...extra,
 });
-export const roles = (tested: string | null = null) => [
-  { role: "llm", active: "rules", providers: [provider("rules", { active: true }), provider("local", { testedAt: tested }),
-    provider("online", { externalData: true, testedAt: tested }), provider("nokey", { keyMissing: true })] },
-  { role: "stt", active: "whisper", providers: [provider("rules"), provider("whisper", { active: true })] },
-];
+const aiProvider = (id: string, name: string, models: object[], extra: object = {}) => ({
+  id, name, type: "openai_compatible", baseUrl: `http://${name}/v1`, host: name, apiKeyEnv: "",
+  keyMissing: false, externalData: false, models, ...extra,
+});
+/** Configuration d'IA fictive : un fournisseur local testé et un en ligne pas testé. */
+export const aiView = (tested: string | null = "2026-12-10T08:00:00Z") => ({
+  providers: [
+    aiProvider("p1", "local", [model("m1", "qwen-test", { testedAt: tested })]),
+    aiProvider("p2", "online", [model("m2", "gros-modele")], { externalData: true, apiKeyEnv: "LLM_KEY" }),
+  ],
+  actions: [
+    { action: "understanding", kind: "text", localOnly: false,
+      chain: [{ modelId: "m1", modelName: "qwen-test", providerName: "local", externalData: false }] },
+    { action: "chat", kind: "text", localOnly: true, chain: [] },
+    { action: "help", kind: "embedding", localOnly: true, chain: [] },
+    { action: "transcription", kind: "speech", localOnly: false, chain: [] },
+  ],
+});
 
 type Handler = (init?: RequestInit) => Response | Promise<Response>;
 

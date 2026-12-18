@@ -18,7 +18,6 @@ services:
       ADMIN_PASSWORD_HASH: "${ADMIN_PASSWORD_HASH:-}"
       # Comptes facultatifs (FR-037) : sans ACCOUNT_SECRET (32 caractères au moins), ils n'existent pas.
       ACCOUNT_SECRET: "${ACCOUNT_SECRET:-}"
-      SETTINGS_PATH: /data/settings.json
       AUDIT_PATH: /data/audit.jsonl
       # File de revue humaine des vocaux mal compris (FR-016) : du texte, jamais d'audio.
       REVIEW_PATH: /data/reviews.jsonl

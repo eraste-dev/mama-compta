@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"mamancompta/internal/entries"
+	"mamancompta/internal/assistant"
 	"mamancompta/internal/understanding"
 )
 
@@ -25,6 +26,10 @@ type Engine struct {
 	// interpreter est facultatif. Son appel se fait sous le verrou : acceptable en
 	// démonstration, à sortir du verrou avant plusieurs commerçantes.
 	interpreter understanding.Interpreter
+	// assistant est facultatif : sans lui, une question hors comptabilité fait seulement répéter (ADR-008).
+	assistant assistant.Assistant
+	// help est facultative : les textes d'aide donnés à l'assistant (ADR-008).
+	help Helper
 	// reviewer est facultatif : sans lui, un message douteux fait seulement répéter.
 	reviewer Reviewer
 	// profiles est facultatif : sans lui, pas de bilan du soir automatique (FR-032).

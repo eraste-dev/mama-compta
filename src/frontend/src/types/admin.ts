@@ -1,20 +1,44 @@
 /** Contrats de l'API du back-office (/api/admin) : un schéma, un type dérivé (FR-028, FR-030, FR-031). */
 import { z } from "zod";
 
-const provider = z.object({
+const kind = z.enum(["text", "embedding", "speech"]);
+const model = z.object({
+  id: z.string(),
   name: z.string(),
-  model: z.string(),
-  host: z.string(),
-  externalData: z.boolean(),
-  keyMissing: z.boolean(),
-  active: z.boolean(),
+  kind,
+  reasoningEffort: z.string(),
   testedAt: z.string().nullable(),
 });
-const role = z.object({ role: z.enum(["llm", "stt"]), active: z.string(), providers: z.array(provider) });
+const provider = z.object({
+  id: z.string(),
+  name: z.string(),
+  type: z.string(),
+  baseUrl: z.string(),
+  host: z.string(),
+  apiKeyEnv: z.string(),
+  keyMissing: z.boolean(),
+  externalData: z.boolean(),
+  models: z.array(model),
+});
+const chainItem = z.object({
+  modelId: z.string(),
+  modelName: z.string(),
+  providerName: z.string(),
+  externalData: z.boolean(),
+});
+const action = z.object({
+  action: z.enum(["understanding", "chat", "help", "transcription"]),
+  kind,
+  localOnly: z.boolean(),
+  chain: z.array(chainItem),
+});
 const event = z.object({
   at: z.string(),
   actor: z.string(),
-  action: z.enum(["login", "logout", "test", "activate", "block", "unblock"]),
+  action: z.enum([
+    "login", "logout", "test", "activate", "block", "unblock",
+    "provider_save", "provider_delete", "model_save", "model_delete", "chain_set",
+  ]),
   role: z.string().optional(),
   from: z.string().optional(),
   to: z.string().optional(),
@@ -32,7 +56,9 @@ const review = z.object({
 const account = z.object({ ref: z.string(), phoneHint: z.string(), createdAt: z.string(), blocked: z.boolean() });
 
 export const sessionSchema = z.object({ actor: z.string() });
-export const rolesSchema = z.array(role);
+/** La configuration des fournisseurs d'IA : fournisseurs avec leurs modèles, et la liste ordonnée de chaque action (FR-042, FR-043). */
+export const aiSchema = z.object({ providers: z.array(provider), actions: z.array(action) });
+export const savedSchema = z.object({ id: z.string() });
 export const eventsSchema = z.array(event);
 export const reviewsSchema = z.array(review);
 export const accountsSchema = z.array(account);
@@ -42,9 +68,12 @@ export const testResultSchema = z.object({
   detail: z.enum(["ok", "unreachable", "unexpected"]),
 });
 
-export type Provider = z.infer<typeof provider>;
-export type RoleName = z.infer<typeof role>["role"];
-export type RoleView = z.infer<typeof role>;
+export type AiView = z.infer<typeof aiSchema>;
+export type AiProvider = z.infer<typeof provider>;
+export type AiModel = z.infer<typeof model>;
+export type AiAction = z.infer<typeof action>;
+export type ActionName = AiAction["action"];
+export type ModelKind = z.infer<typeof kind>;
 export type AuditEvent = z.infer<typeof event>;
 /** Un vocal à vérifier : le texte entendu, jamais l'audio ni la commerçante (FR-016, FR-020). */
 export type Review = z.infer<typeof review>;
@@ -52,9 +81,20 @@ export type Review = z.infer<typeof review>;
 export type Account = z.infer<typeof account>;
 export type TestResult = z.infer<typeof testResultSchema>;
 
-/** Une ligne du tableau : un fournisseur et le rôle qu'il pourrait tenir. */
-export interface ProviderRow extends Provider {
-  role: RoleName;
+/** Réglages d'un fournisseur saisis dans le formulaire : jamais une clé, seulement le nom de sa variable (FR-042). */
+export interface ProviderInput {
+  name: string;
+  type: string;
+  baseUrl: string;
+  apiKeyEnv: string;
+  externalData: boolean;
+}
+
+/** Réglages d'un modèle saisis dans le formulaire. */
+export interface ModelInput {
+  name: string;
+  kind: ModelKind;
+  reasoningEffort: string;
 }
 
 /** Ce que l'administrateur doit savoir après une action. */

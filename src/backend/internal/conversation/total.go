@@ -19,6 +19,7 @@ var (
 	spokenWhen     = regexp.MustCompile(`aujourd|hier|ce jour`)
 	madeAmount     = regexp.MustCompile(`j'ai fait \d`)
 	singleWords    = regexp.MustCompile(`seule|une vente`)
+	wholeDay       = regexp.MustCompile(`journée`) // « 3 sacs, 75 000 en tout » : total des sacs ; « en tout dans la journée » : la journée
 	wholeDayWords  = regexp.MustCompile(`total|journée`)
 	businessWords  = regexp.MustCompile(`commerce|boutique|affaires`)
 	stockWords     = regexp.MustCompile(`marchandise|stock`)

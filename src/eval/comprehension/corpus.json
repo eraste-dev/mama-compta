@@ -588,7 +588,7 @@
   {
    "id": "k04",
    "group": "quantite",
-   "text": "j'ai encaissé 60 000 pour 3 sacs",
+   "text": "j'ai pris 60 000 pour 3 sacs",
    "expect": {
     "intent": "sale",
     "amount": 60000

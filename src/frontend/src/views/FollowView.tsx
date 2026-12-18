@@ -7,6 +7,7 @@ import { useRef } from "react";
 import { AccentTitle } from "../components/AccentTitle";
 import { ScrollArea } from "../components/ScrollArea";
 import { EntryList } from "../components/EntryList";
+import { ReportCard } from "../components/ReportCard";
 import { Results } from "../components/Results";
 import { TEXTS } from "../constants/texts";
 import { useMerchantId } from "../hooks/useMerchantId";
@@ -28,7 +29,10 @@ export function FollowView({ active }: { active: boolean }) {
         // Sur ordinateur : résultats à gauche, opérations à droite.
         <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: { xs: 3, md: 5 },
           alignItems: "start" }}>
-          <Results journal={data} />
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+            <Results journal={data} />
+            <ReportCard />
+          </Box>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
             <Typography data-reveal component="h3" variant="h6">
               {TEXTS.entries}

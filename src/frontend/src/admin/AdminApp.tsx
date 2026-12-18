@@ -9,7 +9,7 @@ import { AdminShell } from "./layout/AdminShell";
 import { AccountsView } from "./accounts/AccountsView";
 import { AuditView } from "./audit/AuditView";
 import { LoginView } from "./login/LoginView";
-import { ProvidersView } from "./providers/ProvidersView";
+import { AiView } from "./ai/AiView";
 import { ReviewsView } from "./reviews/ReviewsView";
 
 export function AdminApp() {
@@ -27,7 +27,7 @@ export function AdminApp() {
   return (
     <AdminShell actor={session.data.actor} onLogout={() => signOut.mutate()}>
       <Routes>
-        <Route path="/fournisseurs" element={<ProvidersView onSessionLost={leave} />} />
+        <Route path="/fournisseurs" element={<AiView onSessionLost={leave} />} />
         <Route path="/vocaux" element={<ReviewsView onSessionLost={leave} />} />
         <Route path="/comptes" element={<AccountsView onSessionLost={leave} />} />
         <Route path="/journal" element={<AuditView onSessionLost={leave} />} />

@@ -19,8 +19,8 @@ const auditPermissions = 0o600
 type Event struct {
 	At     time.Time `json:"at"`
 	Actor  string    `json:"actor"`
-	Action string    `json:"action"` // login, logout, test, activate, block, unblock
-	Role   string    `json:"role,omitempty"`
+	Action string    `json:"action"`         // login, logout, test, activate, block, unblock
+	Role   string    `json:"role,omitempty"` // la cible : nom validé du fournisseur, du modèle ou de l\'action
 	From   string    `json:"from,omitempty"`
 	To     string    `json:"to,omitempty"`
 	Result string    `json:"result"`           // ok, failed, refused

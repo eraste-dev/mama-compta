@@ -3,6 +3,7 @@ package conversation
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"mamancompta/internal/confirmation"
 	"mamancompta/internal/messages"
@@ -59,7 +60,7 @@ func startsNewRequest(text string) bool {
 	if confirmation.Answer(text) != confirmation.Awaiting {
 		return false
 	}
-	return operationKind(text) != 0 || resultWords.MatchString(text) || balance.MatchString(text) ||
+	return operationKind(text) != 0 || resultWords.MatchString(text) || balance.MatchString(text) || reportWords.MatchString(text) ||
 		owedQuery.MatchString(text) || madeAnAmount(text)
 }
 
@@ -88,6 +89,8 @@ func (e *Engine) routeQuestion(
 ) (reply string, handled bool, err error) {
 	var answer func() (string, error)
 	switch {
+	case reportWords.MatchString(text):
+		answer = func() (string, error) { return e.report(ctx, merchantID, reportPeriodOf(text)) }
 	case balance.MatchString(text) && shortPeriod.MatchString(text):
 		// « le bilan de la semaine » : la période dite est respectée, jamais remplacée par le mois.
 		answer = func() (string, error) { return e.result(ctx, merchantID, periodOf(text)) }
@@ -143,4 +146,21 @@ func (e *Engine) balance(ctx context.Context, merchantID string) (string, error)
 		return "", err
 	}
 	return messages.Balance(reporting.MonthlyBalance(books, e.now())), nil
+}
+
+// report dit le rapport d'activité à voix haute, en peu de phrases (FR-040, FR-010).
+func (e *Engine) report(ctx context.Context, merchantID string, period reporting.Period) (string, error) {
+	books, err := e.Books(ctx, merchantID)
+	if err != nil {
+		return "", err
+	}
+	return messages.ReportSpoken(reporting.BuildReport(books, period, e.now())), nil
+}
+
+// reportPeriodOf lit la période du rapport : la semaine si elle est dite, sinon le mois.
+func reportPeriodOf(text string) reporting.Period {
+	if strings.Contains(text, "semaine") {
+		return reporting.Week
+	}
+	return reporting.Month
 }

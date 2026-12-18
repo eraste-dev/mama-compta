@@ -5,7 +5,7 @@ import "testing"
 // FR-003 : un salut après l'accord reçoit un salut, pas « je n'ai pas compris ».
 func TestGreetingAfterConsentIsUnderstood(t *testing.T) {
 	h := consented(t)
-	h.expect("Bonjour", "Bonjour", "vendu")
+	h.expect("Bonjour", "Bonjour", "aider")
 	h.expect("bonsoir madame", "Bonjour")
 }
 

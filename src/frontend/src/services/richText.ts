@@ -10,8 +10,9 @@ export interface RichSegment {
   bold: boolean;
 }
 
-// Une étoile, du texte sans étoile ni saut de ligne, une étoile : « *vos ventes* ».
-const BOLD = /\*([^*\n]+)\*/g;
+// Une étoile collée au texte, du texte sans étoile ni saut de ligne, une étoile collée : « *vos ventes* ».
+// Les étoiles entourées d'espaces (« 5 * 3 ») ne forment pas de gras.
+const BOLD = /\*(?=\S)([^*\n]*\S)\*/g;
 
 /** Découpe un texte en morceaux gras et normaux. Une étoile seule ou non fermée reste du texte. */
 export function parseRich(text: string): RichSegment[] {

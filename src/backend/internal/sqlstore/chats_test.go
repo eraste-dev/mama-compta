@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"mamancompta/internal/aiconfig"
+	"mamancompta/internal/aiconfig/aitest"
 	"mamancompta/internal/chat"
 	"mamancompta/internal/chat/chattest"
 )
@@ -43,4 +45,15 @@ func TestEraseAlsoDeletesTheChats(t *testing.T) {
 	if lines != 0 {
 		t.Fatalf("échanges restants : %d", lines)
 	}
+}
+
+func TestAIConfigRespectsTheRepositoryContract(t *testing.T) {
+	aitest.RunRepositoryContract(t, func(t *testing.T) aiconfig.Repository {
+		store, err := Open(filepath.Join(t.TempDir(), "test.db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = store.Close() })
+		return store.AIConfig()
+	})
 }

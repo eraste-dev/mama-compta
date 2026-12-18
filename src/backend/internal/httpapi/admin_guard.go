@@ -18,7 +18,7 @@ const (
 // protection contre le CSRF (NFR-005). Les réponses ne sont jamais mises en cache.
 func (config Config) requireAdmin(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
-	if c.Request.Method == http.MethodPost && !sameOrigin(c.Request) {
+	if c.Request.Method != http.MethodGet && !sameOrigin(c.Request) {
 		c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "origine refusée"})
 		return
 	}

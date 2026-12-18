@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { renderAdmin, roles, signedIn, stubServer, resetAdminTests } from "../shared/testSupport";
+import { renderAdmin, aiView, signedIn, stubServer, resetAdminTests } from "../shared/testSupport";
 
 afterEach(() => {
   cleanup();
@@ -20,7 +20,7 @@ describe("revue humaine", () => {
   };
 
   it("liste le texte entendu et le motif, du plus ancien au plus récent (FR-016, FR-020)", async () => {
-    stubServer({ ...signedIn, "GET /providers": () => Response.json(roles()), "GET /reviews": () => Response.json(waiting) });
+    stubServer({ ...signedIn, "GET /ai": () => Response.json(aiView()), "GET /reviews": () => Response.json(waiting) });
     await openReviews();
     expect(await screen.findByText("j'ai vendu du riz pour cinq mil")).toBeTruthy();
     expect(screen.getByText("Confiance faible")).toBeTruthy();
@@ -33,7 +33,7 @@ describe("revue humaine", () => {
     let list = waiting;
     const calls = stubServer({
       ...signedIn,
-      "GET /providers": () => Response.json(roles()),
+      "GET /ai": () => Response.json(aiView()),
       "GET /reviews": () => Response.json(list),
       "POST /reviews/R1/resolve": () => { list = waiting.slice(1); return Response.json(list); },
     });
@@ -46,7 +46,7 @@ describe("revue humaine", () => {
   });
 
   it("n'envoie pas une correction vide", async () => {
-    const calls = stubServer({ ...signedIn, "GET /providers": () => Response.json(roles()), "GET /reviews": () => Response.json(waiting) });
+    const calls = stubServer({ ...signedIn, "GET /ai": () => Response.json(aiView()), "GET /reviews": () => Response.json(waiting) });
     await openReviews();
     const button = await screen.findByRole("button", { name: "Corriger : j'ai vendu du riz pour cinq mil" });
     expect((button as HTMLButtonElement).disabled).toBe(true);
@@ -56,7 +56,7 @@ describe("revue humaine", () => {
   it("rejette un vocal inutilisable", async () => {
     const calls = stubServer({
       ...signedIn,
-      "GET /providers": () => Response.json(roles()),
+      "GET /ai": () => Response.json(aiView()),
       "GET /reviews": () => Response.json(waiting),
       "POST /reviews/R2/reject": () => Response.json(waiting.slice(0, 1)),
     });
@@ -67,7 +67,7 @@ describe("revue humaine", () => {
   });
 
   it("ne rejette rien quand on annule la confirmation", async () => {
-    const calls = stubServer({ ...signedIn, "GET /providers": () => Response.json(roles()), "GET /reviews": () => Response.json(waiting) });
+    const calls = stubServer({ ...signedIn, "GET /ai": () => Response.json(aiView()), "GET /reviews": () => Response.json(waiting) });
     await openReviews();
     fireEvent.click(await screen.findByRole("button", { name: "Rejeter : le marché est loin" }));
     fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Annuler" }));
@@ -76,7 +76,7 @@ describe("revue humaine", () => {
   });
 
   it("dit quand rien n'attend de vérification", async () => {
-    stubServer({ ...signedIn, "GET /providers": () => Response.json(roles()), "GET /reviews": () => Response.json([]) });
+    stubServer({ ...signedIn, "GET /ai": () => Response.json(aiView()), "GET /reviews": () => Response.json([]) });
     await openReviews();
     expect(await screen.findByText("Aucun vocal à vérifier.")).toBeTruthy();
   });
@@ -84,7 +84,7 @@ describe("revue humaine", () => {
   it("explique un vocal déjà traité par quelqu'un d'autre", async () => {
     stubServer({
       ...signedIn,
-      "GET /providers": () => Response.json(roles()),
+      "GET /ai": () => Response.json(aiView()),
       "GET /reviews": () => Response.json(waiting),
       "POST /reviews/R2/reject": () => Response.json({ error: "already_done" }, { status: 409 }),
     });

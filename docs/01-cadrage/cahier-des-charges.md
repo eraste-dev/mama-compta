@@ -60,7 +60,7 @@ Mission d'audit, certification des comptes, octroi ou garantie de crédit, conse
 | FR-019 | L'utilisatrice peut demander la suppression de ses données par la voix ou via son coach | M |
 | FR-020 | Un coach voit, pour ses commerçantes : activité, dernier échange, vocaux en erreur | M |
 | FR-021 | Un coach peut corriger une écriture ; la correction est tracée (qui, quand, avant/après) | M |
-| FR-022 | Export journal en CSV/PDF pour une commerçante (période) | S |
+| FR-022 | *(précisé le 18/12)* Export du journal et du rapport d'une période en **CSV** (tableur) et en **PDF** (à montrer à un coach, une banque ou une microfinance), mention « non audité », sans identifiant interne ni numéro de téléphone | S |
 | FR-023 | Relances automatiques douces en cas d'inactivité (3 jours) | S |
 | FR-024 | Tableau de bord projet : utilisatrices actives, montant suivi, taux de compréhension, épargne | M |
 | FR-025 | Mode démo : rejouer en direct le journal et le compte de résultat sur grand écran | M |
@@ -78,6 +78,10 @@ Mission d'audit, certification des comptes, octroi ou garantie de crédit, conse
 | FR-037 | *(18/12, à valider par le Lead)* Compte facultatif : une commerçante rattache un numéro de téléphone (Côte d'Ivoire) et un mot de passe à son identifiant existant, et retrouve ses données depuis un autre appareil. Sans compte, tout fonctionne comme avant | S |
 | FR-038 | *(18/12, à valider par le Lead)* Un administrateur voit les comptes (numéro masqué, date, état), peut en bloquer et débloquer ; chaque action est journalisée sans numéro | S |
 | FR-039 | *(18/12, à valider par le Lead)* Gestion des conversations comme les assistants courants : liste dans le menu (titre, date), reprise d'une conversation, renommer, épingler, supprimer ; « Nouveau chat » en ouvre une nouvelle. Le texte est conservé 90 jours puis effacé ; « effacez mes données » les supprime aussi (FR-019). Le journal comptable est indépendant : supprimer une conversation n'efface aucune écriture | S |
+| FR-040 | *(18/12, à valider par le Lead)* Rapport d'activité d'une période (semaine, mois) : chiffre d'affaires, achats, dépenses du commerce, résultat, ce qui reste dû et à payer, et le détail par produit (ventes, achats liés, marge). Affiché dans l'écran Suivi, dit à voix haute en version courte. Tous les chiffres sont calculés par le code, en entiers de FCFA | M |
+| FR-041 | *(18/12, à valider par le Lead)* Observations sur le rapport : au plus 3 phrases simples, issues de règles fixes appliquées aux chiffres (produit qui rapporte le plus, produit vendu à perte, crédits en attente depuis plus de 14 jours, dépenses en hausse). Ton neutre, jamais de reproche, jamais de conseil de placement ou de crédit (périmètre MVP). Le modèle ne calcule ni ne décide rien | S |
+| FR-042 | *(18/12, à valider par le Lead)* Le back-office permet de **créer, modifier et retirer les fournisseurs d'IA** (type d'adaptateur, adresse, modèle, effort de raisonnement, nom de la variable d'environnement de la clé, indication « les données sortent de la machine ») et de les **tester**. Les clés ne sont jamais saisies ni affichées : seul le nom de leur variable est enregistré. Chaque changement est journalisé | S |
+| FR-043 | *(18/12, à valider par le Lead)* Pour **chaque action** (compréhension des écritures, conversation générale, base d'aide, transcription), l'administrateur compose une **liste ordonnée de fournisseurs et modèles activés** : le premier est utilisé, les suivants prennent le relais s'il échoue. Les actions qui traitent des questions générales ou la base d'aide n'acceptent que des fournisseurs qui gardent les données sur la machine | S |
 
 ## 5. Exigences non fonctionnelles
 

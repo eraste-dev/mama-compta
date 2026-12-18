@@ -82,7 +82,8 @@ type digestRow struct {
 	Day        int64  `gorm:"primaryKey"`
 	Status     string
 	Attempts   int
-	UpdatedAt  int64
+	// ChangedAt : un champ UpdatedAt serait réécrit par GORM à chaque Update (voir chatRow).
+	ChangedAt int64 `gorm:"column:updated_at"`
 }
 
 func (digestRow) TableName() string { return "daily_digests" }
@@ -114,7 +115,9 @@ type chatRow struct {
 	ID         string `gorm:"primaryKey"`
 	Title      string
 	Pinned     bool
-	UpdatedAt  int64
+	// ChangedAt (et non UpdatedAt) : GORM réécrirait lui-même un champ de ce nom à chaque Update, avec l'heure
+	// courante en secondes, et la conversation sortirait de la liste.
+	ChangedAt int64 `gorm:"column:updated_at"`
 }
 
 func (chatRow) TableName() string { return "chats" }
@@ -130,3 +133,36 @@ type chatLineRow struct {
 }
 
 func (chatLineRow) TableName() string { return "chat_lines" }
+
+// aiProviderRow est un fournisseur d'IA (FR-042).
+type aiProviderRow struct {
+	ID           string `gorm:"primaryKey"`
+	Name         string
+	Type         string
+	BaseURL      string
+	APIKeyEnv    string
+	ExternalData bool
+}
+
+func (aiProviderRow) TableName() string { return "ai_providers" }
+
+// aiModelRow est un modèle d'un fournisseur ; TestedAt en nanosecondes, 0 sans test valide.
+type aiModelRow struct {
+	ID              string `gorm:"primaryKey"`
+	ProviderID      string
+	Name            string
+	Kind            string
+	ReasoningEffort string
+	TestedAt        int64
+}
+
+func (aiModelRow) TableName() string { return "ai_models" }
+
+// aiChainRow est un modèle dans la liste d'une action.
+type aiChainRow struct {
+	Action   string `gorm:"primaryKey"`
+	Position int    `gorm:"primaryKey"`
+	ModelID  string
+}
+
+func (aiChainRow) TableName() string { return "ai_action_models" }

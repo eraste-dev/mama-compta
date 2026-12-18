@@ -154,6 +154,16 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Journal" }
+  /api/merchants/{merchantId}/report:
+    get:
+      summary: "Rapport d'activité (FR-040, FR-041) : chiffres, marge par produit (inconnue sans achat), au plus 3 observations de règles fixes"
+      parameters: [{ name: period, in: query, schema: { type: string, enum: [month, week], default: month } }]
+      responses: { "200": { description: "{ period, hasData, sales, purchases, expenses, result, products[], observations[] }" }, "400": { description: Période inconnue }, "404": { description: Commerçante inconnue } }
+  /api/merchants/{merchantId}/export.csv:
+    get:
+      summary: "Journal de la période en CSV (FR-022) : une ligne par écriture, montants entiers, sans identifiant ; envoyé puis oublié (no-store)"
+      parameters: [{ name: period, in: query, schema: { type: string, enum: [month, week], default: month } }]
+      responses: { "200": { description: Fichier CSV à télécharger }, "404": { description: Commerçante inconnue } }
   /api/merchants/{merchantId}/outbox:
     get:
       summary: Messages envoyés par le système, dont le bilan du soir (FR-032) ; 404 sans boîte d'envoi
@@ -181,18 +191,31 @@ paths:
     post: { summary: Ferme la session, responses: { "200": { description: Session fermée } } }
   /api/admin/session:
     get: { summary: Administrateur connecté, responses: { "200": { description: "{ actor }" }, "401": { description: Non authentifié } } }
-  /api/admin/providers:
-    get: { summary: Fournisseurs par rôle (llm, stt), jamais de clé, responses: { "200": { description: Liste }, "401": { description: Non authentifié } } }
-  /api/admin/providers/test:
+  /api/admin/ai:
+    get: { summary: "Configuration d'IA (FR-042, FR-043) : fournisseurs avec modèles, liste ordonnée de chaque action ; jamais de clé", responses: { "200": { description: "{ providers, actions }" }, "401": { description: Non authentifié } } }
+  /api/admin/ai/providers:
     post:
-      summary: Teste un fournisseur du fichier de configuration (phrase ou silence fictifs)
-      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [role, name], properties: { role: { type: string }, name: { type: string } } } } } }
-      responses: { "200": { description: "{ ok, latencyMs, detail: ok | unreachable | unexpected }" }, "404": { description: unknown_provider }, "409": { description: key_missing } }
-  /api/admin/providers/activate:
+      summary: "Crée un fournisseur (adresse validée ; la clé n'est jamais saisie, seulement le NOM de sa variable d'environnement)"
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [name, type, baseUrl], properties: { name: { type: string }, type: { type: string }, baseUrl: { type: string }, apiKeyEnv: { type: string }, externalData: { type: boolean } } } } } }
+      responses: { "200": { description: "{ id }" }, "400": { description: "invalid_address | invalid_name | invalid_setting | duplicate" }, "409": { description: key_missing } }
+  /api/admin/ai/providers/{id}:
+    put: { summary: Modifie un fournisseur (ses modèles sont à retester), responses: { "200": { description: "{ id }" }, "404": { description: not_found } } }
+    delete: { summary: Retire un fournisseur et ses modèles, responses: { "200": { description: Retiré }, "409": { description: "in_use : un modèle sert encore une action" } } }
+  /api/admin/ai/providers/{id}/models:
     post:
-      summary: Active un fournisseur ; exige un test récent (15 min) et, hors de la machine, acceptsExternalData
-      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [role, name], properties: { role: { type: string }, name: { type: string }, acceptsExternalData: { type: boolean } } } } } }
-      responses: { "200": { description: Liste mise à jour }, "404": { description: unknown_provider }, "409": { description: "not_tested | consent_required | key_missing" } }
+      summary: Ajoute un modèle (genre text, embedding ou speech)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [name, kind], properties: { name: { type: string }, kind: { type: string }, reasoningEffort: { type: string } } } } } }
+      responses: { "200": { description: "{ id }" }, "400": { description: "invalid_name | invalid_setting | duplicate" } }
+  /api/admin/ai/models/{id}:
+    put: { summary: Modifie un modèle (remet son test à zéro), responses: { "200": { description: "{ id }" }, "404": { description: not_found } } }
+    delete: { summary: Retire un modèle, responses: { "200": { description: Retiré }, "409": { description: in_use } } }
+  /api/admin/ai/models/{id}/test:
+    post: { summary: Teste un modèle (phrase ou silence fictifs), responses: { "200": { description: "{ ok, latencyMs, detail: ok | unreachable | unexpected }" }, "409": { description: "key_missing | no_probe" } } }
+  /api/admin/ai/actions/{action}:
+    put:
+      summary: "Remplace la liste ordonnée d'une action (understanding, chat, help, transcription) ; chaque modèle testé il y a moins de 15 min, du bon genre, local si l'action l'exige, accord pour tout fournisseur en ligne"
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [modelIds], properties: { modelIds: { type: array, items: { type: string } }, acceptsExternalData: { type: boolean } } } } } }
+      responses: { "200": { description: Configuration mise à jour }, "409": { description: "not_tested | consent_required | local_only | wrong_kind | key_missing" } }
   /api/admin/accounts:
     get: { summary: "Comptes (FR-038) : référence opaque, numéro masqué, date, état ; jamais l'identifiant ni le numéro entier", responses: { "200": { description: Liste } } }
   /api/admin/accounts/{ref}/block:

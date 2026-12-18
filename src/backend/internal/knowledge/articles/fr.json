@@ -1,0 +1,82 @@
+[
+  {
+    "id": "sale",
+    "title": "Noter une vente",
+    "text": "Dites par exemple : « j'ai vendu du riz pour 5 000 francs ». Je vous répète ce que j'ai compris. Dites « oui » pour noter, ou « non » pour laisser tomber."
+  },
+  {
+    "id": "purchase",
+    "title": "Noter un achat",
+    "text": "Dites par exemple : « j'ai acheté 3 sacs de riz à 60 000 francs ». Je vous demande de confirmer avant de noter."
+  },
+  {
+    "id": "expense",
+    "title": "Noter une dépense",
+    "text": "Pour une dépense du commerce, dites par exemple « j'ai payé le transport 2 000 francs ». Pour une dépense de la maison, dites « dépense de la maison » : elle ne compte pas dans le commerce."
+  },
+  {
+    "id": "credit",
+    "title": "Vente ou achat à crédit",
+    "text": "Dites « j'ai vendu à crédit 15 000 francs à Awa » ou « Awa me doit 15 000 ». Ce crédit n'entre pas dans votre gain tant qu'il n'est pas payé. Quand la personne paie, dites « Awa m'a payé 5 000 »."
+  },
+  {
+    "id": "owed",
+    "title": "Savoir qui vous doit",
+    "text": "Demandez « combien on me doit ? ». Je dis ce qui reste à encaisser et ce que vous devez payer."
+  },
+  {
+    "id": "confirm",
+    "title": "Confirmer avant de noter",
+    "text": "Je ne note jamais rien sans votre « oui ». Si ce n'est pas bon, dites « non » et redites la phrase."
+  },
+  {
+    "id": "correct",
+    "title": "Corriger ou annuler",
+    "text": "Pour annuler la dernière opération, dites « annule la dernière ». Rien n'est effacé : la correction est notée à part, pour que l'historique reste honnête."
+  },
+  {
+    "id": "result",
+    "title": "Voir ce que vous avez gagné",
+    "text": "Demandez « j'ai gagné combien aujourd'hui ? », « cette semaine » ou « ce mois ». Le gain, c'est les ventes moins les achats et les dépenses du commerce."
+  },
+  {
+    "id": "report",
+    "title": "Rapport du mois et marge",
+    "text": "Dites « mon rapport du mois ». Je donne vos ventes, vos achats, vos dépenses, votre résultat et ce que chaque produit rapporte. L'écran Suivi montre le détail. Sans achat noté pour un produit, je ne devine pas sa marge."
+  },
+  {
+    "id": "export",
+    "title": "Télécharger votre journal",
+    "text": "Dans l'écran Suivi, le bouton « Télécharger le journal » donne un fichier avec toutes vos opérations du mois, qui s'ouvre dans un tableur. Ce document n'est pas audité : il reprend seulement ce que vous avez noté."
+  },
+  {
+    "id": "evening",
+    "title": "Bilan du soir",
+    "text": "Chaque soir à 19 heures, je peux vous envoyer le bilan de la journée. Dites « arrête le bilan du soir » pour l'arrêter, ou « bilan à 20 heures » pour changer l'heure."
+  },
+  {
+    "id": "chats",
+    "title": "Vos conversations",
+    "text": "Le menu garde vos conversations des 90 derniers jours. Vous pouvez en reprendre une, la renommer, l'épingler en haut ou la supprimer."
+  },
+  {
+    "id": "voice",
+    "title": "Parler au lieu d'écrire",
+    "text": "Appuyez sur le micro et parlez comme vous parleriez à une amie. Si je n'entends pas bien, je vous demande de répéter."
+  },
+  {
+    "id": "account",
+    "title": "Votre compte",
+    "text": "Vous pouvez utiliser l'application sans compte. Un compte avec votre numéro et un mot de passe permet de retrouver vos conversations sur un autre téléphone."
+  },
+  {
+    "id": "privacy",
+    "title": "Vos données",
+    "text": "Vos phrases restent sur la machine de l'application. Dites « effacez mes données » pour tout supprimer : conversations, opérations et accords. Cela ne peut pas se défaire."
+  },
+  {
+    "id": "limits",
+    "title": "Ce que je ne fais pas",
+    "text": "Je ne calcule pas à votre place avec des estimations : les montants viennent de vos phrases. Je ne remplace ni un comptable, ni un conseiller pour une grosse décision."
+  }
+]

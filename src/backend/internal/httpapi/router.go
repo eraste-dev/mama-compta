@@ -33,6 +33,8 @@ func NewRouter(config Config) http.Handler {
 	router.POST("/api/messages", config.postMessage)
 	router.POST(transcriptionPath, config.postTranscription)
 	router.GET("/api/merchants/:merchantId/journal", config.getJournal)
+	router.GET("/api/merchants/:merchantId/report", config.getReport)
+	router.GET("/api/merchants/:merchantId/export.csv", config.getExportCSV)
 	router.GET("/api/merchants/:merchantId/outbox", config.getOutbox)
 	config.mountAdmin(router)
 	if config.StaticDir != "" {

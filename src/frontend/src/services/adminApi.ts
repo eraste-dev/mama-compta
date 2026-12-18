@@ -5,14 +5,17 @@ import {
   accountsSchema,
   eventsSchema,
   reviewsSchema,
-  rolesSchema,
+  aiSchema,
+  savedSchema,
   sessionSchema,
   testResultSchema,
   type Account,
   type AuditEvent,
   type Review,
-  type RoleName,
-  type RoleView,
+  type ActionName,
+  type AiView,
+  type ModelInput,
+  type ProviderInput,
   type TestResult,
 } from "../types/admin";
 
@@ -26,9 +29,9 @@ export class AdminError extends Error {
   }
 }
 
-async function request<T>(path: string, schema: z.ZodType<T>, body?: unknown): Promise<T> {
+async function request<T>(path: string, schema: z.ZodType<T>, body?: unknown, method?: string): Promise<T> {
   const response = await fetch(`/api/admin${path}`, {
-    method: body === undefined ? "GET" : "POST",
+    method: method ?? (body === undefined ? "GET" : "POST"),
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
@@ -46,12 +49,26 @@ export const fetchSession = () => request("/session", sessionSchema);
 export const login = (username: string, password: string) =>
   request("/login", sessionSchema, { username, password });
 export const logout = () => request("/logout", done, {});
-export const fetchProviders = (): Promise<RoleView[]> => request("/providers", rolesSchema);
+export const fetchAi = (): Promise<AiView> => request("/ai", aiSchema);
 export const fetchEvents = (): Promise<AuditEvent[]> => request("/events", eventsSchema);
-export const testProvider = (role: RoleName, name: string): Promise<TestResult> =>
-  request("/providers/test", testResultSchema, { role, name });
-export const activateProvider = (role: RoleName, name: string, acceptsExternalData: boolean) =>
-  request("/providers/activate", rolesSchema, { role, name, acceptsExternalData });
+export const testModel = (modelId: string): Promise<TestResult> =>
+  request(`/ai/models/${modelId}/test`, testResultSchema, {});
+
+/** Crée (sans id) ou modifie un fournisseur. */
+export const saveProvider = (input: ProviderInput, id?: string) =>
+  request(id ? `/ai/providers/${id}` : "/ai/providers", savedSchema, input, id ? "PUT" : "POST");
+export const deleteProvider = (id: string) => request(`/ai/providers/${id}`, z.unknown(), undefined, "DELETE");
+
+/** Crée un modèle chez un fournisseur, ou modifie un modèle existant. */
+export const saveModel = (providerId: string, input: ModelInput, id?: string) =>
+  id
+    ? request(`/ai/models/${id}`, savedSchema, { ...input, providerId }, "PUT")
+    : request(`/ai/providers/${providerId}/models`, savedSchema, input);
+export const deleteModel = (id: string) => request(`/ai/models/${id}`, z.unknown(), undefined, "DELETE");
+
+/** Remplace la liste ordonnée d'une action : le premier modèle est utilisé, les suivants prennent le relais (FR-043). */
+export const setChain = (action: ActionName, modelIds: string[], acceptsExternalData: boolean): Promise<AiView> =>
+  request(`/ai/actions/${action}`, aiSchema, { modelIds, acceptsExternalData }, "PUT");
 
 export const fetchReviews = (): Promise<Review[]> => request("/reviews", reviewsSchema);
 /** Le texte corrigé ne crée aucune écriture : la commerçante confirmera elle-même (FR-007). */

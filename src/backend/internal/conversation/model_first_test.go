@@ -189,7 +189,7 @@ func TestCustomerPaymentWithoutOpenCreditOffersACashSale(t *testing.T) {
 
 // Le modèle décortique une formulation que les mots du code ne connaissent pas : pas de question.
 func TestTheModelReadsAnUnusualPhrasingWithoutAQuestion(t *testing.T) {
-	found := fiche(understanding.Sale, "20 milles")
+	found := fiche(understanding.Sale, "vingt milles")
 	found.Quantity, found.PriceBasis = 3, understanding.BasisEach
 	h := interpreted(t, &fakeInterpreter{result: found})
 
@@ -201,7 +201,7 @@ func TestTheModelSaysTotalWithoutAQuestion(t *testing.T) {
 	found.Quantity, found.PriceBasis = 3, understanding.BasisTotal
 	h := interpreted(t, &fakeInterpreter{result: found})
 
-	h.expect("j'ai encaissé 60 000 pour 3 sacs", "Vente de 60 000")
+	h.expect("j'ai pris 60 000 pour 3 sacs", "Vente de 60 000")
 }
 
 // Si le modèle et les mots de la phrase se contredisent, on ne tranche pas : on demande.

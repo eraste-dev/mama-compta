@@ -3,6 +3,7 @@
 package conversation
 
 import (
+	"mamancompta/internal/assistant"
 	"time"
 
 	"mamancompta/internal/confirmation"
@@ -25,6 +26,9 @@ type Message struct {
 	// Doubtful : la transcription doute d'elle-même (FR-016). Le message ne sert alors à
 	// rien d'autre qu'à une revue humaine : il ne confirme ni n'écrit jamais.
 	Doubtful bool
+	// History : les derniers échanges de la même conversation, pour que l'assistant comprenne une suite (ADR-008).
+	// Rempli par l'interface ; jamais écrit au journal.
+	History []assistant.Turn
 }
 
 // Consent trace l'accord oral (FR-018).
