@@ -8,6 +8,17 @@
 - **Stack (10/12) :** ADR-005 révisé : Go (Gin) + React/Vite, Python si besoin IA, WhatsApp Cloud API, pilote sur Scalingo proposé ; à valider par le Lead. Détail dans l'ADR.
 - **Dépôt Git :** `main` et `docs/langue-francais-simple` non poussés au distant (dernier état connu).
 
+## Session du 18/12 (non committée)
+- **Compréhension** : 5 phrases corrigées (règles), `owed` ajouté au modèle ; ADR-007 (modèle d'abord) et jeu de 61 phrases (`src/eval/comprehension/`, à relire dans `04-qualite/phrases-comprehension.md`) ; banc = étape 2, à faire.
+- **Stockage** : ADR-006 révisé (SQLite + GORM, PostgreSQL au pilote). Implémenté : `internal/sqlstore`, `DATABASE_PATH=/data/maman.db`, dossier `src/data/`. Identifiant aléatoire sans compte (`POST /api/merchants`), cache TanStack Query. **Tests écrits, jamais lancés** (consigne) ; essai manuel OK.
+- **Interface** : message de consentement reformulé avec gras (`*mot*`), boutons Oui/Non aux couleurs de l'app.
+- **Comptes (FR-037/038)** : numéro + mot de passe facultatifs, « Mon compte » dans le menu, écran « Comptes » au back-office, graine fictive `just seed`. Essayé à la main, tests écrits non lancés.
+- **ADR-007 étape 5 faite** : le modèle comprend d'abord, le code vérifie (57/61, 0 écriture à tort, mais 4,4 s au lieu de 1,6 s) ; `04-qualite/comprehension-modele-d-abord.md`. Tests écrits, non lancés.
+- **ADR-007 étape 2** : `just compr-bench` mesure la compréhension (48/61, 2 écritures à tort) ; rapport dans `04-qualite/comprehension-point-de-depart.md`. Étapes 1 et 2 à valider par vous.
+- **Conversations (FR-039, spec validée par vous)** : liste dans le menu, reprendre, renommer, épingler, supprimer ; texte gardé 90 jours, effacé par « effacez mes données », jamais lu par le back-office. Essayé sur l'API réelle ; tests écrits (Go et front), non lancés. Titre = première phrase (40 car.).
+- **Question « en tout ou chacun ? »** : le modèle dit si le montant est un total ou un prix par unité (`price_basis`), le code recoupe et demande en cas de doute ; corpus 67 phrases, 62 comprises, 0 écriture à tort, 5,3 s.
+- **À faire** : lancer les tests quand l'équipe le décide ; revue humaine et audit vers SQLite ; accord du Lead (comptes, ADR-006/007).
+
 ## Code au 11/12 (branche `feat/FR-005-coeur-metier`, 30 commits d'avance sur `origin/main`, arbre de travail propre ; dernier commit `002db2d`)
 - **Committé :** cœur Go, parcours texte, API, interface, textes en JSON, bilan du mois (FR-012, sens du « reste » à valider), effacement (FR-019), compréhension par modèle (`src/config/ai.yaml`).
 - **Voix committée, pas encore essayée au micro** (FR-001/002/010) : Whisper `small` local, `/api/transcriptions`, micro dans l'interface. `just check` vert, 16 tests front, chaîne vérifiée par l'API avec des vocaux de synthèse.
@@ -21,6 +32,8 @@
 - Rien n'est poussé (30 commits locaux) : dépôt GitHub public au dernier contrôle, à passer en privé. Relecture par Pascal à faire.
 
 - **Bibliothèques à la place du code maison (18/12, non committé, `bun run test` : 54 tests verts, build OK)** : back-office en MUI X DataGrid (tri, pagination, recherche, export CSV), adresses par écran (`react-router`, mode `#`), messages passagers `notistack`, confirmations `material-ui-confirm` (rejet d'un vocal confirmé), connexion `react-hook-form` + zod, dates `date-fns`, copie via `minimal-shared`. Application des commerçantes : adresses `#/suivi`, `#/tarifs`. **Micro remplacé (18/12)** par `react-media-recorder` derrière `useMicrophone` (tests avec un faux enregistreur : **jamais essayé avec une vraie voix**) ; points de vigilance : la bibliothèque étiquette tout « audio/wav » et ne coupe pas le micro à la fermeture (contournés dans `useMicrophone`), et son enregistreur de secours crée un worker `blob:` que la CSP refuse (erreur console sans effet sur Chrome/Edge). **Non fait, volontairement** : `useSidebar` (la bibliothèque fait clignoter le tiroir au chargement), graphiques (ajout de fonction). **Jamais vu à l'écran** : la grille du back-office, à regarder dans Edge.
+
+- **Accueil refait (18/12, non committé, tests non relancés)** : carte retirée, barre à 3 boutons, onde de voix réelle à l'écoute, aucun mouvement sans son. **Avatar** : modèle 3D simplifié généré par script Blender, repli image animée puis orbe ; tout est décrit dans `06-regles-projet/avatar-3d.md`. Tests à mettre à jour à la reprise : accueil, écoute, saisie.
 
 ## Fait
 - Cadrage complet, jalons v0.2, `features-perimetre.md`, `check-standard.md`, plans et user-cases des sprints S1 et S2.
@@ -55,3 +68,4 @@
 3. Corriger les ratés, puis committer les corrections. FR-035 (code d'accès) **reporté** : « Should », dépend de PostgreSQL et du coach, à reprendre après validation du Lead.
 4. Ensuite : journal conservé au redémarrage, revue humaine (FR-016), répétition de la démo. godog et back-office après si le temps manque.
 - Attentes : Lead (ADR-005, phrases, FR-028 à 031 du back-office). Détails IA : `05-stack/fournisseurs-ia.md`.
+- 18/12 : avatar = modèle 3D simplifié (script Blender `tools/avatar/`, textures par code, 2 Mo) + repli image animée (provenance à confirmer) ; cahier des charges artiste 3D prêt (`06-regles-projet/cahier-des-charges-artiste-3d.md`). Guide complet : `06-regles-projet/avatar-3d.md`. À valider avec un vrai micro.

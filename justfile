@@ -41,6 +41,10 @@ restart target="all":
 logs target="api" tail="all" follow="--follow":
     {{compose}} logs {{follow}} --tail {{tail}} {{target}}
 
+# Crée des comptes et écritures FICTIFS pour la démonstration (facultatif, poste local seulement)
+seed:
+    {{python}} src/seed/seed.py
+
 # Vérifie que l'API répond
 health:
     {{python}} -c "import urllib.request as u; print(u.urlopen('http://127.0.0.1:8080/health', timeout=5).read().decode())"
@@ -62,6 +66,10 @@ fmt:
 # Compare des fournisseurs de transcription sur le jeu de phrases (voir docs/04-qualite/evaluation-stt.md)
 stt-bench *args:
     {{compose}} run --rm sttbench {{args}}
+
+# Mesure ce que l'application comprend de 60 phrases fictives (l'API doit tourner)
+compr-bench *args:
+    {{compose}} run --rm compbench {{args}}
 
 # Tout vérifier avant un commit
 check: test lint
