@@ -40,6 +40,7 @@
   "onlyPast": "Je ne peux noter que ce qui est déjà passé.",
   "owed.collect": " {amount} francs restent à encaisser.",
   "owed.pay": " {amount} francs restent à payer.",
+  "owed.none": "Personne ne vous doit rien, et vous ne devez rien.",
   "day.yesterday": "hier",
   "day.dayBefore": "avant-hier",
   "day.format": "{weekday} {day} {month}",

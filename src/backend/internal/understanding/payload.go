@@ -23,7 +23,7 @@ func (o *OpenAICompatible) payload(text string) map[string]any {
 
 func schema() map[string]any {
 	intents := []Intent{Sale, Purchase, BusinessExpense, PersonalExpense,
-		ResultDay, ResultWeek, ResultMonth, Balance, Other}
+		ResultDay, ResultWeek, ResultMonth, Balance, Owed, Other}
 	return map[string]any{
 		"type":                 "object",
 		"additionalProperties": false,

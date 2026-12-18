@@ -18,6 +18,7 @@ const (
 	ResultWeek      Intent = "result_week"
 	ResultMonth     Intent = "result_month"
 	Balance         Intent = "balance"
+	Owed            Intent = "owed"
 	Other           Intent = "other"
 )
 

@@ -52,8 +52,11 @@ func (e *Engine) interpret(ctx context.Context, s *session, msg Message) (string
 	if period, ok := modelPeriods[found.Intent]; ok {
 		return e.result(ctx, msg.MerchantID, period)
 	}
-	if found.Intent == understanding.Balance {
+	switch found.Intent {
+	case understanding.Balance:
 		return e.balance(ctx, msg.MerchantID)
+	case understanding.Owed:
+		return e.owedNow(ctx, msg.MerchantID)
 	}
 	return messages.Repeat, nil
 }

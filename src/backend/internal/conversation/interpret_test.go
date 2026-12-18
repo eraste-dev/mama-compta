@@ -110,3 +110,14 @@ func TestRemovingTheInterpreterFallsBackToRules(t *testing.T) {
 	h.engine.UseInterpreter(nil)
 	h.expect("blabla incompréhensible", "répéter")
 }
+
+// Le modèle peut aussi répondre « ce qu'on me doit » : le code calcule, sans rien écrire (FR-034).
+func TestTheModelCanAskWhatIsOwed(t *testing.T) {
+	h := interpreted(t, &fakeInterpreter{result: understanding.Interpretation{Intent: understanding.Owed}})
+
+	h.expect("dis-moi les gens qui n'ont pas encore réglé", "Personne ne vous doit rien")
+
+	if len(h.journal()) != 0 {
+		t.Fatal("une question ne doit rien écrire")
+	}
+}

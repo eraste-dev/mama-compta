@@ -33,13 +33,12 @@ func (e *Engine) route(ctx context.Context, s *session, msg Message) (string, er
 
 // routeText aiguille une phrase qui n'est pas un règlement.
 func (e *Engine) routeText(ctx context.Context, s *session, msg Message, text string) (string, error) {
+	if reply, handled, err := e.routeQuestion(ctx, msg.MerchantID, text); handled || err != nil {
+		return reply, err
+	}
 	switch {
 	case erasure.MatchString(text):
 		return e.proposeErasure(s, msg.MerchantID), nil
-	case balance.MatchString(text):
-		return e.balance(ctx, msg.MerchantID)
-	case resultWords.MatchString(text):
-		return e.result(ctx, msg.MerchantID, periodOf(text))
 	case cancelLast.MatchString(text):
 		return e.proposeCancel(ctx, s, msg.MerchantID)
 	case madeAnAmount(text):
@@ -52,6 +51,29 @@ func (e *Engine) routeText(ctx context.Context, s *session, msg Message, text st
 		return messages.Greeting, nil
 	}
 	return e.interpret(ctx, s, msg)
+}
+
+// routeQuestion répond aux questions de chiffres : résultat, bilan, ce qui est dû. Elles
+// n'écrivent rien. handled est faux quand la phrase n'en est pas une.
+func (e *Engine) routeQuestion(
+	ctx context.Context, merchantID, text string,
+) (reply string, handled bool, err error) {
+	var answer func() (string, error)
+	switch {
+	case balance.MatchString(text) && shortPeriod.MatchString(text):
+		// « le bilan de la semaine » : la période dite est respectée, jamais remplacée par le mois.
+		answer = func() (string, error) { return e.result(ctx, merchantID, periodOf(text)) }
+	case balance.MatchString(text):
+		answer = func() (string, error) { return e.balance(ctx, merchantID) }
+	case owedQuery.MatchString(text):
+		answer = func() (string, error) { return e.owedNow(ctx, merchantID) }
+	case resultWords.MatchString(text):
+		answer = func() (string, error) { return e.result(ctx, merchantID, periodOf(text)) }
+	default:
+		return "", false, nil
+	}
+	reply, err = answer()
+	return reply, true, err
 }
 
 // Books retourne les écritures et règlements en vigueur d'une commerçante, prêts à calculer.
@@ -74,6 +96,16 @@ func (e *Engine) result(ctx context.Context, merchantID string, period reporting
 		return "", err
 	}
 	return messages.Result(reporting.Summarize(books, period, e.now())), nil
+}
+
+// owedNow dit ce qui reste à encaisser et à payer, sans rien écrire (FR-034).
+func (e *Engine) owedNow(ctx context.Context, merchantID string) (string, error) {
+	books, err := e.Books(ctx, merchantID)
+	if err != nil {
+		return "", err
+	}
+	summary := reporting.Summarize(books, reporting.Day, e.now())
+	return messages.Owed(summary.ToCollect, summary.ToPay), nil
 }
 
 // balance formule le bilan du mois à la demande (FR-012).

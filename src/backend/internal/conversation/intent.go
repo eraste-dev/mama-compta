@@ -17,7 +17,10 @@ var (
 	erasure     = regexp.MustCompile(`(?:effac|supprim)\p{L}*.*(?:données|informations)`)
 	greeting    = regexp.MustCompile(`^(?:bonjour|bonsoir|salut)\b`)
 	balance     = regexp.MustCompile(`bilan`)
-	unit        = regexp.MustCompile(
+	shortPeriod = regexp.MustCompile(`semaine|aujourd|journée`)
+	// « combien on me doit », « qui me doit de l'argent » : une question, pas une opération.
+	owedQuery = regexp.MustCompile(`combien.*\bdoi(?:t|vent)\b|\bqui m(?:e|'en) doit|\bqui me doivent`)
+	unit      = regexp.MustCompile(
 		`\b(sacs?|bidons?|cartons?|kilos?|tas|paniers?|bouteilles?|paquets?|boîtes?) (de |d')`)
 	personal   = regexp.MustCompile(`maison|enfant|école|personnel`)
 	product    = regexp.MustCompile(`(?:\bde |\bdu |\bdes |\bd')(\p{L}+)`)
@@ -29,6 +32,10 @@ var (
 		{regexp.MustCompile(`vendu|vente|\bvends?\b|\bvendre\b|ma journée`), entries.Sale},
 		{regexp.MustCompile(`acheté|achat|achète`), entries.Purchase},
 		{regexp.MustCompile(`dépens|payé|\bpaie\b|\bpaye\b`), entries.BusinessExpense},
+		// Un frais dit par son nom : « le transport m'a pris 700 ». Le nom évite de lire
+		// « la cliente m'a pris trois sacs » comme une dépense.
+		{regexp.MustCompile(`\b(?:transport|taxi|gbaka|loyer|sachets?|gardien|patente)\b|m'a coûté`),
+			entries.BusinessExpense},
 	}
 )
 
