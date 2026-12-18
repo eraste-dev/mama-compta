@@ -10,7 +10,7 @@ import { AdminApp } from "../AdminApp";
 import { adminTheme } from "../theme/adminTheme";
 
 const model = (id: string, name: string, extra: object = {}) => ({
-  id, name, kind: "text", reasoningEffort: "", testedAt: null, ...extra,
+  id, name, kind: "text", reasoningEffort: "", testedAt: null, latencyMs: 0, testFresh: false, ...extra,
 });
 const aiProvider = (id: string, name: string, models: object[], extra: object = {}) => ({
   id, name, type: "openai_compatible", baseUrl: `http://${name}/v1`, host: name, apiKeyEnv: "",
@@ -20,7 +20,7 @@ const aiProvider = (id: string, name: string, models: object[], extra: object = 
 export const aiView = (tested: string | null = "2026-12-10T08:00:00Z", keyStorage = true) => ({
   keyStorage,
   providers: [
-    aiProvider("p1", "local", [model("m1", "qwen-test", { testedAt: tested })]),
+    aiProvider("p1", "local", [model("m1", "qwen-test", { testedAt: tested, testFresh: tested !== null })]),
     aiProvider("p2", "online", [model("m2", "gros-modele")], { externalData: true, apiKeyEnv: "LLM_KEY", hasKey: true }),
   ],
   types: [

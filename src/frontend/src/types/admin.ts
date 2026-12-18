@@ -10,6 +10,8 @@ const model = z.object({
   testedAt: z.string().nullable(),
   /** Vitesse de réponse du dernier test réussi, en ms. */
   latencyMs: z.number().int().default(0),
+  /** Test assez récent pour ajouter le modèle à une action. */
+  testFresh: z.boolean().default(false),
 });
 const provider = z.object({
   id: z.string(),

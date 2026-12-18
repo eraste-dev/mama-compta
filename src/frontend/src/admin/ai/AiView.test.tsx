@@ -169,4 +169,20 @@ describe("fournisseurs d'IA", () => {
     const kinds = calls.filter((c) => c.key === "POST /ai/providers/p2/models").map((c) => (c.body as { kind: string }).kind);
     expect(kinds).toEqual(["text", "embedding"]);
   });
+
+  it("coche tout ce qui est affiché d'un clic, et le compteur suit", async () => {
+    stubServer({
+      ...signedIn,
+      "GET /ai": () => Response.json(aiView()),
+      "GET /ai/providers/p2/available-models": () => Response.json({ models: ["a/chat-1", "a/chat-2", "b/autre"] }),
+    });
+    await openProviders();
+    fireEvent.click(screen.getAllByRole("button", { name: "Importer les modèles" })[1]);
+    const dialog = await screen.findByRole("dialog");
+    await within(dialog).findByText("a/chat-1");
+    fireEvent.change(within(dialog).getByLabelText("Rechercher"), { target: { value: "a/" } });
+    fireEvent.click(within(dialog).getByLabelText("Tout sélectionner"));
+    expect(within(dialog).getByText("2 sélectionné(s) sur 2")).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "Importer (2)" })).toBeTruthy();
+  });
 });

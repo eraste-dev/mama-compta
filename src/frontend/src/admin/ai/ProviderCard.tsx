@@ -48,27 +48,37 @@ export function ProviderCard({ provider, isBusy, testingId, onEdit, onDelete, on
         {provider.host}{provider.hasKey ? "" : ` · ${provider.apiKeyEnv || ADMIN.ai.noKey}`}
       </Typography>
       {provider.models.length === 0 && <Typography variant="body2" color="text.secondary">{ADMIN.ai.noModels}</Typography>}
-      {provider.models.map((model) => (
-        <Box key={model.id} sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap", py: 0.5 }}>
-          <Box sx={{ flex: 1, minWidth: 160 }}>
-            <Typography>{model.name}</Typography>
-            <Typography variant="caption" color="text.secondary">{ADMIN.ai.kind[model.kind]}</Typography>
-          </Box>
-          <Button size="small" variant="outlined" disabled={isBusy} onClick={() => onTest(model)}
-            startIcon={testingId === model.id ? <CircularProgress size={14} /> : undefined}>
-            {testingId === model.id ? ADMIN.ai.testing : ADMIN.ai.test}
-          </Button>
-          <IconButton size="small" aria-label={`${ADMIN.ai.edit} ${model.name}`} disabled={isBusy} onClick={() => onEditModel(model)}>
-            <EditOutlined fontSize="small" />
-          </IconButton>
-          <IconButton size="small" aria-label={`${ADMIN.ai.delete} ${model.name}`} disabled={isBusy} onClick={() => onDeleteModel(model)}>
-            <DeleteOutline fontSize="small" />
-          </IconButton>
-          <Alert severity={model.testedAt ? "success" : "warning"} sx={{ width: "100%", py: 0 }}>
-            {model.testedAt ? ADMIN.ai.testedAlert.replace("{ms}", String(model.latencyMs)) : ADMIN.ai.untestedAlert}
-          </Alert>
-        </Box>
-      ))}
+      {/* Liste bornée : un fournisseur importé en lot peut avoir des dizaines de modèles. */}
+      <Box sx={{ maxHeight: 420, overflowY: "auto", display: "flex", flexDirection: "column", gap: 1, pr: 0.5 }}>
+        {provider.models.map((model) => (
+          // Une carte par modèle, incrustée dans celle du fournisseur : le liseré dit d'un coup d'œil s'il est prêt.
+          <Paper key={model.id} variant="outlined" sx={{
+            p: 1.5, display: "flex", flexDirection: "column", gap: 1, bgcolor: "background.default",
+            borderLeft: 4, borderLeftColor: model.testFresh ? "success.main" : "warning.main",
+          }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography sx={{ wordBreak: "break-all" }}>{model.name}</Typography>
+                <Chip size="small" variant="outlined" label={ADMIN.ai.kind[model.kind]} sx={{ mt: 0.5 }} />
+              </Box>
+              <Button size="small" variant="outlined" disabled={isBusy} onClick={() => onTest(model)}
+                startIcon={testingId === model.id ? <CircularProgress size={14} /> : undefined}>
+                {testingId === model.id ? ADMIN.ai.testing : ADMIN.ai.test}
+              </Button>
+              <IconButton size="small" aria-label={`${ADMIN.ai.edit} ${model.name}`} disabled={isBusy} onClick={() => onEditModel(model)}>
+                <EditOutlined fontSize="small" />
+              </IconButton>
+              <IconButton size="small" aria-label={`${ADMIN.ai.delete} ${model.name}`} disabled={isBusy} onClick={() => onDeleteModel(model)}>
+                <DeleteOutline fontSize="small" />
+              </IconButton>
+            </Box>
+            <Alert severity={model.testFresh ? "success" : "warning"} sx={{ py: 0 }}>
+              {!model.testedAt ? ADMIN.ai.untestedAlert
+                : (model.testFresh ? ADMIN.ai.testedAlert : ADMIN.ai.staleAlert).replace("{ms}", String(model.latencyMs))}
+            </Alert>
+          </Paper>
+        ))}
+      </Box>
       <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
         <Button size="small" startIcon={<Add />} disabled={isBusy} onClick={onAddModel}>{ADMIN.ai.addModel}</Button>
         <Button size="small" startIcon={<CloudDownloadOutlined />} disabled={isBusy} onClick={onImport}>{ADMIN.ai.importModels}</Button>

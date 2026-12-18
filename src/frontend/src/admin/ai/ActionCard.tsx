@@ -2,11 +2,10 @@
 import ArrowDownward from "@mui/icons-material/ArrowDownward";
 import ArrowUpward from "@mui/icons-material/ArrowUpward";
 import DeleteOutline from "@mui/icons-material/DeleteOutline";
+import Autocomplete from "@mui/material/Autocomplete";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
-import ListSubheader from "@mui/material/ListSubheader";
-import MenuItem from "@mui/material/MenuItem";
 import Paper from "@mui/material/Paper";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -90,15 +89,20 @@ export function ActionCard({ action, providers, isBusy, onChange }: Props) {
           </IconButton>
         </Box>
       ))}
-      <TextField select size="small" label={ADMIN.ai.add} value="" disabled={isBusy || options.length === 0}
-        helperText={options.length === 0 ? ADMIN.ai.addNone : undefined} onChange={(e) => add(e.target.value)}>
-        {options.map(({ provider, model }) => (
-          <MenuItem key={model.id} value={model.id}>
-            {model.name} · {provider.name}{model.testedAt ? "" : ` (${ADMIN.ai.toTest})`}
-          </MenuItem>
-        ))}
-        {options.length === 0 && <ListSubheader>{ADMIN.ai.addNone}</ListSubheader>}
-      </TextField>
+      {/* Recherche dans la liste : avec des dizaines de modèles importés, un menu simple ne se lit plus. */}
+      <Autocomplete size="small" options={options} value={null} blurOnSelect clearOnBlur disabled={isBusy || options.length === 0}
+        groupBy={(o) => o.provider.name} noOptionsText={ADMIN.ai.addNone}
+        getOptionLabel={(o) => `${o.model.name} · ${o.provider.name}`}
+        isOptionEqualToValue={(a, b) => a.model.id === b.model.id}
+        onChange={(_, picked) => picked && add(picked.model.id)}
+        renderOption={(props, o) => (
+          <li {...props} key={o.model.id}>
+            {o.model.name}{o.model.testFresh ? "" : ` (${ADMIN.ai.toTest})`}
+          </li>
+        )}
+        renderInput={(params) => (
+          <TextField {...params} label={ADMIN.ai.add} helperText={options.length === 0 ? ADMIN.ai.addNone : undefined} />
+        )} />
     </Paper>
   );
 }

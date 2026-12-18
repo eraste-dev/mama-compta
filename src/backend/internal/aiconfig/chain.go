@@ -115,7 +115,7 @@ func (s *Service) checkEntry(info ActionInfo, model Model, provider Provider, ad
 		return nil
 	case !validTest(model, s.d.Now()):
 		return ErrNotTested
-	case provider.APIKeyEnv != "" && s.d.Getenv(provider.APIKeyEnv) == "":
+	case s.resolve(provider, model).KeyMissing: // clé saisie ou variable d'environnement
 		return ErrKeyMissing
 	case provider.ExternalData && !req.AcceptsExternalData:
 		return ErrConsentRequired

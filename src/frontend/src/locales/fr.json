@@ -70,7 +70,8 @@
     "reportError": "Le rapport est indisponible.",
     "reportExport": "Télécharger le journal (CSV)",
     "reportNotice": "Chiffres non audités : ils reprennent seulement ce que vous avez noté.",
-    "reportExportPdf": "Télécharger le rapport (PDF)"
+    "reportExportPdf": "Télécharger le rapport (PDF)",
+    "thinking": "Maman Compta réfléchit"
   },
   "kinds": {
     "sale": "Vente",
@@ -394,7 +395,10 @@
       "importAction": "Importer ({count})",
       "imported": "{count} modèle(s) importé(s). Testez-les avant de les utiliser.",
       "testedAlert": "Testé : répond en {ms} ms",
-      "untestedAlert": "Pas testé"
+      "untestedAlert": "Pas testé",
+      "importAll": "Tout sélectionner",
+      "importCount": "{picked} sélectionné(s) sur {total}",
+      "staleAlert": "Test ancien ({ms} ms) : refaites-le avant d'ajouter le modèle à une action"
     }
   }
 }

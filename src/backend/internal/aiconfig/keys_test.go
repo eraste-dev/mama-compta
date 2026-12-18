@@ -179,3 +179,20 @@ func TestTheEnvironmentVariableStillWorksWithoutAStoredKey(t *testing.T) {
 }
 
 func ctxNow() time.Time { return time.Date(2026, 12, 18, 10, 0, 0, 0, time.UTC) }
+
+// Une clé saisie suffit pour ajouter le modèle à une action, même si la variable d'environnement prévue est vide.
+func TestASavedKeyLetsTheModelJoinAnAction(t *testing.T) {
+	k := newKeyed(t, true)
+	id, err := k.save(t, aiconfig.ProviderInput{APIKey: plainKey, APIKeyEnv: "VARIABLE_VIDE"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	mid, _ := k.svc.SaveModel(ctx, aiconfig.ModelInput{ProviderID: id, Name: "m", Kind: aiconfig.KindText}, "admin")
+	if err := k.repo.MarkTested(ctx, mid, ctxNow(), 12); err != nil {
+		t.Fatal(err)
+	}
+	req := aiconfig.ChainRequest{Action: aiconfig.Understanding, ModelIDs: []string{mid}, AcceptsExternalData: true}
+	if err := k.svc.SetChain(ctx, req, "admin"); err != nil {
+		t.Fatalf("clé saisie refusée : %v", err)
+	}
+}

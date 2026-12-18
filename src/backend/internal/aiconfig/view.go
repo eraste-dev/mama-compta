@@ -40,6 +40,8 @@ type ModelView struct {
 	ReasoningEffort string     `json:"reasoningEffort"`
 	TestedAt        *time.Time `json:"testedAt"`
 	LatencyMs       int64      `json:"latencyMs"`
+	// TestFresh : le test est assez récent pour ajouter le modèle à une action (sinon à refaire).
+	TestFresh bool `json:"testFresh"`
 }
 
 // ActionView décrit une action et sa liste ordonnée.
@@ -97,16 +99,17 @@ func (s *Service) providerView(p Provider, models map[string]Model) ProviderView
 		host = address.Hostname()
 	}
 	view := ProviderView{ID: p.ID, Name: p.Name, Type: p.Type, BaseURL: p.BaseURL, Host: host, APIKeyEnv: p.APIKeyEnv, HasKey: p.KeySealed != "",
-		KeyMissing: p.APIKeyEnv != "" && s.d.Getenv(p.APIKeyEnv) == "", ExternalData: p.ExternalData, Models: []ModelView{}}
+		KeyMissing: p.KeySealed == "" && p.APIKeyEnv != "" && s.d.Getenv(p.APIKeyEnv) == "", ExternalData: p.ExternalData, Models: []ModelView{}}
 	for _, m := range models {
 		if m.ProviderID != p.ID {
 			continue
 		}
 		item := ModelView{ID: m.ID, Name: m.Name, Kind: m.Kind, ReasoningEffort: m.ReasoningEffort}
-		if validTest(m, s.d.Now()) {
+		if !m.TestedAt.IsZero() { // le dernier test reste montré, même ancien
 			tested := m.TestedAt
 			item.TestedAt = &tested
 			item.LatencyMs = m.LatencyMs
+			item.TestFresh = validTest(m, s.d.Now())
 		}
 		view.Models = append(view.Models, item)
 	}
