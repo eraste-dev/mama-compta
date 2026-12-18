@@ -59,5 +59,9 @@ lint:
 fmt:
     {{compose}} run --rm test gofmt -w .
 
+# Compare des fournisseurs de transcription sur le jeu de phrases (voir docs/04-qualite/evaluation-stt.md)
+stt-bench *args:
+    {{compose}} run --rm sttbench {{args}}
+
 # Tout vérifier avant un commit
 check: test lint

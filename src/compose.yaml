@@ -67,8 +67,18 @@ services:
     image: golang:1.27
     profiles: [tools]
     working_dir: /app
-    volumes: ["./backend:/app", "gocache:/root/.cache/go-build", "gomod:/go/pkg/mod"]
+    volumes: ["./backend:/app", "./eval:/eval:ro", "gocache:/root/.cache/go-build", "gomod:/go/pkg/mod"]
     command: go test -cover ./...
+
+  # Comparaison de fournisseurs de transcription (docs/04-qualite/evaluation-stt.md).
+  # Les enregistrements restent dans eval/stt/audio, hors dépôt.
+  sttbench:
+    image: golang:1.27
+    profiles: [tools]
+    working_dir: /app
+    volumes: ["./backend:/app", "./eval:/eval:ro", "gocache:/root/.cache/go-build", "gomod:/go/pkg/mod"]
+    networks: [default, voice]
+    entrypoint: ["go", "run", "./cmd/sttbench", "-corpus", "/eval/stt/corpus.json", "-audio", "/eval/stt/audio"]
 
   lint:
     image: golangci/golangci-lint:v2.16.0
