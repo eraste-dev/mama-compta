@@ -2,7 +2,9 @@ package conversation
 
 import (
 	"context"
+	"errors"
 
+	"mamancompta/internal/confirmation"
 	"mamancompta/internal/messages"
 	"mamancompta/internal/reporting"
 )
@@ -15,7 +17,7 @@ func (e *Engine) route(ctx context.Context, s *session, msg Message) (string, er
 		if s.consent == nil {
 			return reply, nil
 		}
-		return reply, e.enroll(ctx, msg.MerchantID)
+		return reply, errors.Join(e.saveConsent(ctx, msg.MerchantID, *s.consent), e.enroll(ctx, msg.MerchantID))
 	}
 	text := normalize(msg.Text)
 	// « une seule vente » répond à la question : cela ne doit pas passer pour une nouvelle opération.
@@ -31,16 +33,42 @@ func (e *Engine) route(ctx context.Context, s *session, msg Message) (string, er
 	return e.routeText(ctx, s, msg, text)
 }
 
-// routeText aiguille une phrase qui n'est pas un règlement.
+// routeText aiguille une phrase qui n'est pas un règlement. Les ordres graves (effacer, annuler) restent aux
+// règles, car un modèle ne doit pas pouvoir les déclencher. Pour le reste, le modèle lit la phrase d'abord ;
+// les règles ne servent que s'il est absent, en panne ou ne reconnaît rien (ADR-007).
 func (e *Engine) routeText(ctx context.Context, s *session, msg Message, text string) (string, error) {
-	if reply, handled, err := e.routeQuestion(ctx, msg.MerchantID, text); handled || err != nil {
-		return reply, err
-	}
 	switch {
 	case erasure.MatchString(text):
 		return e.proposeErasure(s, msg.MerchantID), nil
 	case cancelLast.MatchString(text):
 		return e.proposeCancel(ctx, s, msg.MerchantID)
+	case s.proposal != nil && !startsNewRequest(text):
+		return e.resolve(ctx, s, msg)
+	}
+	if reply, handled, err := e.modelFirst(ctx, s, msg, text); handled || err != nil {
+		return reply, err
+	}
+	return e.routeRules(ctx, s, msg, text)
+}
+
+// startsNewRequest dit si la phrase est une nouvelle demande plutôt qu'une réponse à la question en cours.
+// « oui », « non » et les réponses sans mot d'opération restent des réponses ; une nouvelle demande l'emporte
+// pour qu'une autre opération ne passe jamais pour une correction. Seules les règles en jugent ici : pas
+// d'appel au modèle pour un « oui ».
+func startsNewRequest(text string) bool {
+	if confirmation.Answer(text) != confirmation.Awaiting {
+		return false
+	}
+	return operationKind(text) != 0 || resultWords.MatchString(text) || balance.MatchString(text) ||
+		owedQuery.MatchString(text) || madeAnAmount(text)
+}
+
+// routeRules est le secours sans modèle : les mots-clés reconnaissent ce qu'ils savent, le reste fait répéter.
+func (e *Engine) routeRules(ctx context.Context, s *session, msg Message, text string) (string, error) {
+	if reply, handled, err := e.routeQuestion(ctx, msg.MerchantID, text); handled || err != nil {
+		return reply, err
+	}
+	switch {
 	case madeAnAmount(text):
 		return e.askShape(s, msg), nil
 	case operationKind(text) != 0:
@@ -50,7 +78,7 @@ func (e *Engine) routeText(ctx context.Context, s *session, msg Message, text st
 	case greeting.MatchString(text):
 		return messages.Greeting, nil
 	}
-	return e.interpret(ctx, s, msg)
+	return messages.Repeat, nil
 }
 
 // routeQuestion répond aux questions de chiffres : résultat, bilan, ce qui est dû. Elles

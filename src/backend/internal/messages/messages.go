@@ -56,6 +56,12 @@ func ClarifyAmount(heard money.Amount) string {
 	return fr.text("clarifyAmount", "amount", heard.String())
 }
 
+// AskEach demande si le montant dit est le total ou le prix de chaque unité, quand une quantité est dite sans
+// qu'on sache lequel : « 3 sacs de 20 000 » vaut 20 000 ou 60 000. On ne devine pas (NFR-003).
+func AskEach(amount money.Amount) string {
+	return fr.text("askEach", "amount", amount.String())
+}
+
 // Result formule prudemment le résultat d'une période (FR-011, NFR-015).
 func Result(s reporting.Summary) string {
 	when := fr.text(periodKeys[s.Period])

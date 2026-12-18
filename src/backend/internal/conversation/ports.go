@@ -36,6 +36,19 @@ type Profiles interface {
 
 var _ Profiles = profile.Repository(nil)
 
+// Consents conserve l'accord des commerçantes entre deux démarrages (FR-018). Sans lui, l'accord
+// n'est gardé qu'en mémoire et se redemande après chaque redémarrage.
+//
+// Pattern : Port (côté consommateur), satisfait par sqlstore.Consents.
+type Consents interface {
+	// Find retourne le dernier accord, s'il existe.
+	Find(ctx context.Context, merchantID string) (Consent, bool, error)
+	// Save ajoute un accord.
+	Save(ctx context.Context, merchantID string, consent Consent) error
+	// Erase retire les accords (FR-019).
+	Erase(ctx context.Context, merchantID string) error
+}
+
 // Reviewer reçoit les vocaux à faire vérifier par une personne (FR-016). Il ne crée
 // aucune écriture : la conversation ne lui confie que du texte.
 //

@@ -1,6 +1,8 @@
 package conversation
 
 import (
+	"context"
+
 	"mamancompta/internal/confirmation"
 	"mamancompta/internal/messages"
 )
@@ -21,4 +23,44 @@ func (e *Engine) askConsent(s *session, msg Message) string {
 	}
 	s.consentAsked = true
 	return messages.AskConsent
+}
+
+// UseConsents branche le stockage des accords. Sans lui, l'accord reste en mémoire (FR-018).
+func (e *Engine) UseConsents(consents Consents) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.consents = consents
+}
+
+// loadConsent reprend l'accord déjà donné, une seule fois par session : après un redémarrage,
+// la commerçante n'a pas à redire « oui, je suis d'accord ».
+func (e *Engine) loadConsent(ctx context.Context, s *session, merchantID string) error {
+	if e.consents == nil || s.consentLoaded || s.consent != nil {
+		return nil
+	}
+	found, ok, err := e.consents.Find(ctx, merchantID)
+	if err != nil {
+		return err
+	}
+	s.consentLoaded = true
+	if ok {
+		s.consent = &found
+	}
+	return nil
+}
+
+// saveConsent garde l'accord donné.
+func (e *Engine) saveConsent(ctx context.Context, merchantID string, consent Consent) error {
+	if e.consents == nil {
+		return nil
+	}
+	return e.consents.Save(ctx, merchantID, consent)
+}
+
+// eraseConsent retire l'accord conservé avec les autres données (FR-019).
+func (e *Engine) eraseConsent(ctx context.Context, merchantID string) error {
+	if e.consents == nil {
+		return nil
+	}
+	return e.consents.Erase(ctx, merchantID)
 }

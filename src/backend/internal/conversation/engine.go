@@ -29,6 +29,8 @@ type Engine struct {
 	reviewer Reviewer
 	// profiles est facultatif : sans lui, pas de bilan du soir automatique (FR-032).
 	profiles Profiles
+	// consents est facultatif : sans lui, l'accord ne survit pas au redémarrage.
+	consents Consents
 }
 
 // NewEngine assemble le moteur avec son journal et son horloge.
@@ -46,6 +48,9 @@ func (e *Engine) Handle(ctx context.Context, msg Message) (string, error) {
 	defer e.mu.Unlock()
 	s, err := e.session(msg.MerchantID)
 	if err != nil {
+		return "", err
+	}
+	if err := e.loadConsent(ctx, s, msg.MerchantID); err != nil {
 		return "", err
 	}
 	if reply, seen := s.replies[msg.ID]; seen {
@@ -70,6 +75,12 @@ func (e *Engine) ConsentOf(merchantID string) (Consent, bool) {
 	defer e.mu.Unlock()
 	if s := e.sessions[merchantID]; s != nil && s.consent != nil {
 		return *s.consent, true
+	}
+	// Après un redémarrage, aucune session n'existe encore : l'accord est lu dans le stockage.
+	if e.consents != nil {
+		if found, ok, err := e.consents.Find(context.Background(), merchantID); err == nil && ok {
+			return found, true
+		}
 	}
 	return Consent{}, false
 }

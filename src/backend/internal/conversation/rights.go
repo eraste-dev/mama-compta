@@ -24,6 +24,9 @@ func (e *Engine) resolveErasure(ctx context.Context, s *session, msg Message) (s
 		if err := e.eraseProfile(ctx, msg.MerchantID); err != nil {
 			return "", err
 		}
+		if err := e.eraseConsent(ctx, msg.MerchantID); err != nil {
+			return "", err
+		}
 		// Remise à neuf sur place : seul l'accusé de ce message sera retenu.
 		*s = session{replies: map[string]string{}}
 		return messages.Erased, nil

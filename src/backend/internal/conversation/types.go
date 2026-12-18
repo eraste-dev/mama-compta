@@ -44,6 +44,15 @@ type heard struct {
 	// who : le nom répondu à la question « à qui ? » ; whoAsked : on a déjà demandé, une seule fois.
 	who      string
 	whoAsked bool
+	// credit, named, amount : lus par le modèle puis contrôlés par le code (understand.go). Le montant est
+	// déjà calculé et borné ; zéro signifie « à lire dans la phrase ».
+	credit bool
+	named  string
+	amount money.Amount
+	// quantity et askEach : une quantité est dite sans dire si le montant est un total ou un prix à l'unité ;
+	// on pose la question avant de relire (amount reste alors le montant dit, non multiplié).
+	quantity int
+	askEach  bool
 	// natureKnown : la nature d'une dépense est dite, inutile de la redemander (FR-033).
 	natureKnown bool
 }
@@ -68,6 +77,7 @@ type proposal struct {
 	// needsShape : « j'ai fait 25 000 » attend « une vente » ou « le total » ; needsKind : un total
 	// de dépenses attend sa nature. origin est la phrase à reprendre avec la réponse (FR-033).
 	needsShape, needsKind bool
+	needsEach             bool // « en tout » ou « chacun » attendu
 	origin                Message
 	// fixed : le montant est calculé (différence d'un total), une correction ne le change pas.
 	fixed bool
@@ -86,7 +96,7 @@ type proposal struct {
 
 // asksInWords : la question attend une réponse libre, pas oui ou non, donc pas de boutons.
 func (p proposal) asksInWords() bool {
-	return p.needsWho || p.needsAmount || p.needsShape || p.needsKind || len(p.choices) > 0
+	return p.needsWho || p.needsAmount || p.needsShape || p.needsKind || p.needsEach || len(p.choices) > 0
 }
 
 // isFixed : seul « oui » ou « non » résout la proposition, un montant dit ne la corrige pas.
@@ -115,10 +125,11 @@ type openCredit struct {
 
 // session est l'état d'une commerçante. Perdu à l'arrêt tant qu'il n'y a pas de base.
 type session struct {
-	consent      *Consent
-	consentAsked bool
-	proposal     *proposal
-	replies      map[string]string // réponse déjà donnée par identifiant de message
-	replyOrder   []string          // ordre d'arrivée, pour oublier les plus anciennes
-	unclear      int               // « répétez » de suite, remis à zéro dès qu'on comprend (FR-016)
+	consent       *Consent
+	consentAsked  bool
+	consentLoaded bool // l'accord a déjà été cherché dans le stockage
+	proposal      *proposal
+	replies       map[string]string // réponse déjà donnée par identifiant de message
+	replyOrder    []string          // ordre d'arrivée, pour oublier les plus anciennes
+	unclear       int               // « répétez » de suite, remis à zéro dès qu'on comprend (FR-016)
 }

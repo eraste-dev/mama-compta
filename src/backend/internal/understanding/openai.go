@@ -18,7 +18,7 @@ const (
 	maxResponse    = 64 << 10
 )
 
-//go:embed prompts/interpret.v1.txt
+//go:embed prompts/interpret.v2.txt
 var prompt string
 
 var errFormat = errors.New("réponse du modèle hors format")

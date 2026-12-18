@@ -69,3 +69,22 @@ func TestStringGroupsThousands(t *testing.T) {
 		}
 	}
 }
+
+// Un « mille » écrit au pluriel par habitude se lit comme « mille ».
+func TestParseReadsAPluralMille(t *testing.T) {
+	if got, err := Parse("vingt milles"); err != nil || got != 20000 {
+		t.Fatalf("Parse = %d, %v", got, err)
+	}
+	if got, err := Parse("20 milles"); err != nil || got != 20000 {
+		t.Fatalf("Parse = %d, %v", got, err)
+	}
+}
+
+// « mille milliards » ne doit jamais devenir mille francs : un milliard n'est pas pris en charge.
+func TestParseRefusesBillions(t *testing.T) {
+	for _, text := range []string{"mille milliards", "deux milliards de francs", "un milliard"} {
+		if _, err := Parse(text); !errors.Is(err, ErrUnsupported) {
+			t.Errorf("Parse(%q) : erreur %v, attendu ErrUnsupported", text, err)
+		}
+	}
+}

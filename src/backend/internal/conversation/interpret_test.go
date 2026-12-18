@@ -43,16 +43,17 @@ func TestUnknownPhrasingIsReadBackBeforeAnyEntry(t *testing.T) {
 	}
 }
 
-func TestRulesAnswerWithoutCallingTheModel(t *testing.T) {
-	fake := &fakeInterpreter{}
+// Un « oui » ou un simple bonjour n'ont pas besoin du modèle : seule une nouvelle phrase le consulte.
+func TestConfirmationAndGreetingAnswerWithoutCallingTheModel(t *testing.T) {
+	fake := &fakeInterpreter{result: understanding.Interpretation{Intent: understanding.Sale, AmountText: "3000 francs"}}
 	h := interpreted(t, fake)
 
 	h.say("j'ai vendu du riz à 3000 francs")
 	h.say("oui")
 	h.say("bonjour")
 
-	if fake.calls != 0 {
-		t.Fatalf("%d appels au modèle", fake.calls)
+	if fake.calls != 1 {
+		t.Fatalf("%d appels au modèle, un seul attendu (la phrase de vente)", fake.calls)
 	}
 }
 
@@ -73,7 +74,6 @@ func TestModelFailureOrDoubtAsksToRepeat(t *testing.T) {
 		"panne":           {err: errors.New("indisponible")},
 		"hors sujet":      {result: understanding.Interpretation{Intent: understanding.Other}},
 		"valeur inconnue": {result: understanding.Interpretation{Intent: "erase"}},
-		"sans montant":    {result: understanding.Interpretation{Intent: understanding.Sale}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			interpreted(t, fake).expect("le marché était calme", messages.Repeat)

@@ -21,6 +21,12 @@ func (e *Engine) propose(ctx context.Context, s *session, msg Message, said hear
 		return messages.OnlyPast, nil
 	}
 	draft, refusal := draftOf(msg, said, text, day)
+	if said.amount > 0 && refusal == "" && !draftNeedsAnswer(draft, said) {
+		if said.askEach {
+			return e.askEach(s, draft, said), nil
+		}
+		return e.offer(ctx, s, draft, said.amount)
+	}
 	switch {
 	case refusal != "":
 		return refusal, nil
@@ -36,6 +42,10 @@ func (e *Engine) propose(ctx context.Context, s *session, msg Message, said hear
 // Le refus, non vide, dit pourquoi la phrase ne peut pas devenir une écriture (FR-033, FR-034).
 func draftOf(msg Message, said heard, text string, day time.Time) (entries.Draft, string) {
 	pending, who := creditOf(msg.Text)
+	pending = pending || said.credit
+	if who == "" && said.named != "" {
+		who = said.named
+	}
 	if said.whoAsked {
 		who = said.who
 	}
@@ -127,4 +137,12 @@ func draftFor(merchantID string) entries.Draft {
 
 func (e *Engine) newProposal(draft entries.Draft, amount money.Amount) *proposal {
 	return &proposal{draft: draft, pending: confirmation.New(amount, e.now().Add(confirmationDelay))}
+}
+
+// draftNeedsAnswer dit si l'écriture doit d'abord faire poser une question (nom d'un crédit, nature d'une
+// dépense) avant que le montant calculé par le code puisse être relu.
+func draftNeedsAnswer(draft entries.Draft, said heard) bool {
+	askWho := draft.Payment == entries.Pending && draft.Counterparty == "" && !said.whoAsked
+	askNature := draft.Label == totalLabel && said.kind == entries.BusinessExpense && !said.natureKnown
+	return askWho || askNature
 }

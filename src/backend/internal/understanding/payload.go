@@ -22,15 +22,20 @@ func (o *OpenAICompatible) payload(text string) map[string]any {
 }
 
 func schema() map[string]any {
-	intents := []Intent{Sale, Purchase, BusinessExpense, PersonalExpense,
+	intents := []Intent{Sale, Purchase, BusinessExpense, PersonalExpense, SettlementIn, SettlementOut,
 		ResultDay, ResultWeek, ResultMonth, Balance, Owed, Other}
 	return map[string]any{
 		"type":                 "object",
 		"additionalProperties": false,
-		"required":             []string{"intent", "product"},
+		"required":             []string{"intent", "product", "credit", "who", "amount_text", "quantity", "price_basis"},
 		"properties": map[string]any{
-			"intent":  map[string]any{"type": "string", "enum": intents},
-			"product": map[string]any{"type": "string"},
+			"intent":      map[string]any{"type": "string", "enum": intents},
+			"product":     map[string]any{"type": "string"},
+			"credit":      map[string]any{"type": "boolean"},
+			"who":         map[string]any{"type": "string"},
+			"amount_text": map[string]any{"type": "string"},
+			"quantity":    map[string]any{"type": "integer", "minimum": 0, "maximum": 1000},
+			"price_basis": map[string]any{"type": "string", "enum": []PriceBasis{BasisTotal, BasisEach, BasisUnknown}},
 		},
 	}
 }

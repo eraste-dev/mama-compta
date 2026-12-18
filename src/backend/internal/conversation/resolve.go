@@ -61,6 +61,8 @@ func (e *Engine) answerQuestion(
 		reply, err = e.provideAmount(ctx, s, current, msg.Text)
 	case current.needsScale:
 		reply, err = e.clarify(ctx, s, current, msg.Text)
+	case current.needsEach:
+		reply, err = e.chooseEach(ctx, s, current, msg.Text)
 	default:
 		return "", false, nil
 	}
