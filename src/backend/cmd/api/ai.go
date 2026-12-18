@@ -34,7 +34,7 @@ func aiService(repo aiconfig.Repository, loaded config.Config, office *admin.Bac
 		audit = auditAdapter{office.Audit()}
 	}
 	service := aiconfig.NewService(aiconfig.Deps{
-		Repo: repo, Getenv: os.Getenv, Probe: probe, Apply: apply(engine, voice), Audit: audit, Now: time.Now,
+		Repo: repo, Getenv: os.Getenv, Probe: probe, List: listModels, Apply: apply(engine, voice), Audit: audit, Now: time.Now,
 	})
 	ctx := context.Background()
 	if err := service.Seed(ctx, loaded); err != nil {

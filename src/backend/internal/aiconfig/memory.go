@@ -15,6 +15,7 @@ type Memory struct {
 	providers []Provider
 	models    []Model
 	chains    map[Action][]string
+	types     []ProviderType
 }
 
 var _ Repository = (*Memory)(nil)
@@ -96,6 +97,27 @@ func (m *Memory) ResetTests(_ context.Context, providerID string) error {
 	for i := range m.models {
 		if providerID == "" || m.models[i].ProviderID == providerID {
 			m.models[i].TestedAt = time.Time{}
+		}
+	}
+	return nil
+}
+
+// ProviderTypes voir Repository.
+func (m *Memory) ProviderTypes(context.Context) ([]ProviderType, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	out := slices.Clone(m.types)
+	slices.SortStableFunc(out, func(a, b ProviderType) int { return a.Position - b.Position })
+	return out, nil
+}
+
+// AddMissingProviderTypes voir Repository.
+func (m *Memory) AddMissingProviderTypes(_ context.Context, types []ProviderType) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, t := range types {
+		if !slices.ContainsFunc(m.types, func(x ProviderType) bool { return x.ID == t.ID }) {
+			m.types = append(m.types, t)
 		}
 	}
 	return nil

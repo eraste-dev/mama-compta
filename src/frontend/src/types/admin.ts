@@ -20,6 +20,13 @@ const provider = z.object({
   externalData: z.boolean(),
   models: z.array(model),
 });
+const providerType = z.object({
+  id: z.string(),
+  label: z.string(),
+  baseUrl: z.string(),
+  apiKeyEnv: z.string(),
+  externalData: z.boolean(),
+});
 const chainItem = z.object({
   modelId: z.string(),
   modelName: z.string(),
@@ -57,7 +64,8 @@ const account = z.object({ ref: z.string(), phoneHint: z.string(), createdAt: z.
 
 export const sessionSchema = z.object({ actor: z.string() });
 /** La configuration des fournisseurs d'IA : fournisseurs avec leurs modèles, et la liste ordonnée de chaque action (FR-042, FR-043). */
-export const aiSchema = z.object({ providers: z.array(provider), actions: z.array(action) });
+export const aiSchema = z.object({ providers: z.array(provider), actions: z.array(action), types: z.array(providerType) });
+export const availableModelsSchema = z.object({ models: z.array(z.string()) });
 export const savedSchema = z.object({ id: z.string() });
 export const eventsSchema = z.array(event);
 export const reviewsSchema = z.array(review);
@@ -69,6 +77,7 @@ export const testResultSchema = z.object({
 });
 
 export type AiView = z.infer<typeof aiSchema>;
+export type ProviderType = z.infer<typeof providerType>;
 export type AiProvider = z.infer<typeof provider>;
 export type AiModel = z.infer<typeof model>;
 export type AiAction = z.infer<typeof action>;

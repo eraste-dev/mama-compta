@@ -43,6 +43,30 @@ func (r *AIConfig) DeleteProvider(ctx context.Context, id string) error {
 	return r.db.WithContext(ctx).Where("id = ?", id).Delete(&aiProviderRow{}).Error
 }
 
+// ProviderTypes voir aiconfig.Repository.
+func (r *AIConfig) ProviderTypes(ctx context.Context) ([]aiconfig.ProviderType, error) {
+	var rows []aiProviderTypeRow
+	err := r.db.WithContext(ctx).Order("position").Find(&rows).Error
+	out := make([]aiconfig.ProviderType, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, aiconfig.ProviderType{ID: row.ID, Label: row.Label, BaseURL: row.BaseURL,
+			APIKeyEnv: row.APIKeyEnv, ExternalData: row.ExternalData, Position: row.Position})
+	}
+	return out, err
+}
+
+// AddMissingProviderTypes voir aiconfig.Repository : DO NOTHING si l'identifiant existe, jamais de mise à jour.
+func (r *AIConfig) AddMissingProviderTypes(ctx context.Context, types []aiconfig.ProviderType) error {
+	for _, t := range types {
+		row := aiProviderTypeRow{ID: t.ID, Label: t.Label, BaseURL: t.BaseURL, APIKeyEnv: t.APIKeyEnv,
+			ExternalData: t.ExternalData, Position: t.Position}
+		if err := r.db.WithContext(ctx).Clauses(clause.OnConflict{DoNothing: true}).Create(&row).Error; err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // Models voir aiconfig.Repository.
 func (r *AIConfig) Models(ctx context.Context) ([]aiconfig.Model, error) {
 	var rows []aiModelRow

@@ -12,6 +12,8 @@ import (
 type View struct {
 	Providers []ProviderView `json:"providers"`
 	Actions   []ActionView   `json:"actions"`
+	// Types : les modèles de fournisseurs du formulaire (adresse, variable de clé, sortie des données).
+	Types []ProviderType `json:"types"`
 }
 
 // ProviderView décrit un fournisseur ; la clé n'existe pas ici, seulement le nom de sa variable.
@@ -56,7 +58,14 @@ func (s *Service) View(ctx context.Context) (View, error) {
 	if err != nil {
 		return View{}, err
 	}
-	view := View{Providers: []ProviderView{}, Actions: []ActionView{}}
+	types, err := s.d.Repo.ProviderTypes(ctx)
+	if err != nil {
+		return View{}, err
+	}
+	view := View{Providers: []ProviderView{}, Actions: []ActionView{}, Types: types}
+	if view.Types == nil {
+		view.Types = []ProviderType{}
+	}
 	for _, p := range providers {
 		view.Providers = append(view.Providers, s.providerView(p, models))
 	}

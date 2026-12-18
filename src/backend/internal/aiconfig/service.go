@@ -16,6 +16,9 @@ import (
 // Injectée à l'assemblage pour ne pas lier ce paquet aux adaptateurs (principe D de SOLID).
 type Probe func(ctx context.Context, kind Kind, provider config.Provider) error
 
+// ProviderRef est ce qu'il faut pour interroger un fournisseur : l'adresse et la clé déjà lue dans l'environnement.
+type ProviderRef struct{ BaseURL, APIKey string }
+
 // Apply met en service la chaîne d'une action, sans redémarrage ; une chaîne vide désactive l'action.
 type Apply func(action Action, chain []config.Provider)
 
@@ -40,6 +43,7 @@ type Deps struct {
 	Repo   Repository
 	Getenv func(string) string
 	Probe  Probe
+	List   Lister // facultatif : sans lui, pas de liste de modèles à choisir
 	Apply  Apply
 	Audit  Auditor
 	Now    func() time.Time

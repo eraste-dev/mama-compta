@@ -21,6 +21,16 @@ func RunRepositoryContract(t *testing.T, fresh func(t *testing.T) aiconfig.Repos
 		must(t, repo.SaveModel(ctx, aiconfig.Model{ID: "m2", ProviderID: "p1", Name: "autre", Kind: aiconfig.KindText}))
 	}
 
+	t.Run("les types de fournisseurs ne s'ajoutent que s'ils manquent, sans jamais être écrasés", func(t *testing.T) {
+		repo := fresh(t)
+		must(t, repo.AddMissingProviderTypes(ctx, []aiconfig.ProviderType{{ID: "a", Label: "A", BaseURL: "http://a/v1", Position: 0}, {ID: "b", Label: "B", Position: 1}}))
+		must(t, repo.AddMissingProviderTypes(ctx, []aiconfig.ProviderType{{ID: "a", Label: "CHANGÉ", Position: 5}, {ID: "c", Label: "C", Position: 2}}))
+		got, _ := repo.ProviderTypes(ctx)
+		if len(got) != 3 || got[0].ID != "a" || got[0].Label != "A" || got[0].BaseURL != "http://a/v1" || got[2].ID != "c" {
+			t.Fatalf("types : %+v", got)
+		}
+	})
+
 	t.Run("un fournisseur et ses modèles sont relus tels quels", func(t *testing.T) {
 		repo := fresh(t)
 		seed(t, repo)

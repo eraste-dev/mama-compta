@@ -267,7 +267,9 @@
       "wrong_kind": "Ce modèle ne convient pas à cette action.",
       "unknown_model": "Modèle inconnu.",
       "unknown_action": "Action inconnue.",
-      "no_probe": "Le test n'est pas encore disponible pour ce genre de modèle."
+      "no_probe": "Le test n'est pas encore disponible pour ce genre de modèle.",
+      "unreachable": "Le fournisseur ne répond pas.",
+      "no_list": "Ce fournisseur ne donne pas sa liste de modèles."
     },
     "auditTitle": "Journal des modifications",
     "auditEmpty": "Aucun événement.",
@@ -342,7 +344,7 @@
       "untested": "Pas testé",
       "noModels": "Aucun modèle pour ce fournisseur.",
       "providerName": "Nom",
-      "providerType": "Type d'adaptateur",
+      "providerType": "Type de fournisseur",
       "typeOpenAI": "Compatible OpenAI",
       "baseUrl": "Adresse",
       "apiKeyEnv": "Variable de la clé",
@@ -368,7 +370,12 @@
       "deleteModelTitle": "Retirer ce modèle ?",
       "saved": "Enregistré",
       "removed": "Retiré",
-      "listSaved": "Liste mise à jour"
+      "listSaved": "Liste mise à jour",
+      "presetHint": "Prérempli : l'adresse et le nom de la variable de la clé peuvent être changés.",
+      "nameHint": "Minuscules, chiffres et tirets.",
+      "listFailed": "La liste n'a pas pu être lue : tapez le nom du modèle.",
+      "listCount": "{count} modèles proposés par le fournisseur. Vous pouvez aussi taper un nom.",
+      "listLoading": "Lecture de la liste du fournisseur…"
     }
   }
 }

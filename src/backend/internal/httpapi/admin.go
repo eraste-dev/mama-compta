@@ -39,6 +39,8 @@ var refusals = []struct {
 	{aiconfig.ErrInUse, http.StatusConflict, "in_use"},
 	{aiconfig.ErrDuplicate, http.StatusConflict, "duplicate"},
 	{aiconfig.ErrNoProbe, http.StatusNotImplemented, "no_probe"},
+	{aiconfig.ErrNoList, http.StatusNotImplemented, "no_list"},
+	{aiconfig.ErrUnreachable, http.StatusBadGateway, "unreachable"},
 	{review.ErrNotFound, http.StatusNotFound, "not_found"},
 	{review.ErrAlreadyDone, http.StatusConflict, "already_done"},
 	{review.ErrInvalidText, http.StatusBadRequest, "invalid_text"},

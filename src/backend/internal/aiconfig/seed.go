@@ -11,6 +11,9 @@ import (
 // plus relu. Sans effet si des fournisseurs existent déjà. La conversation générale reprend le modèle de
 // compréhension s'il reste sur la machine.
 func (s *Service) Seed(ctx context.Context, cfg config.Config) error {
+	if err := s.seedTypes(ctx); err != nil {
+		return err
+	}
 	existing, err := s.d.Repo.Providers(ctx)
 	if err != nil || len(existing) > 0 {
 		return err

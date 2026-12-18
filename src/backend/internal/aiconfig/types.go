@@ -88,6 +88,10 @@ type Repository interface {
 	MarkTested(ctx context.Context, modelID string, at time.Time) error
 	ResetTests(ctx context.Context, providerID string) error
 	// Chain donne les identifiants de modèles d'une action, premier en tête ; SetChain la remplace d'un coup.
+	// ProviderTypes donne les modèles de fournisseurs dans l'ordre ; AddMissingProviderTypes n'ajoute que ceux dont
+	// l'identifiant manque et ne modifie jamais un type existant.
+	ProviderTypes(ctx context.Context) ([]ProviderType, error)
+	AddMissingProviderTypes(ctx context.Context, types []ProviderType) error
 	Chain(ctx context.Context, action Action) ([]string, error)
 	SetChain(ctx context.Context, action Action, modelIDs []string) error
 }
@@ -95,6 +99,8 @@ type Repository interface {
 // Refus d'une demande, à traduire en code HTTP par la couche web.
 var (
 	ErrUnknownAction   = errors.New("action inconnue")
+	ErrUnreachable     = errors.New("fournisseur injoignable")
+	ErrNoList          = errors.New("liste des modèles non disponible")
 	ErrUnknownProvider = errors.New("fournisseur inconnu")
 	ErrUnknownModel    = errors.New("modèle inconnu")
 	ErrInvalidName     = errors.New("nom invalide")

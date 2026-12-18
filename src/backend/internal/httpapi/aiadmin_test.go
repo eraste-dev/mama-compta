@@ -40,6 +40,9 @@ func (f *fakeAI) DeleteModel(_ context.Context, id, _ string) error {
 func (f *fakeAI) Test(context.Context, string, string) (aiconfig.TestResult, error) {
 	return aiconfig.TestResult{OK: true, Detail: "ok"}, f.err
 }
+func (f *fakeAI) AvailableModels(context.Context, string) ([]string, error) {
+	return []string{"alpha", "beta"}, f.err
+}
 func (f *fakeAI) SetChain(_ context.Context, req aiconfig.ChainRequest, _ string) error {
 	f.chains = append(f.chains, req)
 	return f.err
@@ -170,5 +173,19 @@ func TestCrossOriginAIWritesAreRefused(t *testing.T) {
 	}
 	if len(f.chains)+len(f.providers)+len(f.deleted) != 0 {
 		t.Fatal("une demande d'un autre site est passée")
+	}
+}
+
+// FR-042 : la liste des modèles d'un fournisseur se lit ; un identifiant invalide ou une panne sont refusés proprement.
+func TestTheAdminCanListAProvidersModels(t *testing.T) {
+	code, body := aiCall(aiRouter(&fakeAI{}), http.MethodGet, "/providers/p1/available-models", "")
+	if code != http.StatusOK || !strings.Contains(body, `"models":["alpha","beta"]`) {
+		t.Fatalf("%d %s", code, body)
+	}
+	if code, _ := aiCall(aiRouter(&fakeAI{}), http.MethodGet, "/providers/../available-models", ""); code == http.StatusOK {
+		t.Fatal("un identifiant invalide ne doit pas passer")
+	}
+	if code, body := aiCall(aiRouter(&fakeAI{err: aiconfig.ErrUnreachable}), http.MethodGet, "/providers/p1/available-models", ""); code != http.StatusBadGateway || !strings.Contains(body, "unreachable") {
+		t.Fatalf("%d %s", code, body)
 	}
 }

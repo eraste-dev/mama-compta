@@ -11,9 +11,11 @@ import Switch from "@mui/material/Switch";
 import TextField from "@mui/material/TextField";
 import { useState } from "react";
 import { ADMIN } from "../../constants/texts";
-import type { AiProvider, ProviderInput } from "../../types/admin";
+import type { AiProvider, ProviderInput, ProviderType } from "../../types/admin";
 
 interface Props {
+  /** Modèles de fournisseurs lus en base : ils préremplissent le formulaire. */
+  types: ProviderType[];
   /** Fournisseur à modifier ; absent : création. */
   initial?: AiProvider;
   isBusy: boolean;
@@ -21,14 +23,33 @@ interface Props {
   onClose: () => void;
 }
 
-const empty: ProviderInput = { name: "", type: "openai_compatible", baseUrl: "", apiKeyEnv: "", externalData: false };
+const GENERIC = "generic";
 
-export function ProviderDialog({ initial, isBusy, onSave, onClose }: Props) {
+/** Retrouve le type d'un fournisseur existant d'après son adresse ; sinon le générique. */
+const typeOf = (types: ProviderType[], baseUrl: string): string =>
+  types.find((t) => t.baseUrl !== "" && t.baseUrl === baseUrl.replace(/\/+$/, ""))?.id ?? GENERIC;
+
+export function ProviderDialog({ types, initial, isBusy, onSave, onClose }: Props) {
+  const first = types[0];
+  const empty: ProviderInput = {
+    name: first?.id === GENERIC ? "" : (first?.id ?? ""), type: "openai_compatible", baseUrl: first?.baseUrl ?? "",
+    apiKeyEnv: first?.apiKeyEnv ?? "", externalData: first?.externalData ?? false,
+  };
   const [form, setForm] = useState<ProviderInput>(
     initial
       ? { name: initial.name, type: initial.type, baseUrl: initial.baseUrl, apiKeyEnv: initial.apiKeyEnv, externalData: initial.externalData }
       : empty,
   );
+  const [preset, setPreset] = useState(initial ? typeOf(types, initial.baseUrl) : (first?.id ?? GENERIC));
+  const pick = (id: string) => {
+    const chosen = types.find((t) => t.id === id);
+    if (!chosen) return;
+    setPreset(id);
+    setForm((previous) => ({
+      ...previous, baseUrl: chosen.baseUrl, apiKeyEnv: chosen.apiKeyEnv, externalData: chosen.externalData,
+      name: previous.name || (id === GENERIC ? "" : id), // l'identifiant du type est un nom valide
+    }));
+  };
   const set = (patch: Partial<ProviderInput>) => setForm((previous) => ({ ...previous, ...patch }));
   const canSave = form.name.trim() !== "" && form.baseUrl.trim() !== "" && !isBusy;
 
@@ -37,10 +58,12 @@ export function ProviderDialog({ initial, isBusy, onSave, onClose }: Props) {
       <DialogTitle>{initial ? ADMIN.ai.editProvider : ADMIN.ai.newProvider}</DialogTitle>
       <DialogContent>
         <Stack spacing={2.5} sx={{ pt: 1 }}>
-          <TextField label={ADMIN.ai.providerName} value={form.name} onChange={(e) => set({ name: e.target.value })} autoFocus />
-          <TextField select label={ADMIN.ai.providerType} value={form.type} onChange={(e) => set({ type: e.target.value })}>
-            <MenuItem value="openai_compatible">{ADMIN.ai.typeOpenAI}</MenuItem>
+          <TextField select label={ADMIN.ai.providerType} value={preset} onChange={(e) => pick(e.target.value)}
+            helperText={initial ? undefined : ADMIN.ai.presetHint}>
+            {types.map((t) => <MenuItem key={t.id} value={t.id}>{t.label}</MenuItem>)}
           </TextField>
+          <TextField label={ADMIN.ai.providerName} value={form.name} onChange={(e) => set({ name: e.target.value })}
+            helperText={ADMIN.ai.nameHint} autoFocus />
           <TextField label={ADMIN.ai.baseUrl} value={form.baseUrl} onChange={(e) => set({ baseUrl: e.target.value })}
             placeholder="https://…/v1" />
           <TextField label={ADMIN.ai.apiKeyEnv} value={form.apiKeyEnv} onChange={(e) => set({ apiKeyEnv: e.target.value })}

@@ -6,6 +6,7 @@ import {
   eventsSchema,
   reviewsSchema,
   aiSchema,
+  availableModelsSchema,
   savedSchema,
   sessionSchema,
   testResultSchema,
@@ -51,6 +52,9 @@ export const login = (username: string, password: string) =>
 export const logout = () => request("/logout", done, {});
 export const fetchAi = (): Promise<AiView> => request("/ai", aiSchema);
 export const fetchEvents = (): Promise<AuditEvent[]> => request("/events", eventsSchema);
+/** Les modèles que le fournisseur annonce, pour les choisir au lieu de les taper (FR-042). */
+export const fetchAvailableModels = (providerId: string): Promise<string[]> =>
+  request(`/ai/providers/${providerId}/available-models`, availableModelsSchema).then((r) => r.models);
 export const testModel = (modelId: string): Promise<TestResult> =>
   request(`/ai/models/${modelId}/test`, testResultSchema, {});
 

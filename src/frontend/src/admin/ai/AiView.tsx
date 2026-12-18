@@ -76,11 +76,11 @@ export function AiView({ onSessionLost }: { onSessionLost: () => void }) {
         </>
       )}
       {editing?.kind === "provider" && (
-        <ProviderDialog initial={editing.provider} isBusy={ai.isBusy} onClose={close}
+        <ProviderDialog types={data?.types ?? []} initial={editing.provider} isBusy={ai.isBusy} onClose={close}
           onSave={(input) => ai.provider.mutate({ input, id: editing.provider?.id }, { onSuccess: close })} />
       )}
       {editing?.kind === "model" && (
-        <ModelDialog initial={editing.model} isBusy={ai.isBusy} onClose={close}
+        <ModelDialog providerId={editing.provider.id} initial={editing.model} isBusy={ai.isBusy} onClose={close}
           onSave={(input) => ai.model.mutate({ providerId: editing.provider.id, input, id: editing.model?.id }, { onSuccess: close })} />
       )}
     </Box>

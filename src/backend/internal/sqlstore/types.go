@@ -146,6 +146,18 @@ type aiProviderRow struct {
 
 func (aiProviderRow) TableName() string { return "ai_providers" }
 
+// aiProviderTypeRow est un modèle de fournisseur du formulaire (FR-042).
+type aiProviderTypeRow struct {
+	ID           string `gorm:"primaryKey"`
+	Label        string
+	BaseURL      string
+	APIKeyEnv    string
+	ExternalData bool
+	Position     int
+}
+
+func (aiProviderTypeRow) TableName() string { return "ai_provider_types" }
+
 // aiModelRow est un modèle d'un fournisseur ; TestedAt en nanosecondes, 0 sans test valide.
 type aiModelRow struct {
 	ID              string `gorm:"primaryKey"`

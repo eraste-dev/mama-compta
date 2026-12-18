@@ -4,14 +4,18 @@ import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
+import Autocomplete from "@mui/material/Autocomplete";
 import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ADMIN } from "../../constants/texts";
+import { fetchAvailableModels } from "../../services/adminApi";
 import type { AiModel, ModelInput, ModelKind } from "../../types/admin";
 
 interface Props {
+  providerId: string;
   initial?: AiModel;
   isBusy: boolean;
   onSave: (input: ModelInput) => void;
@@ -21,11 +25,16 @@ interface Props {
 const KINDS: ModelKind[] = ["text", "embedding", "speech"];
 const EFFORTS = ["none", "low", "medium", "high"];
 
-export function ModelDialog({ initial, isBusy, onSave, onClose }: Props) {
+export function ModelDialog({ providerId, initial, isBusy, onSave, onClose }: Props) {
   const [form, setForm] = useState<ModelInput>({
     name: initial?.name ?? "",
     kind: initial?.kind ?? "text",
     reasoningEffort: initial?.reasoningEffort ?? "",
+  });
+  // La liste vient du fournisseur ; si elle échoue, la saisie libre reste possible.
+  const listed = useQuery({
+    queryKey: ["admin", "available-models", providerId], queryFn: () => fetchAvailableModels(providerId), retry: false,
+    staleTime: 60_000,
   });
   const set = (patch: Partial<ModelInput>) => setForm((previous) => ({ ...previous, ...patch }));
   const canSave = form.name.trim() !== "" && !isBusy;
@@ -35,7 +44,12 @@ export function ModelDialog({ initial, isBusy, onSave, onClose }: Props) {
       <DialogTitle>{initial ? ADMIN.ai.editModel : ADMIN.ai.addModel}</DialogTitle>
       <DialogContent>
         <Stack spacing={2.5} sx={{ pt: 1 }}>
-          <TextField label={ADMIN.ai.modelName} value={form.name} onChange={(e) => set({ name: e.target.value })} autoFocus />
+          <Autocomplete freeSolo options={listed.data ?? []} loading={listed.isLoading} inputValue={form.name}
+            onInputChange={(_, value) => set({ name: value })}
+            renderInput={(params) => (
+              <TextField {...params} label={ADMIN.ai.modelName} autoFocus
+                helperText={listed.isError ? ADMIN.ai.listFailed : listed.data ? ADMIN.ai.listCount.replace("{count}", String(listed.data.length)) : ADMIN.ai.listLoading} />
+            )} />
           <TextField select label={ADMIN.ai.modelKind} value={form.kind} onChange={(e) => set({ kind: e.target.value as ModelKind })}>
             {KINDS.map((kind) => <MenuItem key={kind} value={kind}>{ADMIN.ai.kind[kind]}</MenuItem>)}
           </TextField>

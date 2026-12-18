@@ -52,4 +52,32 @@ describe("fournisseurs d'IA", () => {
     expect(Object.keys(body)).not.toContain("apiKey");
     expect(body.apiKeyEnv).toBe("");
   });
+
+  it("préremplit le formulaire d'après le type lu en base et propose les modèles du fournisseur (FR-042)", async () => {
+    const calls = stubServer({
+      ...signedIn,
+      "GET /ai": () => Response.json(aiView()),
+      "GET /ai/providers/p1/available-models": () => Response.json({ models: ["qwen-test", "autre-modele"] }),
+    });
+    await open();
+    fireEvent.click(screen.getByRole("button", { name: "Nouveau fournisseur" }));
+    const dialog = await screen.findByRole("dialog");
+    expect((within(dialog).getByLabelText("Adresse") as HTMLInputElement).value).toBe("http://host.docker.internal:11434/v1");
+    expect((within(dialog).getByLabelText("Nom") as HTMLInputElement).value).toBe("ollama");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Annuler" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Ajouter un modèle" })[0]!);
+    await screen.findByText(/2 modèles proposés/);
+    expect(calls.some((c) => c.key === "GET /ai/providers/p1/available-models")).toBe(true);
+  });
+
+  it("laisse taper le nom du modèle quand la liste du fournisseur échoue", async () => {
+    stubServer({
+      ...signedIn,
+      "GET /ai": () => Response.json(aiView()),
+      "GET /ai/providers/p1/available-models": () => Response.json({ error: "unreachable" }, { status: 502 }),
+    });
+    await open();
+    fireEvent.click(screen.getAllByRole("button", { name: "Ajouter un modèle" })[0]!);
+    expect(await screen.findByText(/n'a pas pu être lue/)).toBeTruthy();
+  });
 });

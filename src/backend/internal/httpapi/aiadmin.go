@@ -23,6 +23,7 @@ type AIConfig interface {
 	SaveModel(ctx context.Context, in aiconfig.ModelInput, actor string) (string, error)
 	DeleteModel(ctx context.Context, id, actor string) error
 	Test(ctx context.Context, modelID, actor string) (aiconfig.TestResult, error)
+	AvailableModels(ctx context.Context, providerID string) ([]string, error)
 	SetChain(ctx context.Context, req aiconfig.ChainRequest, actor string) error
 }
 
@@ -60,6 +61,7 @@ func (config Config) mountAIAdmin(guarded *gin.RouterGroup) {
 	ai.PUT("/providers/:id", config.aiSaveProvider)
 	ai.DELETE("/providers/:id", config.aiDelete(config.deleteProvider))
 	ai.POST("/providers/:id/models", config.aiSaveModel)
+	ai.GET("/providers/:id/available-models", config.aiAvailableModels)
 	ai.PUT("/models/:id", config.aiSaveModel)
 	ai.DELETE("/models/:id", config.aiDelete(config.deleteModel))
 	ai.POST("/models/:id/test", config.aiTest)
@@ -82,6 +84,21 @@ func aiParam(c *gin.Context, name string) (string, bool) {
 		return "", false
 	}
 	return value, true
+}
+
+// aiAvailableModels liste les modèles qu'un fournisseur enregistré annonce (FR-042). Lecture seule, mais elle appelle
+// le fournisseur avec sa clé : elle reste derrière la session de l'administrateur.
+func (config Config) aiAvailableModels(c *gin.Context) {
+	id, ok := aiParam(c, "id")
+	if !ok || id == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "requête invalide"})
+		return
+	}
+	names, err := config.AIConfig.AvailableModels(c.Request.Context(), id)
+	if refused(c, err) {
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"models": names})
 }
 
 func (config Config) aiSaveProvider(c *gin.Context) {

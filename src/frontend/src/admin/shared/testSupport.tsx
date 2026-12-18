@@ -22,6 +22,10 @@ export const aiView = (tested: string | null = "2026-12-10T08:00:00Z") => ({
     aiProvider("p1", "local", [model("m1", "qwen-test", { testedAt: tested })]),
     aiProvider("p2", "online", [model("m2", "gros-modele")], { externalData: true, apiKeyEnv: "LLM_KEY" }),
   ],
+  types: [
+    { id: "ollama", label: "Ollama (local)", baseUrl: "http://host.docker.internal:11434/v1", apiKeyEnv: "", externalData: false },
+    { id: "generic", label: "Serveur compatible OpenAI (générique)", baseUrl: "", apiKeyEnv: "", externalData: false },
+  ],
   actions: [
     { action: "understanding", kind: "text", localOnly: false,
       chain: [{ modelId: "m1", modelName: "qwen-test", providerName: "local", externalData: false }] },
