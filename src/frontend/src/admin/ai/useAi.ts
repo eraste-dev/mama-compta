@@ -11,6 +11,7 @@ import {
   setChain,
   testModel,
 } from "../../services/adminApi";
+import { guessKind } from "./guessKind";
 import type { ActionName, ModelInput, ProviderInput } from "../../types/admin";
 import { explain } from "../shared/explain";
 import { useNotify } from "../shared/useNotify";
@@ -43,6 +44,23 @@ export function useAi(onSessionLost: () => void) {
     onSuccess: done(ADMIN.ai.saved),
     onError: fail,
   });
+  // Import en lot : un par un (le serveur n'a pas de route groupée), un seul message à la fin.
+  const importModels = useMutation({
+    mutationFn: async ({ providerId, names }: { providerId: string; names: string[] }) => {
+      let added = 0;
+      for (const name of names) {
+        try {
+          await saveModel(providerId, { name, kind: guessKind(name), reasoningEffort: "" });
+          added += 1;
+        } catch (error) {
+          if (!(error instanceof AdminError && error.code === "duplicate")) throw error; // déjà là : on ignore
+        }
+      }
+      return added;
+    },
+    onSuccess: (count) => done(ADMIN.ai.imported.replace("{count}", String(count)))(),
+    onError: (error) => { fail(error); void refresh(); },
+  });
   const removeModel = useMutation({ mutationFn: deleteModel, onSuccess: done(ADMIN.ai.removed), onError: fail });
   const test = useMutation({
     mutationFn: ({ id }: { id: string; name: string }) => testModel(id),
@@ -60,8 +78,8 @@ export function useAi(onSessionLost: () => void) {
     onError: fail,
   });
 
-  const isBusy = [provider, removeProvider, model, removeModel, test, chain].some((m) => m.isPending);
-  return { view, provider, removeProvider, model, removeModel, test, chain, isBusy };
+  const isBusy = [provider, removeProvider, model, importModels, removeModel, test, chain].some((m) => m.isPending);
+  return { view, provider, removeProvider, model, importModels, removeModel, test, chain, isBusy };
 }
 
 export type AiActions = ReturnType<typeof useAi>;

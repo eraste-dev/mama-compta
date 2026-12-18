@@ -8,6 +8,8 @@ const model = z.object({
   kind,
   reasoningEffort: z.string(),
   testedAt: z.string().nullable(),
+  /** Vitesse de réponse du dernier test réussi, en ms. */
+  latencyMs: z.number().int().default(0),
 });
 const provider = z.object({
   id: z.string(),
@@ -16,6 +18,8 @@ const provider = z.object({
   baseUrl: z.string(),
   host: z.string(),
   apiKeyEnv: z.string(),
+  /** Une clé est enregistrée ; sa valeur n'est jamais envoyée au navigateur. */
+  hasKey: z.boolean(),
   keyMissing: z.boolean(),
   externalData: z.boolean(),
   models: z.array(model),
@@ -64,7 +68,7 @@ const account = z.object({ ref: z.string(), phoneHint: z.string(), createdAt: z.
 
 export const sessionSchema = z.object({ actor: z.string() });
 /** La configuration des fournisseurs d'IA : fournisseurs avec leurs modèles, et la liste ordonnée de chaque action (FR-042, FR-043). */
-export const aiSchema = z.object({ providers: z.array(provider), actions: z.array(action), types: z.array(providerType) });
+export const aiSchema = z.object({ providers: z.array(provider), actions: z.array(action), types: z.array(providerType), keyStorage: z.boolean() });
 export const availableModelsSchema = z.object({ models: z.array(z.string()) });
 export const savedSchema = z.object({ id: z.string() });
 export const eventsSchema = z.array(event);
@@ -90,13 +94,17 @@ export type Review = z.infer<typeof review>;
 export type Account = z.infer<typeof account>;
 export type TestResult = z.infer<typeof testResultSchema>;
 
-/** Réglages d'un fournisseur saisis dans le formulaire : jamais une clé, seulement le nom de sa variable (FR-042). */
+/** Réglages d'un fournisseur saisis dans le formulaire (FR-042). */
 export interface ProviderInput {
   name: string;
   type: string;
   baseUrl: string;
   apiKeyEnv: string;
   externalData: boolean;
+  /** Clé saisie, en écriture seule : absente pour garder celle qui existe. Jamais relue ni affichée (FR-042). */
+  apiKey?: string;
+  /** Retire la clé enregistrée. */
+  clearKey?: boolean;
 }
 
 /** Réglages d'un modèle saisis dans le formulaire. */

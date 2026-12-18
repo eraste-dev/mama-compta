@@ -14,13 +14,14 @@ const model = (id: string, name: string, extra: object = {}) => ({
 });
 const aiProvider = (id: string, name: string, models: object[], extra: object = {}) => ({
   id, name, type: "openai_compatible", baseUrl: `http://${name}/v1`, host: name, apiKeyEnv: "",
-  keyMissing: false, externalData: false, models, ...extra,
+  keyMissing: false, hasKey: false, externalData: false, models, ...extra,
 });
 /** Configuration d'IA fictive : un fournisseur local testé et un en ligne pas testé. */
-export const aiView = (tested: string | null = "2026-12-10T08:00:00Z") => ({
+export const aiView = (tested: string | null = "2026-12-10T08:00:00Z", keyStorage = true) => ({
+  keyStorage,
   providers: [
     aiProvider("p1", "local", [model("m1", "qwen-test", { testedAt: tested })]),
-    aiProvider("p2", "online", [model("m2", "gros-modele")], { externalData: true, apiKeyEnv: "LLM_KEY" }),
+    aiProvider("p2", "online", [model("m2", "gros-modele")], { externalData: true, apiKeyEnv: "LLM_KEY", hasKey: true }),
   ],
   types: [
     { id: "ollama", label: "Ollama (local)", baseUrl: "http://host.docker.internal:11434/v1", apiKeyEnv: "", externalData: false },

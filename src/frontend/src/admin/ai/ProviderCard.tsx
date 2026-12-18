@@ -1,7 +1,10 @@
 /** Un fournisseur d'IA et ses modèles : réglages, test, retrait (FR-042). */
 import DeleteOutline from "@mui/icons-material/DeleteOutline";
 import EditOutlined from "@mui/icons-material/EditOutlined";
+import CloudDownloadOutlined from "@mui/icons-material/CloudDownloadOutlined";
 import Add from "@mui/icons-material/Add";
+import Alert from "@mui/material/Alert";
+import CircularProgress from "@mui/material/CircularProgress";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
@@ -14,15 +17,18 @@ import type { AiModel, AiProvider } from "../../types/admin";
 interface Props {
   provider: AiProvider;
   isBusy: boolean;
+  /** Modèle dont le test est en cours : son bouton affiche une attente. */
+  testingId?: string;
   onEdit: () => void;
   onDelete: () => void;
   onAddModel: () => void;
+  onImport: () => void;
   onEditModel: (model: AiModel) => void;
   onDeleteModel: (model: AiModel) => void;
   onTest: (model: AiModel) => void;
 }
 
-export function ProviderCard({ provider, isBusy, onEdit, onDelete, onAddModel, onEditModel, onDeleteModel, onTest }: Props) {
+export function ProviderCard({ provider, isBusy, testingId, onEdit, onDelete, onAddModel, onImport, onEditModel, onDeleteModel, onTest }: Props) {
   return (
     <Paper variant="outlined" sx={{ p: 2.5, display: "flex", flexDirection: "column", gap: 1.5 }}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
@@ -39,28 +45,33 @@ export function ProviderCard({ provider, isBusy, onEdit, onDelete, onAddModel, o
         </IconButton>
       </Box>
       <Typography variant="body2" color="text.secondary" sx={{ wordBreak: "break-all" }}>
-        {provider.host} · {provider.apiKeyEnv || ADMIN.ai.noKey}
+        {provider.host}{provider.hasKey ? "" : ` · ${provider.apiKeyEnv || ADMIN.ai.noKey}`}
       </Typography>
       {provider.models.length === 0 && <Typography variant="body2" color="text.secondary">{ADMIN.ai.noModels}</Typography>}
       {provider.models.map((model) => (
         <Box key={model.id} sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap", py: 0.5 }}>
           <Box sx={{ flex: 1, minWidth: 160 }}>
             <Typography>{model.name}</Typography>
-            <Typography variant="caption" color="text.secondary">
-              {ADMIN.ai.kind[model.kind]} · {model.testedAt ? ADMIN.ai.tested : ADMIN.ai.untested}
-            </Typography>
+            <Typography variant="caption" color="text.secondary">{ADMIN.ai.kind[model.kind]}</Typography>
           </Box>
-          <Button size="small" variant="outlined" disabled={isBusy} onClick={() => onTest(model)}>{ADMIN.ai.test}</Button>
+          <Button size="small" variant="outlined" disabled={isBusy} onClick={() => onTest(model)}
+            startIcon={testingId === model.id ? <CircularProgress size={14} /> : undefined}>
+            {testingId === model.id ? ADMIN.ai.testing : ADMIN.ai.test}
+          </Button>
           <IconButton size="small" aria-label={`${ADMIN.ai.edit} ${model.name}`} disabled={isBusy} onClick={() => onEditModel(model)}>
             <EditOutlined fontSize="small" />
           </IconButton>
           <IconButton size="small" aria-label={`${ADMIN.ai.delete} ${model.name}`} disabled={isBusy} onClick={() => onDeleteModel(model)}>
             <DeleteOutline fontSize="small" />
           </IconButton>
+          <Alert severity={model.testedAt ? "success" : "warning"} sx={{ width: "100%", py: 0 }}>
+            {model.testedAt ? ADMIN.ai.testedAlert.replace("{ms}", String(model.latencyMs)) : ADMIN.ai.untestedAlert}
+          </Alert>
         </Box>
       ))}
-      <Box>
+      <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
         <Button size="small" startIcon={<Add />} disabled={isBusy} onClick={onAddModel}>{ADMIN.ai.addModel}</Button>
+        <Button size="small" startIcon={<CloudDownloadOutlined />} disabled={isBusy} onClick={onImport}>{ADMIN.ai.importModels}</Button>
       </Box>
     </Paper>
   );
