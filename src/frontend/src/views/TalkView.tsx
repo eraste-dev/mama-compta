@@ -58,9 +58,9 @@ export function TalkView({ conversation, active, isListening, onListen }: Props)
         {lines.length === 0 && !isSending ? (
           <Welcome state={avatarState} level={level} />
         ) : (
-          <Box component="ul" sx={{ mt: "auto", width: "calc(100% - 32px)", maxWidth: 600, mx: "auto", pb: 1, display: "flex", flexDirection: "column", gap: 2 }}>
-            {lines.map((line) => (
-              <Bubble key={line.id} line={line} />
+          <Box component="ul" sx={{ mt: "auto", width: "calc(100% - 32px)", maxWidth: 600, mx: "auto", pb: 1, display: "flex", flexDirection: "column", gap: 0.5 }}>
+            {lines.map((line, index) => (
+              <Bubble key={line.id} line={line} isFirstOfRun={lines[index - 1]?.author !== line.author} />
             ))}
             {isSending && <TypingBubble />}
           </Box>

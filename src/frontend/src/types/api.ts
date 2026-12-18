@@ -77,6 +77,10 @@ export interface Line {
   id: string;
   author: "merchant" | "assistant";
   text: string;
+  /** Heure d'envoi (ms) ; absente pour une discussion rouvrie depuis l'historique. */
+  at?: number;
+  /** Vrai tant que le serveur n'a pas répondu : le message est déjà à l'écran (comme sur WhatsApp). */
+  pending?: boolean;
 }
 
 /** Réponse de POST /api/merchants : l'identifiant aléatoire délivré sans compte (ADR-006). */

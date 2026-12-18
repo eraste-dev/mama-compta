@@ -1,4 +1,4 @@
-/** Saisie au clavier, en secours du micro. La phrase reste en place si l'envoi échoue. */
+/** Saisie au clavier, en secours du micro. La saisie se vide à l'envoi et revient si l'envoi échoue. */
 import ArrowUpwardRounded from "@mui/icons-material/ArrowUpwardRounded";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
@@ -26,7 +26,11 @@ export function TextField({ disabled, onSend }: Props) {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!text.trim() || disabled) return;
-    if (await onSend(text.trim())) setText("");
+    const sent = text.trim();
+    // La saisie se vide tout de suite : le message est déjà dans la discussion.
+    setText("");
+    // Échec : on rend la phrase, sauf si une autre a déjà été commencée.
+    if (!(await onSend(sent))) setText((current) => current || sent);
   }
 
   return (
