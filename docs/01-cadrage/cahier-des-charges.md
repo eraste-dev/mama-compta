@@ -75,6 +75,9 @@ Mission d'audit, certification des comptes, octroi ou garantie de crédit, conse
 | FR-034 | *(v0.3, à valider)* Vente ou achat à crédit minimal : montant, personne, sans échéancier ; exclu du résultat tant qu'il n'est pas encaissé ou payé | S |
 | FR-035 | *(v0.3, à valider)* Code d'accès simple demandé avant les bilans, pour les téléphones partagés ; effacement discret possible | S |
 | FR-036 | *(v0.3, à valider)* Aucune règle du produit ne dépend du sexe de l'utilisateur ; textes sans genre grammatical ; voix paramétrable | M |
+| FR-037 | *(18/12, à valider par le Lead)* Compte facultatif : une commerçante rattache un numéro de téléphone (Côte d'Ivoire) et un mot de passe à son identifiant existant, et retrouve ses données depuis un autre appareil. Sans compte, tout fonctionne comme avant | S |
+| FR-038 | *(18/12, à valider par le Lead)* Un administrateur voit les comptes (numéro masqué, date, état), peut en bloquer et débloquer ; chaque action est journalisée sans numéro | S |
+| FR-039 | *(18/12, à valider par le Lead)* Gestion des conversations comme les assistants courants : liste dans le menu (titre, date), reprise d'une conversation, renommer, épingler, supprimer ; « Nouveau chat » en ouvre une nouvelle. Le texte est conservé 90 jours puis effacé ; « effacez mes données » les supprime aussi (FR-019). Le journal comptable est indépendant : supprimer une conversation n'efface aucune écriture | S |
 
 ## 5. Exigences non fonctionnelles
 
