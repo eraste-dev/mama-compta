@@ -1,0 +1,28 @@
+{
+  "_note": "Données FICTIVES pour la démonstration et les essais. Numéros et mots de passe inventés : ne jamais les réutiliser ailleurs.",
+  "merchants": [
+    {
+      "phone": "07 00 00 01 01",
+      "password": "demo-motdepasse-1",
+      "sentences": [
+        "j'ai vendu du riz à 3000 francs",
+        "j'ai vendu des tomates à 2500 francs",
+        "j'ai acheté de l'huile à 1500 francs",
+        "transport 700 francs"
+      ]
+    },
+    {
+      "phone": "07 00 00 01 02",
+      "password": "demo-motdepasse-2",
+      "sentences": [
+        "j'ai vendu du poisson à 8000 francs",
+        "j'ai acheté du charbon à 2000 francs"
+      ]
+    },
+    {
+      "phone": "07 00 00 01 03",
+      "password": "demo-motdepasse-3",
+      "sentences": []
+    }
+  ]
+}

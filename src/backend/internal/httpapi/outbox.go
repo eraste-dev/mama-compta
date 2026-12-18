@@ -24,6 +24,9 @@ func (config Config) getOutbox(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "requête invalide"})
 		return
 	}
+	if !config.known(c, merchantID) {
+		return
+	}
 	list := []outgoingView{}
 	for _, m := range config.Outbox.Messages(merchantID) {
 		list = append(list, outgoingView{At: m.At, Text: m.Text})

@@ -10,20 +10,24 @@ services:
     environment:
       HTTP_ADDR: ":8080"
       CONFIG_PATH: /config/ai.yaml
-      # Journal conservé entre deux démarrages (FR-009) ; `docker compose down -v` l'efface.
-      JOURNAL_PATH: /data/journal.jsonl
+      # Journal conservé entre deux démarrages (FR-009), dans src/data/ (visible, ignoré par Git) :
+      # supprimer ce dossier repart d'un journal vide. Données fictives seulement (ADR-006).
+      DATABASE_PATH: /data/maman.db
       # Back-office (FR-028) : sans ADMIN_PASSWORD_HASH, il n'existe pas. Voir .env.example.
       ADMIN_USER: "${ADMIN_USER:-admin}"
       ADMIN_PASSWORD_HASH: "${ADMIN_PASSWORD_HASH:-}"
+      # Comptes facultatifs (FR-037) : sans ACCOUNT_SECRET (32 caractères au moins), ils n'existent pas.
+      ACCOUNT_SECRET: "${ACCOUNT_SECRET:-}"
       SETTINGS_PATH: /data/settings.json
       AUDIT_PATH: /data/audit.jsonl
       # File de revue humaine des vocaux mal compris (FR-016) : du texte, jamais d'audio.
       REVIEW_PATH: /data/reviews.jsonl
       # Clé d'une API en ligne, lue dans l'environnement du poste si elle existe.
       LLM_API_KEY: "${LLM_API_KEY:-}"
-    volumes: ["./config:/config:ro", "journal:/data"]
+    volumes: ["./config:/config:ro", "./data:/data"]
     networks: [default, voice]
     read_only: true
+    tmpfs: ["/tmp"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
@@ -80,6 +84,16 @@ services:
     networks: [default, voice]
     entrypoint: ["go", "run", "./cmd/sttbench", "-corpus", "/eval/stt/corpus.json", "-audio", "/eval/stt/audio"]
 
+  # Mesure de la compréhension du texte (docs/05-stack/adr-007-comprehension-par-modele.md).
+  # Interroge l'API en marche : lancer d'abord `just up api`.
+  compbench:
+    image: golang:1.27
+    profiles: [tools]
+    working_dir: /app
+    volumes: ["./backend:/app", "./eval:/eval:ro", "gocache:/root/.cache/go-build", "gomod:/go/pkg/mod"]
+    networks: [default]
+    entrypoint: ["go", "run", "./cmd/compbench", "-corpus", "/eval/comprehension/corpus.json", "-url", "http://api:8080"]
+
   lint:
     image: golangci/golangci-lint:v2.16.0
     profiles: [tools]
@@ -88,7 +102,6 @@ services:
     command: golangci-lint run ./...
 
 volumes:
-  journal:
   gocache:
   gomod:
   whisper:

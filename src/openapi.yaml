@@ -4,6 +4,60 @@ info: { title: Maman Compta, version: 0.1.0 }
 paths:
   /health:
     get: { responses: { "200": { description: Service disponible } } }
+  /api/merchants:
+    post:
+      summary: Délivre un identifiant de commerçante aléatoire (sans compte) ; corps « {} », type application/json exigé
+      responses:
+        "201":
+          description: Identifiant à garder dans le navigateur ; seul moyen d'accéder aux données
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  merchantId: { type: string, pattern: "^[a-z0-9-]{1,32}$" }
+  /api/accounts:
+    post:
+      summary: Crée le compte (numéro ivoirien à 10 chiffres + mot de passe de 8 caractères au moins) d'une commerçante existante (FR-037) ; 404 sans service de comptes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [merchantId, phone, password]
+              properties:
+                merchantId: { type: string, pattern: "^[a-z0-9-]{1,32}$" }
+                phone: { type: string, maxLength: 32 }
+                password: { type: string, maxLength: 128 }
+      responses:
+        "201": { description: Compte créé }
+        "400": { description: "invalid_phone ou weak_password (champ error)" }
+        "404": { description: Commerçante inconnue }
+        "409": { description: "taken (numéro déjà utilisé) ou has_account" }
+        "429": { description: locked (trop de demandes depuis cette adresse) }
+  /api/accounts/login:
+    post:
+      summary: Retrouve l'identifiant d'une commerçante par numéro et mot de passe (FR-037)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, password]
+              properties:
+                phone: { type: string, maxLength: 32 }
+                password: { type: string, maxLength: 128 }
+      responses:
+        "200":
+          description: Identifiant à garder dans le navigateur
+          content:
+            application/json:
+              schema: { type: object, properties: { merchantId: { type: string } } }
+        "401": { description: "bad_credentials : identique pour un numéro inconnu et un mauvais mot de passe" }
+        "403": { description: "blocked : compte bloqué par l'équipe (après un mot de passe correct)" }
+        "429": { description: "locked : 5 échecs en 15 minutes pour ce numéro" }
   /api/messages:
     post:
       requestBody:
@@ -17,6 +71,7 @@ paths:
                 merchantId: { type: string, pattern: "^[a-z0-9-]{1,32}$" }
                 messageId: { type: string, maxLength: 64 }
                 text: { type: string, maxLength: 500 }
+                chatId: { type: string, maxLength: 64, description: "Conversation où ranger l'échange ; créée au premier message (FR-039)" }
                 doubtful: { type: boolean, description: "La transcription doute d'elle-même : le message part en revue humaine, il n'écrit ni ne confirme rien (FR-016)" }
       responses:
         "200":
@@ -53,6 +108,43 @@ paths:
         "415": { description: Format refusé }
         "502": { description: Transcription indisponible }
         "503": { description: Voix non configurée }
+  /api/merchants/{merchantId}/chats:
+    get:
+      summary: Conversations conservées, épinglées d'abord puis les plus récentes (FR-039). 404 sans base de données.
+      parameters: [{ name: merchantId, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: "{ chats: [{ id, title, pinned, updatedAt }] }" }
+        "404": { description: Commerçante inconnue }
+  /api/merchants/{merchantId}/chats/{chatId}:
+    get:
+      summary: Les échanges d'une conversation, dans l'ordre. 404 identique pour une conversation inexistante et celle d'une autre commerçante.
+      parameters:
+        - { name: merchantId, in: path, required: true, schema: { type: string } }
+        - { name: chatId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "{ lines: [{ author: merchant|assistant, text }] }" }
+        "404": { description: Conversation introuvable }
+    patch:
+      summary: Renomme (1 à 60 caractères) et/ou épingle une conversation.
+      parameters:
+        - { name: merchantId, in: path, required: true, schema: { type: string } }
+        - { name: chatId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { title: { type: string, maxLength: 60 }, pinned: { type: boolean } } }
+      responses:
+        "204": { description: Modifiée }
+        "400": { description: Titre invalide ou corps vide }
+        "404": { description: Conversation introuvable }
+    delete:
+      summary: Supprime la conversation et ses échanges ; aucune écriture du journal n'est touchée.
+      parameters:
+        - { name: merchantId, in: path, required: true, schema: { type: string } }
+        - { name: chatId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Supprimée }
+        "404": { description: Conversation introuvable }
   /api/merchants/{merchantId}/journal:
     get:
       parameters: [{ name: merchantId, in: path, required: true, schema: { type: string } }]
@@ -101,6 +193,12 @@ paths:
       summary: Active un fournisseur ; exige un test récent (15 min) et, hors de la machine, acceptsExternalData
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [role, name], properties: { role: { type: string }, name: { type: string }, acceptsExternalData: { type: boolean } } } } } }
       responses: { "200": { description: Liste mise à jour }, "404": { description: unknown_provider }, "409": { description: "not_tested | consent_required | key_missing" } }
+  /api/admin/accounts:
+    get: { summary: "Comptes (FR-038) : référence opaque, numéro masqué, date, état ; jamais l'identifiant ni le numéro entier", responses: { "200": { description: Liste } } }
+  /api/admin/accounts/{ref}/block:
+    post: { summary: Bloque un compte (journalisé sans numéro), responses: { "200": { description: Liste mise à jour }, "404": { description: not_found } } }
+  /api/admin/accounts/{ref}/unblock:
+    post: { summary: Débloque un compte, responses: { "200": { description: Liste mise à jour }, "404": { description: not_found } } }
   /api/admin/events:
     get: { summary: Journal d'audit, du plus récent au plus ancien, responses: { "200": { description: Événements } } }
   # File de revue humaine (FR-016, FR-020, FR-021) : du texte seulement, jamais d'audio ni d'identifiant de commerçante.

@@ -76,3 +76,9 @@ func (b *Backoffice) Events() []Event {
 	}
 	return events
 }
+
+// Note journalise une action de l'administrateur qui n'a ni fournisseur ni texte à garder, comme le
+// blocage d'un compte (FR-031, FR-038). Le détail est un code court : jamais un numéro ni un identifiant.
+func (b *Backoffice) Note(actor, action string) error {
+	return b.audit.Record(Event{At: b.auth.now(), Actor: actor, Action: action, Result: "ok", Detail: "account"})
+}

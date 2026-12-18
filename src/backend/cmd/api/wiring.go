@@ -8,6 +8,7 @@ import (
 	"os"
 	"time"
 
+	"mamancompta/internal/chat"
 	"mamancompta/internal/config"
 	"mamancompta/internal/conversation"
 	"mamancompta/internal/entries"
@@ -19,41 +20,40 @@ import (
 // probePhrase est la phrase fictive d'un test de compréhension (FR-030).
 const probePhrase = "j'ai vendu du riz à 5000 francs"
 
-// repository choisit le stockage : JOURNAL_PATH désigne un fichier conservé entre deux
-// démarrages ; sans lui, le journal reste en mémoire et disparaît à l'arrêt.
-func repository() entries.Repository {
-	path := os.Getenv("JOURNAL_PATH")
-	if path == "" {
-		slog.Warn("journal en mémoire : tout sera perdu à l'arrêt")
-		return entries.NewMemoryRepository()
-	}
-	repo, err := entries.OpenFileRepository(path)
-	if err != nil {
-		slog.Error("démarrage impossible", "error", err)
-		os.Exit(1)
-	}
-	slog.Info("journal conservé dans un fichier")
-	return repo
-}
-
 // routerConfig assemble le moteur, la voix et le back-office. La voix passe par un
 // Switch pour que le back-office puisse changer de fournisseur sans redémarrer.
 func routerConfig(loaded config.Config) httpapi.Config {
-	journal := entries.NewJournal(repository(), entries.Sources{Now: time.Now, NewID: rand.Text})
+	storage := openStorage()
+	journal := entries.NewJournal(storage.entries, entries.Sources{Now: time.Now, NewID: rand.Text})
 	engine := conversation.NewEngine(journal, time.Now)
+	if storage.consents != nil {
+		engine.UseConsents(storage.consents)
+	}
 	voice := &speech.Switch{}
 	apply(engine, voice)(config.RoleLLM, loaded.Provider)
 	apply(engine, voice)(config.RoleSTT, loaded.STT)
-	box := startDigest(engine)
+	box := startDigest(engine, storage.profiles, storage.markers)
 	queue := reviewQueue()
 	engine.UseReviewer(queue)
 	router := httpapi.Config{
 		Engine: engine, Transcriber: voice, Now: time.Now, StaticDir: os.Getenv("STATIC_DIR"),
 		Reviews: queue, Outbox: box,
 	}
+	// Une valeur nil typée dans l'interface passerait pour un registre actif.
+	if storage.registry != nil {
+		router.Registry = storage.registry
+	}
 	// Une valeur nil typée dans l'interface passerait pour un back-office actif.
-	if office := backoffice(loaded, apply(engine, voice)); office != nil {
+	office := backoffice(loaded, apply(engine, voice))
+	if office != nil {
 		router.Administration = office
+	}
+	// Idem : le service de comptes n'est branché que s'il existe.
+	if storage.chats != nil {
+		router.Chats = chat.NewService(storage.chats, nil)
+	}
+	if accounts := accountService(storage.accounts, office); accounts != nil {
+		router.Accounts = accounts
 	}
 	return router
 }

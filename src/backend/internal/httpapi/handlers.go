@@ -28,14 +28,21 @@ func (config Config) postMessage(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "requête invalide"})
 		return
 	}
+	if !config.known(c, body.MerchantID) {
+		return
+	}
 	msg := conversation.Message{
 		ID: body.MessageID, MerchantID: body.MerchantID, Text: body.Text, Doubtful: body.Doubtful,
 	}
+	// Le dit est rangé avant le traitement, la réponse après : si la demande efface les données (FR-019),
+	// la conversation a disparu et la réponse ne la recrée pas.
+	config.rememberSaid(c, body.MerchantID, body.ChatID, body.Text)
 	reply, err := config.Engine.Handle(c.Request.Context(), msg)
 	if err != nil {
 		fail(c, err)
 		return
 	}
+	config.rememberReply(c, body.MerchantID, body.ChatID, reply)
 	c.JSON(http.StatusOK, replyOf(reply, config.Engine.Expectation(body.MerchantID)))
 }
 
@@ -44,6 +51,9 @@ func (config Config) getJournal(c *gin.Context) {
 	merchantID := c.Param("merchantId")
 	if !merchantIDPattern.MatchString(merchantID) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "requête invalide"})
+		return
+	}
+	if !config.known(c, merchantID) {
 		return
 	}
 	books, err := config.Engine.Books(c.Request.Context(), merchantID)

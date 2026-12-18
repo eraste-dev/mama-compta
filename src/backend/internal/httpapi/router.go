@@ -19,10 +19,17 @@ const adminPagePath = "/gestion-mc"
 func NewRouter(config Config) http.Handler {
 	gin.SetMode(gin.ReleaseMode)
 	router := gin.New()
+	// Aucun relais de confiance : l'adresse d'un appelant est celle de la connexion, jamais un
+	// en-tête qu'il écrit lui-même (X-Forwarded-For). Sinon la limitation des essais se contourne
+	// en changeant d'adresse à chaque demande. Derrière un vrai relais HTTPS, déclarer ce relais ici.
+	_ = router.SetTrustedProxies(nil)
 	router.Use(gin.Recovery(), securityHeaders, localHostOnly, typedOnly, limitBody)
 	router.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	})
+	router.POST("/api/merchants", config.postMerchant)
+	config.mountAccounts(router)
+	config.mountChats(router)
 	router.POST("/api/messages", config.postMessage)
 	router.POST(transcriptionPath, config.postTranscription)
 	router.GET("/api/merchants/:merchantId/journal", config.getJournal)

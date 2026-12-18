@@ -4,7 +4,9 @@ import (
 	"context"
 	"time"
 
+	"mamancompta/internal/account"
 	"mamancompta/internal/admin"
+	"mamancompta/internal/chat"
 	"mamancompta/internal/conversation"
 	"mamancompta/internal/digest"
 	"mamancompta/internal/reporting"
@@ -59,6 +61,42 @@ type Outbox interface {
 
 var _ Outbox = (*digest.Mailbox)(nil)
 
+// Registry délivre et reconnaît les identifiants de commerçantes (ADR-006) : sans compte, l'identifiant
+// aléatoire remis au navigateur est la seule clé d'accès aux données.
+//
+// Pattern : Port (côté consommateur), satisfait par *sqlstore.Registry.
+type Registry interface {
+	Issue(ctx context.Context) (string, error)
+	Exists(ctx context.Context, id string) (bool, error)
+}
+
+// Accounts est ce que l'API attend du service de comptes (FR-037, FR-038).
+//
+// Pattern : Port (côté consommateur), satisfait par *account.Service.
+type Accounts interface {
+	Register(ctx context.Context, req account.Registration) error
+	Login(ctx context.Context, req account.Credentials) (string, error)
+	List(ctx context.Context) ([]account.View, error)
+	Block(ctx context.Context, ref string, blocked bool, actor string) error
+}
+
+var _ Accounts = (*account.Service)(nil)
+
+// Chats est ce que l'API attend du service de conversations (FR-039).
+//
+// Pattern : Port (côté consommateur), satisfait par *chat.Service.
+type Chats interface {
+	Said(ctx context.Context, merchantID, chatID, text string) error
+	Replied(ctx context.Context, merchantID, chatID, text string) error
+	List(ctx context.Context, merchantID string) ([]chat.Chat, error)
+	Open(ctx context.Context, merchantID, chatID string) ([]chat.Line, error)
+	Rename(ctx context.Context, merchantID, chatID, title string) error
+	Pin(ctx context.Context, merchantID, chatID string, pinned bool) error
+	Delete(ctx context.Context, merchantID, chatID string) error
+}
+
+var _ Chats = (*chat.Service)(nil)
+
 // Config regroupe ce dont le routeur a besoin.
 type Config struct {
 	Engine    Dialogue
@@ -72,6 +110,13 @@ type Config struct {
 	// Outbox est facultative : les messages envoyés par le système, dont le bilan du soir (FR-032).
 	// nil : l'adresse répond 404.
 	Outbox Outbox
+	// Registry est facultatif. Avec lui, seuls les identifiants délivrés sont reconnus ; sans lui,
+	// tout identifiant bien formé est accepté (démonstration locale sans base).
+	Registry Registry
+	// Accounts est facultatif : sans lui, la création de compte et la connexion répondent 404.
+	Accounts Accounts
+	// Chats est facultatif : sans lui, la liste des conversations répond 404 et rien n'est conservé.
+	Chats Chats
 	// Transcriber est facultatif ; nil : la voix répond « non configurée ».
 	Transcriber speech.Transcriber
 }
@@ -81,7 +126,8 @@ type messageRequest struct {
 	MerchantID string `json:"merchantId" binding:"required"`
 	MessageID  string `json:"messageId" binding:"required,max=64"`
 	Text       string `json:"text" binding:"required,max=500"`
-	Doubtful   bool   `json:"doubtful"` // FR-016 : la transcription doute d'elle-même
+	Doubtful   bool   `json:"doubtful"`                          // FR-016 : la transcription doute d'elle-même
+	ChatID     string `json:"chatId" binding:"omitempty,max=64"` // FR-039 : conversation où ranger l'échange
 }
 
 type entryView struct {

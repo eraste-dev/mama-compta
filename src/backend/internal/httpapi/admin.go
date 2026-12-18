@@ -65,6 +65,7 @@ func (config Config) mountAdmin(router *gin.Engine) {
 		c.JSON(http.StatusOK, config.Administration.Events())
 	})
 	config.mountReviews(guarded)
+	config.mountAccountAdmin(guarded)
 }
 
 func (config Config) login(c *gin.Context) {

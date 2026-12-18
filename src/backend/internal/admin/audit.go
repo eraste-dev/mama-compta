@@ -19,7 +19,7 @@ const auditPermissions = 0o600
 type Event struct {
 	At     time.Time `json:"at"`
 	Actor  string    `json:"actor"`
-	Action string    `json:"action"` // login, logout, test, activate
+	Action string    `json:"action"` // login, logout, test, activate, block, unblock
 	Role   string    `json:"role,omitempty"`
 	From   string    `json:"from,omitempty"`
 	To     string    `json:"to,omitempty"`

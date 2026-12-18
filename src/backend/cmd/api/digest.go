@@ -17,13 +17,12 @@ const defaultDigestInterval = time.Minute
 
 // startDigest branche les profils et lance le planificateur du bilan du soir (FR-032).
 // L'envoi est la boîte locale de la démonstration : aucun canal réel avant l'accord du pilote.
-// Profils et marqueurs sont en mémoire comme les sessions : ils repartent à zéro avec le consentement.
-func startDigest(engine *conversation.Engine) *digest.Mailbox {
-	profiles := profile.NewMemory()
+// Profils et marqueurs viennent du stockage choisi : avec la base, ils survivent au redémarrage.
+func startDigest(engine *conversation.Engine, profiles profile.Repository, markers digest.Markers) *digest.Mailbox {
 	engine.UseProfiles(profiles)
 	box := digest.NewMailbox(time.Now)
 	service := digest.NewService(digest.Dependencies{
-		Profiles: profiles, Source: engine, Sender: box, Markers: digest.NewMemoryMarkers(), Now: time.Now,
+		Profiles: profiles, Source: engine, Sender: box, Markers: markers, Now: time.Now,
 	})
 	interval := defaultDigestInterval
 	if parsed, err := time.ParseDuration(cmp.Or(os.Getenv("DIGEST_INTERVAL"), "")); err == nil && parsed > 0 {
