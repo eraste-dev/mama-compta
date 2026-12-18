@@ -19,12 +19,15 @@ import { useProviderActions } from "./useProviderActions";
 const flatten = (roles: RoleView[]): ProviderRow[] =>
   roles.flatMap(({ role, providers }) => providers.map((provider) => ({ ...provider, role })));
 
-/** Un encadré par rôle : qui est actif maintenant. */
+/** Une carte douce par rôle : qui est actif maintenant, avec le point d'état vert de la signature. */
 function ActivePanel({ title, active }: { title: string; active: string }) {
   return (
-    <Paper variant="outlined" sx={{ p: 2, flex: 1, minWidth: 220 }}>
+    <Paper variant="outlined" sx={{ p: 2.5, flex: 1, minWidth: 220 }}>
       <Typography variant="body2" color="text.secondary">{title}</Typography>
-      <Typography variant="h2" sx={{ mt: 0.5 }}>{active === "rules" ? ADMIN.rulesName : active}</Typography>
+      <Box sx={{ mt: 1, display: "flex", alignItems: "center", gap: 1 }}>
+        <Box role="img" aria-label={ADMIN.activeLabel} sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: "success.main" }} />
+        <Typography variant="h2">{active === "rules" ? ADMIN.rulesName : active}</Typography>
+      </Box>
     </Paper>
   );
 }

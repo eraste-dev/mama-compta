@@ -28,11 +28,11 @@ export function Answers({ expects, disabled, onAnswer }: Props) {
       <Box data-reveal sx={{ display: "flex", gap: 1.5, width: 1 }}>
       {expects === "yes_no" ? (
         <>
-          <Button {...common} variant="contained" color="success" startIcon={<CheckRounded />}
+          <Button {...common} variant="contained" color="primary" startIcon={<CheckRounded />}
             onClick={() => onAnswer(ANSWERS.yes)}>
             {TEXTS.yes}
           </Button>
-          <Button {...common} sx={quiet} color="inherit" startIcon={<CloseRounded color="error" />}
+          <Button {...common} sx={quiet} color="inherit" startIcon={<CloseRounded />}
             onClick={() => onAnswer(ANSWERS.no)}>
             {TEXTS.no}
           </Button>

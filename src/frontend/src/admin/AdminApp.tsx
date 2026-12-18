@@ -6,6 +6,7 @@ import { Navigate, Route, Routes } from "react-router";
 import { ADMIN } from "../constants/texts";
 import { fetchSession, logout } from "../services/adminApi";
 import { AdminShell } from "./layout/AdminShell";
+import { AccountsView } from "./accounts/AccountsView";
 import { AuditView } from "./audit/AuditView";
 import { LoginView } from "./login/LoginView";
 import { ProvidersView } from "./providers/ProvidersView";
@@ -28,6 +29,7 @@ export function AdminApp() {
       <Routes>
         <Route path="/fournisseurs" element={<ProvidersView onSessionLost={leave} />} />
         <Route path="/vocaux" element={<ReviewsView onSessionLost={leave} />} />
+        <Route path="/comptes" element={<AccountsView onSessionLost={leave} />} />
         <Route path="/journal" element={<AuditView onSessionLost={leave} />} />
         <Route path="*" element={<Navigate to="/fournisseurs" replace />} />
       </Routes>

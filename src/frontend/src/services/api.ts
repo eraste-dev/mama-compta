@@ -8,25 +8,39 @@ import {
   type Reply,
   type Transcription,
 } from "../types/api";
+import { forgetMerchantId } from "./identity";
+
+/**
+ * Un identifiant que le serveur ne connaît plus (base remise à zéro) ne servira plus jamais : on
+ * l'oublie et on recharge pour en obtenir un nouveau (voir services/identity).
+ */
+function forgetIfUnknown(response: Response): void {
+  if (response.status !== 404) return;
+  forgetMerchantId();
+  window.location.reload();
+}
 
 async function readJson(response: Response): Promise<unknown> {
   if (!response.ok) throw new Error(`Réponse ${response.status}`);
   return response.json();
 }
 
-/** Envoie une phrase ; retourne la réponse à dire et ce qui est attendu (FR-006). */
-export async function sendMessage(merchantId: string, { text, doubtful }: Outgoing): Promise<Reply> {
+/** Envoie une phrase, rangée dans la conversation `chatId` (FR-039) ; retourne la réponse à dire et ce qui est attendu (FR-006). */
+export async function sendMessage(merchantId: string, { text, doubtful }: Outgoing, chatId: string): Promise<Reply> {
   const response = await fetch("/api/messages", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ merchantId, text, doubtful, messageId: crypto.randomUUID() }),
+    body: JSON.stringify({ merchantId, text, doubtful, chatId, messageId: crypto.randomUUID() }),
   });
+  forgetIfUnknown(response);
   return replySchema.parse(await readJson(response));
 }
 
 /** Lit les écritures en vigueur et les résultats. */
 export async function fetchJournal(merchantId: string): Promise<Journal> {
-  return journalSchema.parse(await readJson(await fetch(`/api/merchants/${merchantId}/journal`)));
+  const response = await fetch(`/api/merchants/${merchantId}/journal`);
+  forgetIfUnknown(response);
+  return journalSchema.parse(await readJson(response));
 }
 
 /** Transcrit un vocal ; texte vide si rien n'est audible (FR-002), `doubtful` si le doute est fort (FR-016). */

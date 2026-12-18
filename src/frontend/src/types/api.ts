@@ -46,9 +46,22 @@ export type Expects = Reply["expects"];
 export type Entry = z.infer<typeof entry>;
 export type Journal = z.infer<typeof journalSchema>;
 
+/** Une conversation de la liste (FR-039). */
+export const chatsSchema = z.object({
+  chats: z.array(z.object({ id: z.string(), title: z.string(), pinned: z.boolean(), updatedAt: z.string() })),
+});
+/** Les échanges d'une conversation, dans l'ordre. */
+export const chatLinesSchema = z.object({
+  lines: z.array(z.object({ author: z.enum(["merchant", "assistant"]), text: z.string() })),
+});
+export type ChatSummary = z.infer<typeof chatsSchema>["chats"][number];
+
 /** Une bulle de la discussion. */
 export interface Line {
   id: string;
   author: "merchant" | "assistant";
   text: string;
 }
+
+/** Réponse de POST /api/merchants : l'identifiant aléatoire délivré sans compte (ADR-006). */
+export const merchantSchema = z.object({ merchantId: z.string().regex(/^[a-z0-9-]{1,32}$/) });

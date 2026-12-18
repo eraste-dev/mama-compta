@@ -2,11 +2,13 @@
  * posé par le serveur (HttpOnly) : le script de la page ne voit jamais le jeton. */
 import { z } from "zod";
 import {
+  accountsSchema,
   eventsSchema,
   reviewsSchema,
   rolesSchema,
   sessionSchema,
   testResultSchema,
+  type Account,
   type AuditEvent,
   type Review,
   type RoleName,
@@ -56,3 +58,8 @@ export const fetchReviews = (): Promise<Review[]> => request("/reviews", reviews
 export const resolveReview = (id: string, text: string): Promise<Review[]> =>
   request(`/reviews/${id}/resolve`, reviewsSchema, { text });
 export const rejectReview = (id: string): Promise<Review[]> => request(`/reviews/${id}/reject`, reviewsSchema, {});
+
+export const fetchAccounts = (): Promise<Account[]> => request("/accounts", accountsSchema);
+/** Bloquer ne supprime rien : la commerçante garde ses données, seule la connexion est refusée (FR-038). */
+export const setAccountBlocked = (ref: string, blocked: boolean): Promise<Account[]> =>
+  request(`/accounts/${ref}/${blocked ? "block" : "unblock"}`, accountsSchema, {});

@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ANSWERS } from "../constants/texts";
 import { sendMessage } from "../services/api";
+import { fetchChat } from "../services/chatsApi";
 import type { Line, Outgoing, Reply } from "../types/api";
 
 const said = (text: string, doubtful = false): Outgoing => ({ text, doubtful });
@@ -16,19 +17,23 @@ const line = (author: Line["author"], text: string): Line => ({
 export function useConversation(merchantId: string) {
   const [lines, setLines] = useState<Line[]>([]);
   const [last, setLast] = useState<Reply | null>(null);
+  // Chaque nouvelle discussion a son identifiant ; le serveur la range dès le premier échange (FR-039).
+  const [chatId, setChatId] = useState<string>(() => crypto.randomUUID());
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: (outgoing: Outgoing) => sendMessage(merchantId, outgoing),
+    mutationFn: (outgoing: Outgoing) => sendMessage(merchantId, outgoing, chatId),
     onSuccess: (reply, { text }) => {
       setLines((previous) => [...previous, line("merchant", text), line("assistant", reply.reply)]);
       setLast(reply);
       void queryClient.invalidateQueries({ queryKey: ["journal", merchantId] });
+      void queryClient.invalidateQueries({ queryKey: ["chats", merchantId] });
     },
     onError: (error) => console.error(error),
   });
 
   return {
     lines,
+    chatId,
     expects: last?.expects ?? "",
     proposal: last?.proposal ?? null,
     isSending: mutation.isPending,
@@ -42,6 +47,14 @@ export function useConversation(merchantId: string) {
       }
       setLines([]);
       setLast(null);
+      setChatId(crypto.randomUUID());
+    },
+    /** Reprend une conversation rangée : ses échanges reviennent à l'écran, on peut y continuer d'écrire. */
+    open: async (id: string) => {
+      const past = await fetchChat(merchantId, id);
+      setLines(past.map(({ author, text }) => line(author, text)));
+      setLast(null);
+      setChatId(id);
     },
     /** Retourne false si l'envoi a échoué, pour ne pas effacer la saisie. */
     send: (text: string) => mutation.mutateAsync(said(text)).then(() => true, () => false),

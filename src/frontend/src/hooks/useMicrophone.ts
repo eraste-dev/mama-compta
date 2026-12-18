@@ -32,11 +32,14 @@ const withPlainType = (blob: Blob): Blob => new Blob([blob], { type: blob.type.s
 const LISTENING = new Set(["recording", "paused", "stopping", "stopped"]);
 
 /**
+ * @param shared lecture du volume à remplir, si un autre écran doit la voir aussi.
  * @returns `status` pour l'écran, `level` (volume de 0 à 1), `recording` (l'enregistrement en cours,
  * ou null une fois envoyé) et `restart` pour repartir après un vocal raté.
  */
-export function useMicrophone() {
-  const level = useRef<() => number>(() => 0);
+export function useMicrophone(shared?: { current: () => number }) {
+  const own = useRef<() => number>(() => 0);
+  // Le volume peut être lu hors de l'écran d'écoute (l'avatar de l'accueil) : on partage la même lecture.
+  const level = shared ?? own;
   const recording = useRef<Recording | null>(null);
   const isClosed = useRef(false);
   const hasStarted = useRef(false);

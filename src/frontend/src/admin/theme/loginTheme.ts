@@ -19,7 +19,6 @@ export const makeLoginTheme = (mode: LoginMode): Theme => {
       text: { primary: c.ink, secondary: c.muted },
       divider: c.line,
     },
-    shape: { borderRadius: 10 },
     typography: {
       fontFamily: "'DM Sans Variable', 'Segoe UI', system-ui, sans-serif",
       h1: { fontSize: "1.5rem", fontWeight: 600, letterSpacing: "-0.01em" },

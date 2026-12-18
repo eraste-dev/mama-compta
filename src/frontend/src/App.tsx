@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { MenuDrawer } from "./components/MenuDrawer";
 import { TopBar } from "./components/TopBar";
-import { DEMO_MERCHANT } from "./constants/texts";
+import { useMerchantId } from "./hooks/useMerchantId";
 import { useConversation } from "./hooks/useConversation";
 import { useReveal } from "./hooks/useReveal";
 import { useSidebar } from "./hooks/useSidebar";
@@ -24,7 +24,7 @@ export function App() {
   const shell = useRef<HTMLDivElement>(null);
   useReveal(shell, { mark: "[data-frame]" });
   const sidebar = useSidebar();
-  const conversation = useConversation(DEMO_MERCHANT);
+  const conversation = useConversation(useMerchantId());
   const [isListening, setListening] = useState(false);
   // L'écoute s'ouvre sous la discussion (bouton micro) ; toute navigation la ferme, et donc coupe le micro.
   const go = (target: Screen) => {
@@ -34,6 +34,16 @@ export function App() {
   const startOver = () => {
     go("talk");
     void conversation.reset();
+  };
+  // Reprendre une conversation rangée : on revient à la discussion, ses échanges reviennent à l'écran (FR-039).
+  const openChat = (id: string) => {
+    go("talk");
+    void conversation.open(id).catch((error) => console.error(error));
+  };
+  // Supprimer la conversation affichée : on la referme d'abord (une question en attente reçoit « non »,
+  // FR-007), sinon ce dernier échange la ferait renaître sous le même identifiant.
+  const beforeDeleteChat = async (id: string) => {
+    if (id === conversation.chatId) await conversation.reset();
   };
   // Conversation et suivi restent montés pour ne pas perdre la discussion.
   const pane = (name: Screen) => ({
@@ -47,7 +57,8 @@ export function App() {
 
   return (
     <Box sx={{ display: "flex" }}>
-    <MenuDrawer sidebar={sidebar} screen={screen} onChange={go} onNewChat={startOver} />
+    <MenuDrawer sidebar={sidebar} screen={screen} onChange={go} onNewChat={startOver}
+      chats={{ activeId: conversation.chatId, onOpen: openChat, onBeforeDelete: beforeDeleteChat }} />
     <Box ref={shell} sx={{ flex: 1, minWidth: 0, height: "100dvh", display: "flex", flexDirection: "column",
       width: 1 }}>
       <TopBar screen={screen} onChange={go} sidebar={sidebar} onNewChat={startOver} canReset={conversation.lines.length > 0} />

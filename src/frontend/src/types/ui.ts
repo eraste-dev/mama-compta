@@ -28,6 +28,10 @@ export interface MenuProps {
   screen: Screen;
   onChange: (screen: Screen) => void;
   onNewChat: () => void;
+  /** Ouvre « Mon compte » (FR-037). */
+  onAccount?: () => void;
+  /** Liste des conversations du tiroir (FR-039). */
+  chats?: { activeId: string; onOpen: (id: string) => void; onBeforeDelete: (id: string) => Promise<void> };
 }
 
 /** Un enregistrement en cours. */
@@ -36,3 +40,47 @@ export interface Recording {
   /** Termine et retourne le son ; l'objet ne sert plus ensuite. */
   finish: () => Promise<Blob>;
 }
+
+/** Un écran du back-office dans la navigation. */
+export interface NavItem {
+  path: string;
+  label: string;
+  Icon: typeof import("@mui/icons-material/FactCheckOutlined").default;
+}
+
+/** Un groupe d'écrans sous un intitulé. */
+export interface NavGroup {
+  label: string;
+  items: NavItem[];
+}
+
+/** Ce que fait l'assistant : de lui dépend la pose de l'avatar. */
+export type AvatarState = "idle" | "listening" | "thinking" | "speaking" | "happy";
+
+/** Pose cible de l'avatar, en valeurs simples (0 à 1, ou radians pour les angles). */
+export interface AvatarPose {
+  /** Regard et tête : -1 (gauche/haut) à 1 (droite/bas). */
+  lookX: number;
+  lookY: number;
+  /** Inclinaison de la tête, en radians. */
+  tilt: number;
+  /** Bouche ouverte, de 0 (fermée) à 1. */
+  mouthOpen: number;
+  /** Sourire, de 0 (neutre) à 1 (grand). */
+  smile: number;
+  /** Yeux grands ouverts : 1 normal, plus grand si attentif. */
+  eyeWide: number;
+  /** Sourcils relevés, de 0 à 1. */
+  browLift: number;
+  /** Petit saut, en unités de scène. */
+  bounce: number;
+}
+
+/** Position du doigt ou de la souris, de -1 à 1 par rapport à la fenêtre. */
+export interface Pointer {
+  x: number;
+  y: number;
+}
+
+/** Trois nombres : position, taille ou rotation en 3D. */
+export type Vec3 = [number, number, number];

@@ -42,7 +42,7 @@ export function renderAdmin(path = "/fournisseurs") {
   vi.stubGlobal("ResizeObserver", FakeResizeObserver);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
-    <ThemeProvider theme={adminTheme}>
+    <ThemeProvider theme={adminTheme} defaultMode="light">
       <QueryClientProvider client={client}>
         <SnackbarProvider><ConfirmProvider>
           <MemoryRouter initialEntries={[path]}><AdminApp /></MemoryRouter>

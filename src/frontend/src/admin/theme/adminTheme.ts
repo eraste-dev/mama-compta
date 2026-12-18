@@ -1,35 +1,50 @@
-/** Thème du back-office : sombre et dense, repris de l'esprit de Docker Desktop (barre bleue,
- * barre latérale sombre, tableaux à filets fins). Séparé de l'application des commerçantes. */
+/**
+ * Thème du back-office : clair par défaut, sombre au choix. Surfaces neutres (graphite),
+ * texte en trois rôles, et un seul accent : le terracotta du logo, réservé à la sélection,
+ * aux actions principales et à la mise au point. Séparé de l'application des commerçantes.
+ */
 import { createTheme } from "@mui/material/styles";
 
-export const dockerBlue = "#0B2D7A"; // barre du haut
-export const surface = {
-  page: "#0E1117",
-  side: "#12161D",
-  raised: "#171C25",
-  line: "#252B36",
-} as const;
+const FONT = "'DM Sans Variable', 'Segoe UI', system-ui, sans-serif";
+const BRAND = "#C4432B"; // couleur réelle du logo
 
 export const adminTheme = createTheme({
-  palette: {
-    mode: "dark",
-    primary: { main: "#4C8DFF" },
-    success: { main: "#3FB950" },
-    error: { main: "#F85149" },
-    warning: { main: "#D29922" },
-    background: { default: surface.page, paper: surface.raised },
-    text: { primary: "#E6EAF2", secondary: "#98A2B3" },
-    divider: surface.line,
+  cssVariables: { colorSchemeSelector: "data" },
+  colorSchemes: {
+    light: {
+      palette: {
+        primary: { main: BRAND, contrastText: "#FFFFFF" },
+        success: { main: "#2E7D4F" },
+        warning: { main: "#9A6700" },
+        error: { main: "#B3261E" },
+        background: { default: "#F5F6F7", paper: "#FFFFFF" },
+        text: { primary: "#15181C", secondary: "#5B6470", disabled: "#9AA2AD" },
+        divider: "rgba(21, 24, 28, 0.08)",
+      },
+    },
+    dark: {
+      palette: {
+        primary: { main: "#E5694F", contrastText: "#1B0D09" },
+        success: { main: "#4CB782" },
+        warning: { main: "#D9A441" },
+        error: { main: "#F2706A" },
+        background: { default: "#0F1114", paper: "#16191D" },
+        text: { primary: "#ECEEF1", secondary: "#9AA3AF", disabled: "#5F6773" },
+        divider: "rgba(255, 255, 255, 0.08)",
+      },
+    },
   },
-  shape: { borderRadius: 6 },
   typography: {
-    fontFamily: "'DM Sans Variable', 'Segoe UI', system-ui, sans-serif",
-    h1: { fontSize: "1.5rem", fontWeight: 600 },
-    h2: { fontSize: "1rem", fontWeight: 600 },
+    fontFamily: FONT,
+    fontSize: 14,
+    h1: { fontSize: "1.5rem", fontWeight: 500, letterSpacing: "-0.01em", lineHeight: 1.3 },
+    h2: { fontSize: "1rem", fontWeight: 500 },
     button: { textTransform: "none", fontWeight: 500 },
   },
   components: {
-    MuiTableCell: { styleOverrides: { root: { borderColor: surface.line }, head: { color: "#98A2B3", fontWeight: 600 } } },
-    MuiOutlinedInput: { styleOverrides: { root: { backgroundColor: surface.page } } },
+    MuiButton: { defaultProps: { disableElevation: true } },
+    MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
+    MuiChip: { styleOverrides: { root: { fontWeight: 500 } } },
+    MuiTooltip: { styleOverrides: { tooltip: { fontSize: 12 } } },
   },
 });

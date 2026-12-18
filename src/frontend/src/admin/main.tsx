@@ -17,7 +17,7 @@ if (!root) throw new Error("Élément #root absent");
 
 createRoot(root).render(
   <StrictMode>
-    <ThemeProvider theme={adminTheme}>
+    <ThemeProvider theme={adminTheme} defaultMode="light" disableTransitionOnChange>
       <CssBaseline />
       <QueryClientProvider client={new QueryClient()}>
         <SnackbarProvider maxSnack={3} autoHideDuration={5000} anchorOrigin={{ vertical: "bottom", horizontal: "right" }}>

@@ -9,6 +9,8 @@ import { useCopyToClipboard } from "minimal-shared/hooks";
 import { useRef, useState } from "react";
 import { TEXTS } from "../constants/texts";
 import { useReveal } from "../hooks/useReveal";
+import { RichText } from "./RichText";
+import { plainText } from "../services/richText";
 import { speak } from "../services/speech";
 import type { Line } from "../types/api";
 
@@ -21,7 +23,7 @@ export function Bubble({ line }: { line: Line }) {
   // La copie peut être refusée (page non sécurisée) : on n'affiche « Copié » que si elle a réussi.
   const { copy } = useCopyToClipboard();
   const copyLine = async () => {
-    if (!(await copy(line.text))) return;
+    if (!(await copy(plainText(line.text)))) return;
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1500);
   };
@@ -42,7 +44,7 @@ export function Bubble({ line }: { line: Line }) {
       <Box sx={{ px: 2, py: 1.5, borderRadius: "20px",
         bgcolor: isMerchant ? "text.primary" : "background.paper",
         color: isMerchant ? "background.default" : "text.primary" }}>
-        <Typography sx={{ whiteSpace: "pre-line" }}>{line.text}</Typography>
+        <Typography sx={{ whiteSpace: "pre-line" }}><RichText text={line.text} /></Typography>
       </Box>
       {/* Actions discrètes sous la réponse, comme dans les assistants de discussion. */}
       {!isMerchant && (

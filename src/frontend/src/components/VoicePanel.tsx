@@ -9,24 +9,21 @@ import { useReveal } from "../hooks/useReveal";
 import { useVoiceMessage } from "../hooks/useVoiceMessage";
 import type { Reply } from "../types/api";
 import { VoiceControls } from "./VoiceControls";
-import { LevelOrb } from "./LevelOrb";
+import { VoiceBars } from "./VoiceBars";
 
+/** Aucun cadre : l'orbe, une ligne d'état, le temps et trois ronds, posés sur le fond. */
 const panel = {
   width: 1,
-  px: 2.5,
-  py: 2,
   mb: { xs: 2, md: 3 },
-  borderRadius: "28px",
-  bgcolor: "background.paper",
-  boxShadow: "0 -8px 40px rgba(34,26,24,.12)",
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
+  gap: 0.5,
   textAlign: "center",
 };
 
 const messages = {
-  recording: TEXTS.voiceHint,
+  recording: TEXTS.voiceInvite,
   sending: TEXTS.voiceSending,
   nothingHeard: TEXTS.voiceNothing,
   failed: TEXTS.voiceFailed,
@@ -36,12 +33,16 @@ interface Props {
   onSend: (text: string, doubtful: boolean) => Promise<Reply | null>;
   onClose: () => void;
   onMute: () => void;
+  /** Volume du micro, partagé avec l'avatar de l'accueil. */
+  level: { current: () => number };
+  /** Faux sur l'accueil : l'avatar y remplace l'onde. */
+  showWave: boolean;
 }
 
-export function VoicePanel({ onSend, onClose, onMute }: Props) {
+export function VoicePanel({ onSend, onClose, onMute, level, showWave }: Props) {
   const view = useRef<HTMLDivElement>(null);
   const [isPaused, setPaused] = useState(false);
-  const { status, level, recording, restart } = useMicrophone();
+  const { status, recording, restart } = useMicrophone(level);
   const { step, submit, retry } = useVoiceMessage({ recording, send: onSend, onDone: onClose, restart, onMute });
   const canRetry = step === "nothingHeard" || step === "failed";
   const isRecording = status === "listening" && step === "recording";
@@ -55,12 +56,11 @@ export function VoicePanel({ onSend, onClose, onMute }: Props) {
   return (
     <Box ref={view} onKeyDown={(event) => event.key === "Escape" && onClose()}>
       <Box data-reveal sx={panel}>
-        <Typography component="h2" sx={{ fontWeight: 700 }}>{TEXTS.voiceInvite}</Typography>
-        <Typography role="status" variant="body2" color="text.secondary">
+        <Typography role="status" sx={{ fontWeight: 700 }}>
           {status === "unavailable" ? TEXTS.voiceNoMic : messages[step]}
         </Typography>
-        <LevelOrb level={level} isPaused={isPaused} />
-        <Typography sx={{ fontSize: "1.5rem", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+        {showWave ? <Box sx={{ my: 2, width: 1 }}><VoiceBars level={level} isPaused={isPaused} /></Box> : <Box sx={{ height: 16 }} />}
+        <Typography color="text.secondary" sx={{ mb: 1.5, fontVariantNumeric: "tabular-nums" }}>
           {time}
         </Typography>
         <VoiceControls isPaused={isPaused} canSend={isRecording} canRetry={canRetry} onSend={submit} onRetry={retry}

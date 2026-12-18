@@ -8,14 +8,15 @@ import { AccentTitle } from "../components/AccentTitle";
 import { ScrollArea } from "../components/ScrollArea";
 import { EntryList } from "../components/EntryList";
 import { Results } from "../components/Results";
-import { DEMO_MERCHANT, TEXTS } from "../constants/texts";
+import { TEXTS } from "../constants/texts";
+import { useMerchantId } from "../hooks/useMerchantId";
 import { useJournal } from "../hooks/useJournal";
 import { useReveal } from "../hooks/useReveal";
 
 export function FollowView({ active }: { active: boolean }) {
   const view = useRef<HTMLDivElement>(null);
   useReveal(view, { active });
-  const { data, isError } = useJournal(DEMO_MERCHANT);
+  const { data, isError } = useJournal(useMerchantId());
 
   return (
     <ScrollArea>

@@ -32,7 +32,7 @@ export function TextField({ disabled, onSend }: Props) {
   return (
     <Box component="form" onSubmit={submit}
       sx={{ flex: 1, minWidth: 0, display: "flex", pl: 2.5, pr: 0.75, py: 0.75, borderRadius: 99,
-        bgcolor: "background.neutral" }}>
+        bgcolor: "background.paper", boxShadow: "0 4px 14px rgba(34,26,24,.07)" }}>
       <InputBase autoFocus fullWidth value={text} placeholder={TEXTS.input}
         onChange={(event) => setText(event.target.value)}
         inputProps={{ "aria-label": TEXTS.input, maxLength: 500 }} />
