@@ -87,3 +87,4 @@ desktop.ini
 
 # Sortie générée par graphify (régénérable avec /graphify src --update)
 graphify-out/
+docs/meet/**.txt
