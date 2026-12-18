@@ -5,6 +5,7 @@
 import FileDownloadOutlined from "@mui/icons-material/FileDownloadOutlined";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
@@ -55,6 +56,7 @@ export function ReportCard() {
           <ToggleButton value="week">{TEXTS.reportWeek}</ToggleButton>
         </ToggleButtonGroup>
       </Box>
+      {!data && !isError && <CircularProgress size={28} aria-label={TEXTS.thinking} sx={{ alignSelf: "center" }} />}
       {isError && <Typography color="error">{TEXTS.reportError}</Typography>}
       {data && !data.hasData && <Typography color="text.secondary">{TEXTS.reportNothing}</Typography>}
       {data?.hasData && (

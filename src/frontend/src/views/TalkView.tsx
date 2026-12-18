@@ -4,6 +4,7 @@ import Box from "@mui/material/Box";
 import { useEffect, useRef, useState } from "react";
 import { Answers } from "../components/Answers";
 import { Bubble } from "../components/Bubble";
+import { TypingBubble } from "../components/TypingBubble";
 import { Composer } from "../components/Composer";
 import { ProposalCard } from "../components/ProposalCard";
 import { ScrollArea } from "../components/ScrollArea";
@@ -35,8 +36,8 @@ export function TalkView({ conversation, active, isListening, onListen }: Props)
   const avatarState: AvatarState = isListening ? "listening" : isSending ? "thinking" : isSpeaking ? "speaking" : "idle";
   useEffect(() => {
     // Accolades obligatoires : scrollIntoView retourne une promesse dans les navigateurs récents.
-    if (lines.length) end.current?.scrollIntoView?.({ block: "end" });
-  }, [lines, isListening]);
+    if (lines.length || isSending) end.current?.scrollIntoView?.({ block: "end" });
+  }, [lines, isListening, isSending]);
 
   /** Relit la dernière réponse, ou la question de l'accueil ; une voix absente se dit par écrit. */
   const speakLast = () => {
@@ -54,13 +55,14 @@ export function TalkView({ conversation, active, isListening, onListen }: Props)
         // La zone défilante prend toute la largeur ; alertes et saisie restent dans une colonne étroite.
         "& > :not([aria-live])": { width: "calc(100% - 32px)", maxWidth: 600, mx: "auto" } }}>
       <ScrollArea aria-live="polite">
-        {lines.length === 0 ? (
+        {lines.length === 0 && !isSending ? (
           <Welcome state={avatarState} level={level} />
         ) : (
           <Box component="ul" sx={{ mt: "auto", width: "calc(100% - 32px)", maxWidth: 600, mx: "auto", pb: 1, display: "flex", flexDirection: "column", gap: 2 }}>
             {lines.map((line) => (
               <Bubble key={line.id} line={line} />
             ))}
+            {isSending && <TypingBubble />}
           </Box>
         )}
         <div ref={end} />
