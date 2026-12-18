@@ -47,9 +47,10 @@ describe("fournisseurs", () => {
     renderAdmin();
     await screen.findByText("online");
     fireEvent.click(within(row("online")).getByRole("button", { name: "Activer online" }));
-    const confirm = await screen.findByRole("button", { name: "Activer" });
+    const dialog = within(await screen.findByRole("dialog"));
+    const confirm = dialog.getByRole("button", { name: "Activer" });
     expect((confirm as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(dialog.getByRole("checkbox"));
     fireEvent.click(confirm);
     await waitFor(() => expect(calls.find((c) => c.key === "POST /providers/activate")?.body)
       .toEqual({ role: "llm", name: "online", acceptsExternalData: true }));
@@ -75,14 +76,12 @@ describe("fournisseurs", () => {
     expect(await screen.findByText(/ne répond pas/)).toBeTruthy();
   });
 
-  it("filtre par recherche et par fournisseurs actifs", async () => {
+  it("ne garde que les fournisseurs actifs quand on le demande", async () => {
     stubServer({ ...signedIn, "GET /providers": () => Response.json(roles()) });
     renderAdmin();
     await screen.findByText("local");
-    fireEvent.change(screen.getByLabelText("Rechercher un fournisseur"), { target: { value: "whis" } });
-    expect(screen.queryByText("local")).toBeNull();
-    expect(within(screen.getByRole("table")).getByText("whisper")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Rechercher un fournisseur"), { target: { value: "zzz" } });
-    expect(screen.getByText("Aucun fournisseur ne correspond.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Seulement les fournisseurs actifs" }));
+    await waitFor(() => expect(screen.queryByText("local")).toBeNull());
+    expect(within(screen.getByRole("grid")).getByText("whisper")).toBeTruthy();
   });
 });

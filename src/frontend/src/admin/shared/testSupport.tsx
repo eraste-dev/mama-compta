@@ -2,6 +2,9 @@
 import { ThemeProvider } from "@mui/material/styles";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
+import { ConfirmProvider } from "material-ui-confirm";
+import { SnackbarProvider } from "notistack";
+import { MemoryRouter } from "react-router";
 import { vi } from "vitest";
 import { AdminApp } from "../AdminApp";
 import { adminTheme } from "../theme/adminTheme";
@@ -28,17 +31,30 @@ export function stubServer(routes: Record<string, Handler>) {
   return calls;
 }
 
-export function renderAdmin() {
+/** jsdom n'a pas ResizeObserver, que la grille de données utilise. */
+class FakeResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+export function renderAdmin(path = "/fournisseurs") {
+  vi.stubGlobal("ResizeObserver", FakeResizeObserver);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <ThemeProvider theme={adminTheme}>
-      <QueryClientProvider client={client}><AdminApp /></QueryClientProvider>
+      <QueryClientProvider client={client}>
+        <SnackbarProvider><ConfirmProvider>
+          <MemoryRouter initialEntries={[path]}><AdminApp /></MemoryRouter>
+        </ConfirmProvider></SnackbarProvider>
+      </QueryClientProvider>
     </ThemeProvider>,
   );
 }
 
 export const signedIn = { "GET /session": () => Response.json({ actor: "admin" }) };
-export const row = (name: string) => screen.getByText(name).closest("tr") as HTMLElement;
+/** Ligne de la grille qui porte ce texte. */
+export const row = (name: string) => screen.getByText(name).closest("[role=row]") as HTMLElement;
 
 /** À appeler dans afterEach : nettoie le DOM et retire le faux serveur. */
 export function resetAdminTests() {

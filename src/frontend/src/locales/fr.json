@@ -127,6 +127,8 @@
     "correct": "Corriger",
     "reject": "Rejeter",
     "correctedFor": "Texte corrigé pour",
+    "rejectTitle": "Rejeter ce vocal ?",
+    "required": "Ce champ est obligatoire.",
     "roleLlm": "Compréhension",
     "roleStt": "Transcription",
     "activeNow": "Actif",

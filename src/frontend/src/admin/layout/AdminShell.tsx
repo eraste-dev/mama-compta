@@ -13,25 +13,25 @@ import ListItemText from "@mui/material/ListItemText";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
+import { NavLink, useLocation } from "react-router";
 import { ADMIN } from "../../constants/texts";
-import type { AdminScreen } from "../../types/ui";
 import { dockerBlue, surface } from "../theme/adminTheme";
 
 interface Props {
   actor: string;
-  screen: AdminScreen;
-  onChange: (screen: AdminScreen) => void;
   onLogout: () => void;
   children: ReactNode;
 }
 
-const NAV = [
-  { screen: "providers", label: ADMIN.navProviders, Icon: FactCheckOutlined },
-  { screen: "reviews", label: ADMIN.navReviews, Icon: RecordVoiceOverOutlined },
-  { screen: "audit", label: ADMIN.navAudit, Icon: HistoryOutlined },
+/** Un écran = une adresse : le bouton « retour » et le rechargement gardent l'écran. */
+export const NAV = [
+  { path: "/fournisseurs", label: ADMIN.navProviders, Icon: FactCheckOutlined },
+  { path: "/vocaux", label: ADMIN.navReviews, Icon: RecordVoiceOverOutlined },
+  { path: "/journal", label: ADMIN.navAudit, Icon: HistoryOutlined },
 ] as const;
 
-export function AdminShell({ actor, screen, onChange, onLogout, children }: Props) {
+export function AdminShell({ actor, onLogout, children }: Props) {
+  const { pathname } = useLocation();
   return (
     <Box sx={{ height: "100dvh", display: "flex", flexDirection: "column" }}>
       <Box component="header" sx={{ height: 56, px: 2, display: "flex", alignItems: "center", gap: 1.5, bgcolor: dockerBlue }}>
@@ -47,9 +47,9 @@ export function AdminShell({ actor, screen, onChange, onLogout, children }: Prop
         <Box component="nav" aria-label={ADMIN.navLabel}
           sx={{ width: 232, flexShrink: 0, bgcolor: surface.side, p: 1.5, display: { xs: "none", md: "block" } }}>
           <List disablePadding sx={{ display: "grid", gap: 0.25 }}>
-            {NAV.map(({ screen: target, label, Icon }) => (
-              <ListItemButton key={target} selected={screen === target} onClick={() => onChange(target)}
-                aria-current={screen === target ? "page" : undefined} sx={{ borderRadius: 1, py: 0.75 }}>
+            {NAV.map(({ path, label, Icon }) => (
+              <ListItemButton key={path} component={NavLink} to={path} selected={pathname === path}
+                aria-current={pathname === path ? "page" : undefined} sx={{ borderRadius: 1, py: 0.75 }}>
                 <ListItemIcon sx={{ minWidth: 36 }}><Icon fontSize="small" /></ListItemIcon>
                 <ListItemText primary={label} slotProps={{ primary: { fontSize: ".9rem" } }} />
               </ListItemButton>

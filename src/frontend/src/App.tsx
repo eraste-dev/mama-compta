@@ -1,6 +1,7 @@
 /** Coquille : barre du haut et un écran à la fois, sur téléphone comme sur ordinateur. */
 import Box from "@mui/material/Box";
 import { useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { MenuDrawer } from "./components/MenuDrawer";
 import { TopBar } from "./components/TopBar";
 import { DEMO_MERCHANT } from "./constants/texts";
@@ -12,8 +13,14 @@ import { FollowView } from "./views/FollowView";
 import { PricingView } from "./views/PricingView";
 import { TalkView } from "./views/TalkView";
 
+/** Une adresse par écran : « retour » du navigateur et rechargement gardent l'écran. */
+const PATHS: Record<Screen, string> = { talk: "/", follow: "/suivi", pricing: "/tarifs" };
+const screenAt = (pathname: string): Screen =>
+  (Object.keys(PATHS) as Screen[]).find((name) => PATHS[name] === pathname) ?? "talk";
+
 export function App() {
-  const [screen, setScreen] = useState<Screen>("talk");
+  const navigate = useNavigate();
+  const screen = screenAt(useLocation().pathname);
   const shell = useRef<HTMLDivElement>(null);
   useReveal(shell, { mark: "[data-frame]" });
   const sidebar = useSidebar();
@@ -22,7 +29,7 @@ export function App() {
   // L'écoute s'ouvre sous la discussion (bouton micro) ; toute navigation la ferme, et donc coupe le micro.
   const go = (target: Screen) => {
     setListening(false);
-    setScreen(target);
+    navigate(PATHS[target]);
   };
   const startOver = () => {
     go("talk");

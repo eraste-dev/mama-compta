@@ -1,17 +1,17 @@
 /** Actions du tableau des fournisseurs : tester, activer, et le message qui en résulte (FR-028, FR-030). */
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
 import { ADMIN } from "../../constants/texts";
 import { activateProvider, AdminError, testProvider } from "../../services/adminApi";
-import type { Notice, ProviderRow } from "../../types/admin";
+import type { ProviderRow } from "../../types/admin";
 import { explain } from "../shared/explain";
+import { useNotify } from "../shared/useNotify";
 
 export function useProviderActions(onSessionLost: () => void) {
   const queryClient = useQueryClient();
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const notify = useNotify();
   const fail = (error: unknown) => {
     if (error instanceof AdminError && error.status === 401) onSessionLost();
-    setNotice({ severity: "error", text: explain(error) });
+    notify({ severity: "error", text: explain(error) });
   };
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["admin"] });
 
@@ -20,7 +20,7 @@ export function useProviderActions(onSessionLost: () => void) {
     onSuccess: (result, row) => {
       const text = { ok: `${ADMIN.testOk} (${result.latencyMs} ms)`, unreachable: ADMIN.testUnreachable,
         unexpected: ADMIN.testUnexpected }[result.detail];
-      setNotice({ severity: result.ok ? "success" : "error", text: `${row.name} : ${text}` });
+      notify({ severity: result.ok ? "success" : "error", text: `${row.name} : ${text}` });
       void refresh();
     },
     onError: fail,
@@ -29,11 +29,11 @@ export function useProviderActions(onSessionLost: () => void) {
     mutationFn: ({ row, accepts }: { row: ProviderRow; accepts: boolean }) =>
       activateProvider(row.role, row.name, accepts),
     onSuccess: (_, { row }) => {
-      setNotice({ severity: "success", text: `${row.name} ${ADMIN.activated}` });
+      notify({ severity: "success", text: `${row.name} ${ADMIN.activated}` });
       void refresh();
     },
     onError: fail,
   });
 
-  return { notice, dismiss: () => setNotice(null), test, activate, isBusy: test.isPending || activate.isPending };
+  return { test, activate, isBusy: test.isPending || activate.isPending };
 }

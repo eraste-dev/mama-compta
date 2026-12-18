@@ -18,7 +18,7 @@ describe("journal", () => {
       ]),
     });
     renderAdmin();
-    fireEvent.click(await screen.findByRole("button", { name: "Journal des modifications" }));
+    fireEvent.click(await screen.findByRole("link", { name: "Journal des modifications" }));
     expect(await screen.findByText("Activation · LLM · rules → local")).toBeTruthy();
     expect(screen.getByText("Échec")).toBeTruthy();
   });

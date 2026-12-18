@@ -1,9 +1,6 @@
 /** Types propres à l'interface. */
 export type Screen = "talk" | "follow" | "pricing";
 
-/** Écrans du back-office. */
-export type AdminScreen = "providers" | "reviews" | "audit";
-
 export type MicStatus = "pending" | "listening" | "unavailable";
 
 /** Avancement d'un vocal. */

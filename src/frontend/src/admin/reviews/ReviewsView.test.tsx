@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { renderAdmin, roles, signedIn, stubServer, resetAdminTests } from "../shared/testSupport";
 
@@ -16,7 +16,7 @@ const waiting = [
 describe("revue humaine", () => {
   const openReviews = async () => {
     renderAdmin();
-    fireEvent.click(await screen.findByRole("button", { name: "Vocaux à vérifier" }));
+    fireEvent.click(await screen.findByRole("link", { name: "Vocaux à vérifier" }));
   };
 
   it("liste le texte entendu et le motif, du plus ancien au plus récent (FR-016, FR-020)", async () => {
@@ -62,7 +62,17 @@ describe("revue humaine", () => {
     });
     await openReviews();
     fireEvent.click(await screen.findByRole("button", { name: "Rejeter : le marché est loin" }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Rejeter" }));
     await waitFor(() => expect(calls.some((c) => c.key === "POST /reviews/R2/reject")).toBe(true));
+  });
+
+  it("ne rejette rien quand on annule la confirmation", async () => {
+    const calls = stubServer({ ...signedIn, "GET /providers": () => Response.json(roles()), "GET /reviews": () => Response.json(waiting) });
+    await openReviews();
+    fireEvent.click(await screen.findByRole("button", { name: "Rejeter : le marché est loin" }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Annuler" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(calls.some((c) => c.key.includes("/reject"))).toBe(false);
   });
 
   it("dit quand rien n'attend de vérification", async () => {
@@ -80,6 +90,7 @@ describe("revue humaine", () => {
     });
     await openReviews();
     fireEvent.click(await screen.findByRole("button", { name: "Rejeter : le marché est loin" }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Rejeter" }));
     expect((await screen.findByRole("alert")).textContent).toContain("déjà été traité");
   });
 });

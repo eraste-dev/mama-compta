@@ -1,10 +1,15 @@
 // @vitest-environment jsdom
+import { MemoryRouter } from "react-router";
 import { ThemeProvider } from "@mui/material/styles";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { fakeMic } from "./test/fakeMediaRecorder";
 import { appTheme } from "./theme/app-theme";
+
+// jsdom n'a pas de micro : l'enregistreur est remplacé par un faux qui suit le même contrat.
+vi.mock("react-media-recorder", () => import("./test/fakeMediaRecorder"));
 
 const none = { net: 0, hasData: false };
 const journal = { entries: [], day: none, week: none, month: none };
@@ -19,7 +24,7 @@ function renderApp() {
   render(
     <ThemeProvider theme={appTheme}>
       <QueryClientProvider client={client}>
-        <App />
+        <MemoryRouter><App /></MemoryRouter>
       </QueryClientProvider>
     </ThemeProvider>,
   );
@@ -224,40 +229,22 @@ describe("navigation", () => {
   });
 
   it("coupe le micro quand on ferme l'écran vocal", async () => {
-    const stop = vi.fn();
-    const getUserMedia = vi.fn(async () => ({ getTracks: () => [{ stop }] }));
-    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
     stubApi(() => Response.json(proposal));
+    fakeMic.started.mockClear();
+    fakeMic.trackStop.mockClear();
     renderApp();
-    expect(getUserMedia).not.toHaveBeenCalled();
+    expect(fakeMic.started).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Parler" }));
-    await vi.waitFor(() => expect(getUserMedia).toHaveBeenCalled());
-    await Promise.resolve();
+    await vi.waitFor(() => expect(fakeMic.started).toHaveBeenCalledOnce());
     fireEvent.click(screen.getByRole("button", { name: "Fermer" }));
-    await vi.waitFor(() => expect(stop).toHaveBeenCalled());
+    await vi.waitFor(() => expect(fakeMic.trackStop).toHaveBeenCalled());
   });
 });
 
 describe("vocal", () => {
-  class FakeRecorder {
-    mimeType = "audio/webm;codecs=opus";
-    state = "inactive";
-    ondataavailable: ((event: { data: Blob }) => void) | null = null;
-    onstop: (() => void) | null = null;
-    start() { this.state = "recording"; }
-    pause() { this.state = "paused"; }
-    resume() { this.state = "recording"; }
-    stop() {
-      this.state = "inactive";
-      this.ondataavailable?.({ data: new Blob(["son"], { type: this.mimeType }) });
-      this.onstop?.();
-    }
-  }
-
   function openVoice(transcription: () => Response) {
-    const stop = vi.fn();
-    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop }] }) } });
-    vi.stubGlobal("MediaRecorder", FakeRecorder);
+    fakeMic.started.mockClear();
+    fakeMic.trackStop.mockClear();
     const calls = vi.fn(async (url: string, _init?: RequestInit) => {
       if (url === "/api/transcriptions") return transcription();
       return Response.json(url === "/api/messages" ? proposal : journal);
@@ -265,7 +252,7 @@ describe("vocal", () => {
     vi.stubGlobal("fetch", calls);
     renderApp();
     fireEvent.click(screen.getByRole("button", { name: "Parler" }));
-    return { calls, stop };
+    return { calls, stop: fakeMic.trackStop };
   }
 
   const sendVoice = async () => fireEvent.click(await screen.findByRole("button", { name: "Envoyer le vocal" }));
@@ -315,6 +302,7 @@ describe("vocal", () => {
     await sendVoice();
     expect(await screen.findByText("Vous confirmez ?")).toBeTruthy();
     expect(calls.mock.calls.filter(([url]) => url === "/api/transcriptions")).toHaveLength(2);
+    expect(fakeMic.started).toHaveBeenCalledTimes(2);
   });
 
   it("prévient par écrit quand l'appareil n'a pas de voix pour répondre (FR-010)", async () => {

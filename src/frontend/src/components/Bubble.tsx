@@ -5,6 +5,7 @@ import VolumeUpRounded from "@mui/icons-material/VolumeUpRounded";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
+import { useCopyToClipboard } from "minimal-shared/hooks";
 import { useRef, useState } from "react";
 import { TEXTS } from "../constants/texts";
 import { useReveal } from "../hooks/useReveal";
@@ -18,11 +19,11 @@ export function Bubble({ line }: { line: Line }) {
   useReveal(bubble, { delay: isMerchant ? 0 : 0.25 });
 
   // La copie peut être refusée (page non sécurisée) : on n'affiche « Copié » que si elle a réussi.
-  const copy = () => {
-    navigator.clipboard?.writeText(line.text).then(
-      () => { setCopied(true); window.setTimeout(() => setCopied(false), 1500); },
-      (error) => console.error(error),
-    );
+  const { copy } = useCopyToClipboard();
+  const copyLine = async () => {
+    if (!(await copy(line.text))) return;
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
   };
 
   return (
@@ -49,7 +50,7 @@ export function Bubble({ line }: { line: Line }) {
           <IconButton aria-label={TEXTS.listen} onClick={() => speak(line.text)} sx={{ width: 48, height: 48 }}>
             <VolumeUpRounded />
           </IconButton>
-          <IconButton aria-label={isCopied ? TEXTS.copied : TEXTS.copy} onClick={copy} sx={{ width: 48, height: 48 }}>
+          <IconButton aria-label={isCopied ? TEXTS.copied : TEXTS.copy} onClick={() => void copyLine()} sx={{ width: 48, height: 48 }}>
             {isCopied ? <CheckRounded /> : <ContentCopyRounded />}
           </IconButton>
         </Box>
