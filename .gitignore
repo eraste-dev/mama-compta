@@ -31,8 +31,8 @@ audio/
 recordings/
 
 # === Exports et données (aucune donnée réelle dans le dépôt) ===
-exports/
-export/
+/exports/
+/export/
 data/private/
 data/real/
 dumps/
