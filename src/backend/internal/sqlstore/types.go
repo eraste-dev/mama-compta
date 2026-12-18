@@ -142,6 +142,7 @@ type aiProviderRow struct {
 	BaseURL      string
 	APIKeyEnv    string
 	ExternalData bool
+	KeySealed    string `gorm:"column:api_key_sealed"` // clé chiffrée, jamais en clair (FR-042)
 }
 
 func (aiProviderRow) TableName() string { return "ai_providers" }
@@ -166,6 +167,8 @@ type aiModelRow struct {
 	Kind            string
 	ReasoningEffort string
 	TestedAt        int64
+	// TestedLatencyMs : vitesse du dernier test réussi.
+	TestedLatencyMs int64
 }
 
 func (aiModelRow) TableName() string { return "ai_models" }

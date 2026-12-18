@@ -36,6 +36,9 @@ type aiProviderBody struct {
 	BaseURL      string `json:"baseUrl" binding:"required,max=300"`
 	APIKeyEnv    string `json:"apiKeyEnv" binding:"max=64"`
 	ExternalData bool   `json:"externalData"`
+	// APIKey est en écriture seule : lue ici, jamais renvoyée, jamais journalisée (FR-042, NFR-005).
+	APIKey   string `json:"apiKey" binding:"max=512"`
+	ClearKey bool   `json:"clearKey"`
 }
 
 type aiModelBody struct {
@@ -109,7 +112,8 @@ func (config Config) aiSaveProvider(c *gin.Context) {
 		return
 	}
 	saved, err := config.AIConfig.SaveProvider(c.Request.Context(), aiconfig.ProviderInput{ID: id, Name: body.Name,
-		Type: body.Type, BaseURL: body.BaseURL, APIKeyEnv: body.APIKeyEnv, ExternalData: body.ExternalData}, c.GetString(actorKey))
+		Type: body.Type, BaseURL: body.BaseURL, APIKeyEnv: body.APIKeyEnv, ExternalData: body.ExternalData, APIKey: body.APIKey, ClearKey: body.ClearKey},
+		c.GetString(actorKey))
 	if refused(c, err) {
 		return
 	}

@@ -13,6 +13,7 @@ import (
 	"mamancompta/internal/config"
 	"mamancompta/internal/conversation"
 	"mamancompta/internal/knowledge"
+	"mamancompta/internal/secretbox"
 	"mamancompta/internal/speech"
 	"mamancompta/internal/understanding"
 )
@@ -34,7 +35,7 @@ func aiService(repo aiconfig.Repository, loaded config.Config, office *admin.Bac
 		audit = auditAdapter{office.Audit()}
 	}
 	service := aiconfig.NewService(aiconfig.Deps{
-		Repo: repo, Getenv: os.Getenv, Probe: probe, List: listModels, Apply: apply(engine, voice), Audit: audit, Now: time.Now,
+		Repo: repo, Getenv: os.Getenv, Sealer: sealer(), Probe: probe, List: listModels, Apply: apply(engine, voice), Audit: audit, Now: time.Now,
 	})
 	ctx := context.Background()
 	if err := service.Seed(ctx, loaded); err != nil {
@@ -44,6 +45,21 @@ func aiService(repo aiconfig.Repository, loaded config.Config, office *admin.Bac
 		fatal("configuration d'IA", err)
 	}
 	return service
+}
+
+// sealer prépare le chiffrement des clés saisies (FR-042). Sans AI_KEY_SECRET, la saisie est désactivée ; avec une clé
+// maître trop courte, le serveur refuse de démarrer plutôt que de chiffrer mal. Le message ne répète jamais la clé maître.
+func sealer() aiconfig.Sealer {
+	secret := os.Getenv("AI_KEY_SECRET")
+	if secret == "" {
+		slog.Info("saisie des clés d'API désactivée : AI_KEY_SECRET absent")
+		return nil
+	}
+	box, err := secretbox.New(secret)
+	if err != nil {
+		fatal("AI_KEY_SECRET", err)
+	}
+	return box
 }
 
 // auditAdapter écrit les événements de configuration dans le journal d'audit du back-office (FR-031).

@@ -4,6 +4,8 @@ import (
 	"context"
 	"regexp"
 	"slices"
+	"strings"
+	"unicode"
 
 	"mamancompta/internal/config"
 )
@@ -16,6 +18,9 @@ var (
 	efforts      = []string{"", "none", "low", "medium", "high"}
 )
 
+// maxKeyLength borne une clé : les clés des fournisseurs courants font moins de 200 caractères.
+const maxKeyLength = 512
+
 // ProviderInput est la demande de création (ID vide) ou de modification d'un fournisseur.
 type ProviderInput struct {
 	ID           string
@@ -24,6 +29,10 @@ type ProviderInput struct {
 	BaseURL      string
 	APIKeyEnv    string
 	ExternalData bool
+	// APIKey est la clé saisie : en écriture seule, vide pour garder celle qui existe. Elle n'est jamais relue,
+	// jamais journalisée (FR-042, NFR-005). ClearKey retire la clé enregistrée.
+	APIKey   string
+	ClearKey bool
 }
 
 // ModelInput est la demande de création (ID vide) ou de modification d'un modèle.
@@ -45,7 +54,11 @@ func (s *Service) SaveProvider(ctx context.Context, in ProviderInput, actor stri
 		return "", err
 	}
 	previous, exists := providers[in.ID]
-	if err := s.checkProvider(in, exists, providers); err != nil {
+	if err := s.checkProvider(in, previous, exists, providers); err != nil {
+		return "", s.refuse(actor, "provider_save", in.Name, err)
+	}
+	sealed, err := s.sealKey(in)
+	if err != nil {
 		return "", s.refuse(actor, "provider_save", in.Name, err)
 	}
 	if exists && s.touchesLocalOnly(ctx, previous, in) {
@@ -56,14 +69,20 @@ func (s *Service) SaveProvider(ctx context.Context, in ProviderInput, actor stri
 		id = newID()
 	}
 	provider := Provider{ID: id, Name: in.Name, Type: in.Type, BaseURL: in.BaseURL, APIKeyEnv: in.APIKeyEnv,
-		ExternalData: in.ExternalData}
+		ExternalData: in.ExternalData, KeySealed: previous.KeySealed}
 	if err := s.record(actor, "provider_save", in.Name, "ok", ""); err != nil {
 		return "", err
 	}
 	if err := s.d.Repo.SaveProvider(ctx, provider); err != nil {
 		return "", err
 	}
-	if exists && changed(previous, provider) {
+	keyChanged := in.APIKey != "" || (in.ClearKey && previous.KeySealed != "")
+	if keyChanged {
+		if err := s.d.Repo.SetProviderKey(ctx, id, sealed); err != nil {
+			return "", err
+		}
+	}
+	if exists && (keyChanged || changed(previous, provider)) {
 		if err := s.d.Repo.ResetTests(ctx, id); err != nil {
 			return "", err
 		}
@@ -76,7 +95,7 @@ func changed(a, b Provider) bool {
 }
 
 // checkProvider valide le nom, l'adaptateur, l'adresse et la variable de clé.
-func (s *Service) checkProvider(in ProviderInput, exists bool, all map[string]Provider) error {
+func (s *Service) checkProvider(in ProviderInput, previous Provider, exists bool, all map[string]Provider) error {
 	if in.ID != "" && !exists {
 		return ErrUnknownProvider
 	}
@@ -97,11 +116,27 @@ func (s *Service) checkProvider(in ProviderInput, exists bool, all map[string]Pr
 	if !keyEnvName.MatchString(in.APIKeyEnv) {
 		return ErrInvalidSetting
 	}
-	// Une variable introuvable est refusée : une clé collée par erreur dans ce champ ne serait pas conservée.
-	if s.d.Getenv(in.APIKeyEnv) == "" {
+	// Une variable introuvable est refusée, sauf si une clé est déjà saisie ou fournie : elle sert alors à sa place.
+	hasKey := in.APIKey != "" || (exists && previous.KeySealed != "" && !in.ClearKey)
+	if !hasKey && s.d.Getenv(in.APIKeyEnv) == "" {
 		return ErrKeyMissing
 	}
 	return nil
+}
+
+// sealKey contrôle la clé saisie et la chiffre. Retourne « » quand il n'y a rien à écrire (champ vide, ou retrait).
+// Erreurs : ErrKeyStorageOff (pas de clé maître), ErrInvalidSetting (forme refusée). Jamais la clé dans l'erreur.
+func (s *Service) sealKey(in ProviderInput) (string, error) {
+	if in.APIKey == "" {
+		return "", nil
+	}
+	if s.d.Sealer == nil {
+		return "", ErrKeyStorageOff
+	}
+	if len(in.APIKey) > maxKeyLength || strings.ContainsFunc(in.APIKey, unicode.IsSpace) || strings.ContainsFunc(in.APIKey, unicode.IsControl) {
+		return "", ErrInvalidSetting
+	}
+	return s.d.Sealer.Seal(in.APIKey)
 }
 
 // touchesLocalOnly dit si la modification ferait sortir les données d'un fournisseur d'une action « sur la machine ».
@@ -186,6 +221,7 @@ func (s *Service) SaveModel(ctx context.Context, in ModelInput, actor string) (s
 	model := Model{ID: id, ProviderID: in.ProviderID, Name: in.Name, Kind: in.Kind, ReasoningEffort: in.ReasoningEffort}
 	if exists && previous.Name == model.Name && previous.Kind == model.Kind && previous.ReasoningEffort == model.ReasoningEffort {
 		model.TestedAt = previous.TestedAt // rien n'a changé : le test reste valable
+		model.LatencyMs = previous.LatencyMs
 	}
 	if err := s.d.Repo.SaveModel(ctx, model); err != nil {
 		return "", err

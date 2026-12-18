@@ -48,7 +48,7 @@ func (s *Service) Test(ctx context.Context, modelID, actor string) (TestResult, 
 	outcome := "ok"
 	if !result.OK {
 		outcome = "failed"
-	} else if err := s.d.Repo.MarkTested(ctx, modelID, started); err != nil {
+	} else if err := s.d.Repo.MarkTested(ctx, modelID, started, result.LatencyMs); err != nil {
 		return result, err
 	}
 	return result, s.record(actor, "test", model.Name, outcome, result.Detail)

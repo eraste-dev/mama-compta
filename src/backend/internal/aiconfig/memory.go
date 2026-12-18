@@ -35,10 +35,23 @@ func (m *Memory) SaveProvider(_ context.Context, p Provider) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if i := slices.IndexFunc(m.providers, func(x Provider) bool { return x.ID == p.ID }); i >= 0 {
+		p.KeySealed = m.providers[i].KeySealed // jamais écrasée par une modification
 		m.providers[i] = p
 		return nil
 	}
 	m.providers = append(m.providers, p)
+	return nil
+}
+
+// SetProviderKey voir Repository.
+func (m *Memory) SetProviderKey(_ context.Context, providerID, sealed string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	i := slices.IndexFunc(m.providers, func(x Provider) bool { return x.ID == providerID })
+	if i < 0 {
+		return ErrUnknownProvider
+	}
+	m.providers[i].KeySealed = sealed
 	return nil
 }
 
@@ -79,12 +92,13 @@ func (m *Memory) DeleteModel(_ context.Context, id string) error {
 }
 
 // MarkTested voir Repository.
-func (m *Memory) MarkTested(_ context.Context, id string, at time.Time) error {
+func (m *Memory) MarkTested(_ context.Context, id string, at time.Time, latencyMs int64) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for i := range m.models {
 		if m.models[i].ID == id {
 			m.models[i].TestedAt = at
+			m.models[i].LatencyMs = latencyMs
 		}
 	}
 	return nil

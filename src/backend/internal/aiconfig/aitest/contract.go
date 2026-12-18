@@ -31,17 +31,34 @@ func RunRepositoryContract(t *testing.T, fresh func(t *testing.T) aiconfig.Repos
 		}
 	})
 
+	t.Run("la clé scellée survit à la modification du fournisseur, se remplace et se retire", func(t *testing.T) {
+		repo := fresh(t)
+		seed(t, repo)
+		must(t, repo.SetProviderKey(ctx, "p1", "v1:scelle-un"))
+		must(t, repo.SaveProvider(ctx, aiconfig.Provider{ID: "p1", Name: "local", Type: "openai_compatible", BaseURL: "http://localhost:9/v1"}))
+		got, _ := repo.Providers(ctx)
+		if got[0].KeySealed != "v1:scelle-un" || got[0].BaseURL != "http://localhost:9/v1" {
+			t.Fatalf("après modification : %+v", got[0])
+		}
+		must(t, repo.SetProviderKey(ctx, "p1", "v1:scelle-deux"))
+		must(t, repo.SetProviderKey(ctx, "p1", ""))
+		got, _ = repo.Providers(ctx)
+		if got[0].KeySealed != "" {
+			t.Fatalf("clé non retirée : %q", got[0].KeySealed)
+		}
+	})
+
 	t.Run("un fournisseur et ses modèles sont relus tels quels", func(t *testing.T) {
 		repo := fresh(t)
 		seed(t, repo)
-		must(t, repo.MarkTested(ctx, "m1", at))
+		must(t, repo.MarkTested(ctx, "m1", at, 42))
 		providers, _ := repo.Providers(ctx)
 		models, _ := repo.Models(ctx)
 		if len(providers) != 1 || providers[0].Name != "local" || len(models) != 2 {
 			t.Fatalf("lus : %+v %+v", providers, models)
 		}
 		for _, m := range models {
-			if m.ID == "m1" && !m.TestedAt.Equal(at) {
+			if m.ID == "m1" && (!m.TestedAt.Equal(at) || m.LatencyMs != 42) {
 				t.Fatalf("test perdu : %+v", m)
 			}
 		}
@@ -58,7 +75,7 @@ func RunRepositoryContract(t *testing.T, fresh func(t *testing.T) aiconfig.Repos
 	t.Run("la remise à zéro des tests vise un fournisseur", func(t *testing.T) {
 		repo := fresh(t)
 		seed(t, repo)
-		must(t, repo.MarkTested(ctx, "m1", at))
+		must(t, repo.MarkTested(ctx, "m1", at, 42))
 		must(t, repo.ResetTests(ctx, "p1"))
 		for _, m := range mustModels(t, repo) {
 			if !m.TestedAt.IsZero() {

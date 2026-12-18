@@ -19,6 +19,13 @@ type Probe func(ctx context.Context, kind Kind, provider config.Provider) error
 // ProviderRef est ce qu'il faut pour interroger un fournisseur : l'adresse et la clé déjà lue dans l'environnement.
 type ProviderRef struct{ BaseURL, APIKey string }
 
+// Sealer chiffre et déchiffre les clés d'API gardées en base. Injecté à l'assemblage (principe D de SOLID) ;
+// sans lui, aucune clé ne peut être saisie.
+type Sealer interface {
+	Seal(plain string) (string, error)
+	Open(sealed string) (string, error)
+}
+
 // Apply met en service la chaîne d'une action, sans redémarrage ; une chaîne vide désactive l'action.
 type Apply func(action Action, chain []config.Provider)
 
@@ -43,6 +50,7 @@ type Deps struct {
 	Repo   Repository
 	Getenv func(string) string
 	Probe  Probe
+	Sealer Sealer // facultatif : sans lui, la saisie des clés est désactivée (FR-042)
 	List   Lister // facultatif : sans lui, pas de liste de modèles à choisir
 	Apply  Apply
 	Audit  Auditor
@@ -106,11 +114,27 @@ func (s *Service) applyAction(ctx context.Context, action Action) error {
 func (s *Service) resolve(p Provider, m Model) config.Provider {
 	resolved := config.Provider{Name: p.Name, BaseURL: p.BaseURL, Model: m.Name, ReasoningEffort: m.ReasoningEffort,
 		ExternalData: p.ExternalData, APIKeyEnv: p.APIKeyEnv}
-	if p.APIKeyEnv != "" {
+	switch {
+	case p.KeySealed != "":
+		// La clé saisie prime sur la variable. Illisible (autre clé maître, base modifiée) : le modèle est ignoré, signalé.
+		if key, err := s.openKey(p.KeySealed); err == nil {
+			resolved.APIKey = key
+		} else {
+			resolved.KeyMissing = true
+		}
+	case p.APIKeyEnv != "":
 		resolved.APIKey = s.d.Getenv(p.APIKeyEnv)
 		resolved.KeyMissing = resolved.APIKey == ""
 	}
 	return resolved
+}
+
+// openKey déchiffre une clé gardée en base ; l'erreur ne contient jamais la valeur.
+func (s *Service) openKey(sealed string) (string, error) {
+	if s.d.Sealer == nil {
+		return "", ErrKeyStorageOff
+	}
+	return s.d.Sealer.Open(sealed)
 }
 
 // index charge fournisseurs et modèles, par identifiant.

@@ -6,7 +6,8 @@
 # - les actions sont : « compréhension des écritures », « conversation générale », « base d'aide », « transcription » ;
 # - la liste d'une action est ordonnée : le premier fournisseur est actif, les suivants sont le secours ;
 # - la configuration est conservée dans la base (elle ne dépend plus d'un redémarrage) ; ai.yaml sert de point de départ ;
-# - une clé n'est jamais saisie dans le back-office : on enregistre le NOM de la variable d'environnement.
+# - la clé se saisit dans le back-office en écriture seule : chiffrée en base (clé maître AI_KEY_SECRET hors de la base),
+#   jamais renvoyée ni journalisée ; sans clé maître, la saisie est désactivée ; un nom de variable d'environnement reste possible.
 Fonctionnalité: Configurer les fournisseurs d'IA et les composer par action
 
   Contexte:
@@ -25,10 +26,28 @@ Fonctionnalité: Configurer les fournisseurs d'IA et les composer par action
     Alors "local" repasse à « pas testé » et ne peut plus être activé avant un nouveau test
 
   @FR-042 @NFR-005 @synthetic
-  Scénario: Une clé n'est jamais saisie ni affichée
+  Scénario: Une clé saisie est chiffrée et ne revient jamais
+    Quand il saisit une clé fictive pour "online" et enregistre
+    Alors la base ne contient pas la clé en clair
+    Et ni l'écran, ni l'API, ni le journal d'audit ne la montrent ; l'écran dit seulement « clé enregistrée »
+
+  @FR-042 @NFR-005 @synthetic
+  Scénario: Sans clé maître, la saisie d'une clé est désactivée
+    Étant donné que le serveur n'a pas de clé maître
     Quand il ouvre le formulaire d'un fournisseur en ligne
-    Alors il voit le nom de la variable d'environnement de la clé, jamais la clé
-    Et aucun champ ne permet d'écrire une clé
+    Alors le champ de la clé est désactivé et l'explique, et une clé envoyée quand même est refusée
+
+  @FR-042 @synthetic
+  Scénario: Remplacer ou retirer une clé
+    Étant donné que "online" a une clé enregistrée
+    Quand il saisit une autre clé, ou demande à la retirer
+    Alors la nouvelle clé remplace l'ancienne, ou "online" n'a plus de clé ; ses modèles repassent à « pas testé »
+
+  @FR-042 @synthetic
+  Scénario: Laisser le champ vide garde la clé enregistrée
+    Étant donné que "online" a une clé enregistrée
+    Quand il modifie un autre réglage sans toucher au champ de la clé
+    Alors la clé enregistrée est conservée
 
   @FR-042 @NFR-005 @synthetic
   Scénario: Une adresse dangereuse est refusée

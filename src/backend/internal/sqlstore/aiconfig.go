@@ -27,7 +27,7 @@ func (r *AIConfig) Providers(ctx context.Context) ([]aiconfig.Provider, error) {
 	out := make([]aiconfig.Provider, 0, len(rows))
 	for _, row := range rows {
 		out = append(out, aiconfig.Provider{ID: row.ID, Name: row.Name, Type: row.Type, BaseURL: row.BaseURL,
-			APIKeyEnv: row.APIKeyEnv, ExternalData: row.ExternalData})
+			APIKeyEnv: row.APIKeyEnv, ExternalData: row.ExternalData, KeySealed: row.KeySealed})
 	}
 	return out, err
 }
@@ -35,7 +35,18 @@ func (r *AIConfig) Providers(ctx context.Context) ([]aiconfig.Provider, error) {
 // SaveProvider voir aiconfig.Repository : création ou mise à jour.
 func (r *AIConfig) SaveProvider(ctx context.Context, p aiconfig.Provider) error {
 	row := aiProviderRow{ID: p.ID, Name: p.Name, Type: p.Type, BaseURL: p.BaseURL, APIKeyEnv: p.APIKeyEnv, ExternalData: p.ExternalData}
-	return r.db.WithContext(ctx).Clauses(clause.OnConflict{UpdateAll: true}).Create(&row).Error
+	// La clé scellée n'est pas dans les colonnes mises à jour : une modification ne l'efface jamais.
+	update := clause.AssignmentColumns([]string{"name", "type", "base_url", "api_key_env", "external_data"})
+	return r.db.WithContext(ctx).Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "id"}}, DoUpdates: update}).Create(&row).Error
+}
+
+// SetProviderKey voir aiconfig.Repository : « » retire la clé.
+func (r *AIConfig) SetProviderKey(ctx context.Context, providerID, sealed string) error {
+	result := r.db.WithContext(ctx).Model(&aiProviderRow{}).Where("id = ?", providerID).Update("api_key_sealed", sealed)
+	if result.Error == nil && result.RowsAffected == 0 {
+		return aiconfig.ErrUnknownProvider
+	}
+	return result.Error
 }
 
 // DeleteProvider voir aiconfig.Repository ; ses modèles partent avec lui (ON DELETE CASCADE).
@@ -74,7 +85,7 @@ func (r *AIConfig) Models(ctx context.Context) ([]aiconfig.Model, error) {
 	out := make([]aiconfig.Model, 0, len(rows))
 	for _, row := range rows {
 		out = append(out, aiconfig.Model{ID: row.ID, ProviderID: row.ProviderID, Name: row.Name,
-			Kind: aiconfig.Kind(row.Kind), ReasoningEffort: row.ReasoningEffort, TestedAt: instant(row.TestedAt)})
+			Kind: aiconfig.Kind(row.Kind), ReasoningEffort: row.ReasoningEffort, TestedAt: instant(row.TestedAt), LatencyMs: row.TestedLatencyMs})
 	}
 	return out, err
 }
@@ -82,7 +93,7 @@ func (r *AIConfig) Models(ctx context.Context) ([]aiconfig.Model, error) {
 // SaveModel voir aiconfig.Repository : création ou mise à jour.
 func (r *AIConfig) SaveModel(ctx context.Context, m aiconfig.Model) error {
 	row := aiModelRow{ID: m.ID, ProviderID: m.ProviderID, Name: m.Name, Kind: string(m.Kind),
-		ReasoningEffort: m.ReasoningEffort, TestedAt: nanos(m.TestedAt)}
+		ReasoningEffort: m.ReasoningEffort, TestedAt: nanos(m.TestedAt), TestedLatencyMs: m.LatencyMs}
 	return r.db.WithContext(ctx).Clauses(clause.OnConflict{UpdateAll: true}).Create(&row).Error
 }
 
@@ -92,8 +103,9 @@ func (r *AIConfig) DeleteModel(ctx context.Context, id string) error {
 }
 
 // MarkTested voir aiconfig.Repository.
-func (r *AIConfig) MarkTested(ctx context.Context, modelID string, at time.Time) error {
-	return r.db.WithContext(ctx).Model(&aiModelRow{}).Where("id = ?", modelID).Update("tested_at", nanos(at)).Error
+func (r *AIConfig) MarkTested(ctx context.Context, modelID string, at time.Time, latencyMs int64) error {
+	return r.db.WithContext(ctx).Model(&aiModelRow{}).Where("id = ?", modelID).
+		Updates(map[string]any{"tested_at": nanos(at), "tested_latency_ms": latencyMs}).Error
 }
 
 // ResetTests voir aiconfig.Repository.

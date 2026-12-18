@@ -64,7 +64,13 @@ type Provider struct {
 	BaseURL      string
 	APIKeyEnv    string
 	ExternalData bool // les phrases quittent la machine
+	// KeySealed est la clé d'API chiffrée (FR-042, NFR-005), vide si aucune. Elle ne sort jamais du serveur : ni la vue,
+	// ni l'API, ni le journal ne la portent, et elle ne s'imprime pas (voir String).
+	KeySealed string
 }
+
+// String ne montre pas la clé scellée : un Provider peut finir dans un message d'erreur ou un journal.
+func (p Provider) String() string { return "fournisseur " + p.Name }
 
 // Model est un modèle d'un fournisseur ; TestedAt est nul tant qu'il n'a pas réussi un test depuis sa dernière modification.
 type Model struct {
@@ -74,18 +80,22 @@ type Model struct {
 	Kind            Kind
 	ReasoningEffort string
 	TestedAt        time.Time
+	// LatencyMs est la vitesse de réponse du dernier test réussi.
+	LatencyMs int64
 }
 
 // Repository est le port de stockage (pattern Repository).
 type Repository interface {
 	Providers(ctx context.Context) ([]Provider, error)
+	// SaveProvider ne touche jamais à la clé scellée : SetProviderKey seule l'écrit (« » la retire).
 	SaveProvider(ctx context.Context, provider Provider) error
+	SetProviderKey(ctx context.Context, providerID, sealed string) error
 	DeleteProvider(ctx context.Context, id string) error // supprime aussi ses modèles
 	Models(ctx context.Context) ([]Model, error)
 	SaveModel(ctx context.Context, model Model) error
 	DeleteModel(ctx context.Context, id string) error
 	// MarkTested note un test réussi ; ResetTests remet à zéro les tests d'un fournisseur (ou de tous si vide).
-	MarkTested(ctx context.Context, modelID string, at time.Time) error
+	MarkTested(ctx context.Context, modelID string, at time.Time, latencyMs int64) error
 	ResetTests(ctx context.Context, providerID string) error
 	// Chain donne les identifiants de modèles d'une action, premier en tête ; SetChain la remplace d'un coup.
 	// ProviderTypes donne les modèles de fournisseurs dans l'ordre ; AddMissingProviderTypes n'ajoute que ceux dont
@@ -99,6 +109,7 @@ type Repository interface {
 // Refus d'une demande, à traduire en code HTTP par la couche web.
 var (
 	ErrUnknownAction   = errors.New("action inconnue")
+	ErrKeyStorageOff   = errors.New("la saisie des clés n'est pas activée sur ce serveur")
 	ErrUnreachable     = errors.New("fournisseur injoignable")
 	ErrNoList          = errors.New("liste des modèles non disponible")
 	ErrUnknownProvider = errors.New("fournisseur inconnu")

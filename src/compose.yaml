@@ -23,6 +23,17 @@ services:
       REVIEW_PATH: /data/reviews.jsonl
       # Clé d'une API en ligne, lue dans l'environnement du poste si elle existe.
       LLM_API_KEY: "${LLM_API_KEY:-}"
+      # Clé maître qui chiffre les clés saisies dans le back-office (32 caractères au moins) ; absente : saisie désactivée.
+      AI_KEY_SECRET: "${AI_KEY_SECRET:-}"
+      # Clés des fournisseurs proposés dans le back-office : le formulaire ne reçoit que le NOM de la variable.
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      MISTRAL_API_KEY: "${MISTRAL_API_KEY:-}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
+      DEEPSEEK_API_KEY: "${DEEPSEEK_API_KEY:-}"
+      NVIDIA_API_KEY: "${NVIDIA_API_KEY:-}"
     volumes: ["./config:/config:ro", "./data:/data"]
     networks: [default, voice]
     read_only: true

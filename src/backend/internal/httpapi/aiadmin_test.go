@@ -189,3 +189,42 @@ func TestTheAdminCanListAProvidersModels(t *testing.T) {
 		t.Fatalf("%d %s", code, body)
 	}
 }
+
+// FR-042, NFR-005 : la clé saisie est transmise au service, et rien dans la réponse ne la répète.
+func TestAKeyIsForwardedButNeverEchoed(t *testing.T) {
+	f := &fakeAI{}
+	code, body := aiCall(aiRouter(f), http.MethodPost, "/providers",
+		`{"name":"online","type":"openai_compatible","baseUrl":"https://api.example.com/v1","externalData":true,"apiKey":"sk-clef-fictive-123"}`)
+	if code != http.StatusOK || len(f.providers) != 1 || f.providers[0].APIKey != "sk-clef-fictive-123" {
+		t.Fatalf("%d %s %+v", code, body, f.providers)
+	}
+	if strings.Contains(body, "clef-fictive") {
+		t.Fatalf("clé renvoyée : %s", body)
+	}
+}
+
+func TestRemovingAKeyIsForwarded(t *testing.T) {
+	f := &fakeAI{}
+	aiCall(aiRouter(f), http.MethodPut, "/providers/p1",
+		`{"name":"online","type":"openai_compatible","baseUrl":"https://api.example.com/v1","clearKey":true}`)
+	if len(f.providers) != 1 || !f.providers[0].ClearKey || f.providers[0].APIKey != "" {
+		t.Fatalf("%+v", f.providers)
+	}
+}
+
+func TestAKeyThatIsTooLongIsRefusedBeforeTheService(t *testing.T) {
+	f := &fakeAI{}
+	code, _ := aiCall(aiRouter(f), http.MethodPost, "/providers",
+		`{"name":"online","type":"openai_compatible","baseUrl":"https://api.example.com/v1","apiKey":"`+strings.Repeat("x", 600)+`"}`)
+	if code != http.StatusBadRequest || len(f.providers) != 0 {
+		t.Fatalf("%d %+v", code, f.providers)
+	}
+}
+
+func TestStorageOffIsExplained(t *testing.T) {
+	code, body := aiCall(aiRouter(&fakeAI{err: aiconfig.ErrKeyStorageOff}), http.MethodPost, "/providers",
+		`{"name":"online","type":"openai_compatible","baseUrl":"https://api.example.com/v1","apiKey":"k"}`)
+	if code != http.StatusConflict || !strings.Contains(body, "key_storage_off") {
+		t.Fatalf("%d %s", code, body)
+	}
+}

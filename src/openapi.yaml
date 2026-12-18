@@ -201,13 +201,13 @@ paths:
   /api/admin/ai/providers:
     post:
       summary: "Crée un fournisseur (adresse validée ; la clé n'est jamais saisie, seulement le NOM de sa variable d'environnement)"
-      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [name, type, baseUrl], properties: { name: { type: string }, type: { type: string }, baseUrl: { type: string }, apiKeyEnv: { type: string }, externalData: { type: boolean } } } } } }
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [name, type, baseUrl], properties: { name: { type: string }, type: { type: string }, baseUrl: { type: string }, apiKeyEnv: { type: string }, externalData: { type: boolean }, apiKey: { type: string, maxLength: 512, writeOnly: true, description: "Clé saisie : chiffrée en base, jamais renvoyée ni journalisée ; vide = garder l'existante" }, clearKey: { type: boolean, description: "Retire la clé enregistrée" } } } } } }
       responses: { "200": { description: "{ id }" }, "400": { description: "invalid_address | invalid_name | invalid_setting | duplicate" }, "409": { description: key_missing } }
   /api/admin/ai/providers/{id}:
     put: { summary: Modifie un fournisseur (ses modèles sont à retester), responses: { "200": { description: "{ id }" }, "404": { description: not_found } } }
     delete: { summary: Retire un fournisseur et ses modèles, responses: { "200": { description: Retiré }, "409": { description: "in_use : un modèle sert encore une action" } } }
   /api/admin/ai/providers/{id}/available-models:
-    get: { summary: "Modèles que le fournisseur annonce (GET {adresse}/models, clé lue côté serveur, jamais rendue) ; au plus 500 noms valides", responses: { "200": { description: "{ models[] }" }, "404": { description: unknown_provider }, "409": { description: key_missing }, "501": { description: no_list }, "502": { description: unreachable } } }
+    get: { summary: "Modèles que le fournisseur annonce (GET {adresse}/models, clé lue côté serveur, jamais rendue) ; au plus 500 noms valides", responses: { "200": { description: "{ models[] }" }, "404": { description: unknown_provider }, "409": { description: "key_missing ou key_storage_off" }, "501": { description: no_list }, "502": { description: unreachable } } }
   /api/admin/ai/providers/{id}/models:
     post:
       summary: Ajoute un modèle (genre text, embedding ou speech)
