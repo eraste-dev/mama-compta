@@ -9,8 +9,8 @@ import (
 )
 
 const (
-	// DefaultMinScore : en dessous, aucun texte n'est jugé proche. Valeur de départ, à régler avec le vrai modèle.
-	DefaultMinScore = 0.5
+	// DefaultMinScore : en dessous, aucun texte n'est jugé proche. Réglé avec embeddinggemma sur 12 questions : le bon texte arrive à 0,48-0,63, le hors-sujet est le plus souvent sous 0,3.
+	DefaultMinScore = 0.35
 	// DefaultTop : au plus deux textes sont donnés à l'assistant, pour rester court.
 	DefaultTop = 2
 )
