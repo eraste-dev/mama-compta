@@ -197,10 +197,10 @@ paths:
   /api/admin/session:
     get: { summary: Administrateur connecté, responses: { "200": { description: "{ actor }" }, "401": { description: Non authentifié } } }
   /api/admin/ai:
-    get: { summary: "Configuration d'IA (FR-042, FR-043) : fournisseurs avec modèles, liste ordonnée de chaque action ; jamais de clé", responses: { "200": { description: "{ providers, actions }" }, "401": { description: Non authentifié } } }
+    get: { summary: "Configuration d'IA (FR-042, FR-043) : fournisseurs avec modèles, liste ordonnée de chaque action ; jamais de clé (seulement hasKey) ; keyStorage dit si la saisie de clé est active ; par modèle : testedAt, latencyMs (dernier test), testFresh (test de moins de 15 min, requis pour l'ajout à une action)", responses: { "200": { description: "{ providers, actions, types, keyStorage }" }, "401": { description: Non authentifié } } }
   /api/admin/ai/providers:
     post:
-      summary: "Crée un fournisseur (adresse validée ; la clé n'est jamais saisie, seulement le NOM de sa variable d'environnement)"
+      summary: "Crée un fournisseur (adresse validée ; clé saisie en écriture seule via apiKey, ou NOM d'une variable d'environnement)"
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [name, type, baseUrl], properties: { name: { type: string }, type: { type: string }, baseUrl: { type: string }, apiKeyEnv: { type: string }, externalData: { type: boolean }, apiKey: { type: string, maxLength: 512, writeOnly: true, description: "Clé saisie : chiffrée en base, jamais renvoyée ni journalisée ; vide = garder l'existante" }, clearKey: { type: boolean, description: "Retire la clé enregistrée" } } } } } }
       responses: { "200": { description: "{ id }" }, "400": { description: "invalid_address | invalid_name | invalid_setting | duplicate" }, "409": { description: key_missing } }
   /api/admin/ai/providers/{id}:

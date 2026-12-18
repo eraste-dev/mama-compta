@@ -59,7 +59,7 @@ stt: { active: local }
 tts: { active: browser }
 ```
 
-- Le fichier ne contient que le **nom** de la variable d'environnement, jamais la clé.
+- Le fichier ne contient que le **nom** de la variable d'environnement, jamais la clé. Depuis le 18/12, la clé peut aussi être **saisie dans le back-office** : écriture seule, chiffrée en base (AES-256-GCM, clé maître `AI_KEY_SECRET` hors base), jamais renvoyée ni journalisée ; la clé saisie prime sur la variable.
 - `active: rules` reste possible : fonctionnement sans IA.
 - Prompts versionnés dans le dépôt.
 

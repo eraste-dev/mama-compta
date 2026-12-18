@@ -58,7 +58,7 @@
 | Fonction | Exigence | État |
 |---|---|---|
 | Choisir et tester le fournisseur d'IA | FR-028, 030 | ✅ |
-| Créer, modifier, retirer un fournisseur (paramètres d'adaptateur) ; clés jamais saisies | FR-042 | 🟡 |
+| Créer, modifier, retirer un fournisseur (paramètres d'adaptateur) ; clé d'API saisie en écriture seule (chiffrée, jamais renvoyée), import en lot des modèles du fournisseur, dernier test (vitesse) affiché | FR-042 | 🟡 |
 | Composer par action une liste ordonnée de fournisseurs et de modèles (premier = actif, suivants = secours) | FR-043 | 🟡 (aide : sonde de vecteurs à écrire) |
 | Voir et bloquer des comptes | FR-038 | 🟡 |
 | Corriger une écriture pour une commerçante (tracé) | FR-021 | ✅ |
