@@ -22,7 +22,7 @@
 | Bilan du soir | envoyé en fin de journée | FR-032 | 🟡 |
 | Rapport d'activité et marge par produit | « mon rapport du mois » | FR-040 | 🟡 (voix + écran Suivi) |
 | Observations (3 au plus, règles fixes) | affichées dans le rapport | FR-041 | 🟡 |
-| Export CSV / PDF | bouton dans l'écran Suivi | FR-022 | 🟡 CSV fait, PDF ⬜ |
+| Export CSV / PDF | bouton dans l'écran Suivi | FR-022 | 🟡 CSV et PDF faits |
 | Clôture de caisse, stock simple, rappel des crédits | — | à écrire | ❓ |
 
 **Règle commune :** toute écriture est relue puis attend un « oui » (FR-007) ; les montants sont des entiers de FCFA calculés par le code, jamais par le modèle.
