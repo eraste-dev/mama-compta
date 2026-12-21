@@ -15,12 +15,9 @@ func (config Config) history(c *gin.Context, merchantID, chatID string) []assist
 	if config.Chats == nil || chatID == "" {
 		return nil
 	}
-	lines, err := config.Chats.Open(c.Request.Context(), merchantID, chatID)
+	lines, err := config.Chats.Recent(c.Request.Context(), merchantID, chatID, historyTurns)
 	if err != nil {
 		return nil
-	}
-	if len(lines) > historyTurns {
-		lines = lines[len(lines)-historyTurns:]
 	}
 	turns := make([]assistant.Turn, 0, len(lines))
 	for _, l := range lines {

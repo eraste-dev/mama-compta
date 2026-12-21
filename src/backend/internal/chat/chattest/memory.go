@@ -112,6 +112,21 @@ func (m *Memory) Lines(_ context.Context, merchantID, chatID string, since time.
 	return append([]chat.Line(nil), item.lines...), nil
 }
 
+// Recent voir chat.Repository.
+func (m *Memory) Recent(_ context.Context, merchantID, chatID string, since time.Time, limit int) ([]chat.Line, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	item, ok := m.chats[key(merchantID, chatID)]
+	if !ok || item.chat.UpdatedAt.Before(since) {
+		return nil, chat.ErrNotFound
+	}
+	lines := item.lines
+	if limit >= 0 && len(lines) > limit {
+		lines = lines[len(lines)-limit:]
+	}
+	return append([]chat.Line(nil), lines...), nil
+}
+
 func (m *Memory) change(merchantID, chatID string, apply func(*chat.Chat)) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()

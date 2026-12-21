@@ -115,6 +115,24 @@ func (r *Chats) Lines(ctx context.Context, merchantID, chatID string, since time
 	return lines, err
 }
 
+// Recent voir chat.Repository : les dernières lignes d'abord en base, remises dans l'ordre ensuite.
+func (r *Chats) Recent(ctx context.Context, merchantID, chatID string, since time.Time, limit int) ([]chat.Line, error) {
+	var count int64
+	r.db.WithContext(ctx).Model(&chatRow{}).
+		Where("merchant_id = ? AND id = ? AND updated_at >= ?", merchantID, chatID, nanos(since)).Count(&count)
+	if count == 0 {
+		return nil, chat.ErrNotFound
+	}
+	var rows []chatLineRow
+	err := r.db.WithContext(ctx).Where("merchant_id = ? AND chat_id = ?", merchantID, chatID).
+		Order("seq DESC").Limit(limit).Find(&rows).Error
+	lines := make([]chat.Line, 0, len(rows))
+	for i := len(rows) - 1; i >= 0; i-- {
+		lines = append(lines, chat.Line{Author: rows[i].Author, Text: rows[i].Text, At: instant(rows[i].At)})
+	}
+	return lines, err
+}
+
 func (r *Chats) update(ctx context.Context, merchantID, chatID string, column string, value any) error {
 	result := r.db.WithContext(ctx).Model(&chatRow{}).
 		Where("merchant_id = ? AND id = ?", merchantID, chatID).Update(column, value)

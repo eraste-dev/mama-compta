@@ -62,6 +62,14 @@ func (s *Service) Open(ctx context.Context, merchantID, chatID string) ([]Line, 
 	return s.repo.Lines(ctx, merchantID, chatID, s.now().Add(-Retention))
 }
 
+// Recent retourne au plus limit derniers échanges, dans l'ordre : c'est le contexte rendu à l'assistant (ADR-008).
+func (s *Service) Recent(ctx context.Context, merchantID, chatID string, limit int) ([]Line, error) {
+	if !idPattern.MatchString(chatID) {
+		return nil, ErrNotFound
+	}
+	return s.repo.Recent(ctx, merchantID, chatID, s.now().Add(-Retention), limit)
+}
+
 // Rename change le titre ; vide ou trop long est refusé.
 func (s *Service) Rename(ctx context.Context, merchantID, chatID, title string) error {
 	title = cleaned(title)

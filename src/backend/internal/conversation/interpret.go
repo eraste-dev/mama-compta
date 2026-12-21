@@ -29,9 +29,7 @@ var (
 // Sans modèle, ou s'il est en panne, seules les règles s'appliquent.
 // Le changement est possible à chaud, depuis le back-office (FR-028) ; nil retire le modèle.
 func (e *Engine) UseInterpreter(interpreter understanding.Interpreter) {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	e.interpreter = interpreter
+	e.rewire(func(w *wiring) { w.interpreter = interpreter })
 }
 
 // labelFor préfère le libellé lu par les règles ; le produit du modèle n'est gardé
@@ -49,9 +47,7 @@ func labelFor(text, product string) string {
 // UseAssistant branche le modèle qui répond aux questions hors comptabilité (ADR-008). Il ne voit que la
 // question, jamais le journal, et ne peut rien écrire. nil le retire ; le changement est possible à chaud (FR-043).
 func (e *Engine) UseAssistant(a assistant.Assistant) {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	e.assistant = a
+	e.rewire(func(w *wiring) { w.assistant = a })
 }
 
 // Helper retrouve les textes d'aide de l'application proches d'une question (ADR-008, base d'aide locale).
@@ -62,17 +58,16 @@ type Helper interface {
 
 // UseHelp branche la base d'aide ; nil la retire. Changement possible à chaud (FR-043).
 func (e *Engine) UseHelp(h Helper) {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	e.help = h
+	e.rewire(func(w *wiring) { w.help = h })
 }
 
 // helpFor cherche l'aide utile à la question ; une panne n'empêche jamais de répondre.
 func (e *Engine) helpFor(ctx context.Context, question string) []string {
-	if e.help == nil {
+	help := e.wired().help
+	if help == nil {
 		return nil
 	}
-	found, err := e.help.Find(ctx, question)
+	found, err := help.Find(ctx, question)
 	if err != nil {
 		slog.WarnContext(ctx, "base d'aide indisponible", "error", err)
 		return nil

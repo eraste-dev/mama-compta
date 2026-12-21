@@ -13,9 +13,7 @@ const unclearLimit = 2
 
 // UseReviewer branche la file de revue humaine (FR-016). nil la retire.
 func (e *Engine) UseReviewer(reviewer Reviewer) {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	e.reviewer = reviewer
+	e.rewire(func(w *wiring) { w.reviewer = reviewer })
 }
 
 // dispatch décide du sort d'un message : revue humaine si la transcription doute ou si
@@ -44,11 +42,12 @@ func (e *Engine) dispatch(ctx context.Context, s *session, msg Message) (string,
 // (FR-018 : rien n'est gardé), on fait seulement répéter. Si la file échoue, l'erreur est
 // journalisée sans le texte et la commerçante est invitée à redire (NFR-002).
 func (e *Engine) escalate(ctx context.Context, s *session, msg Message, reason review.Reason) string {
-	if e.reviewer == nil || s.consent == nil {
+	reviewer := e.wired().reviewer
+	if reviewer == nil || s.consent == nil {
 		return messages.Repeat
 	}
 	submission := review.Submission{MerchantID: msg.MerchantID, Text: msg.Text, Reason: reason}
-	if _, err := e.reviewer.Submit(ctx, submission); err != nil {
+	if _, err := reviewer.Submit(ctx, submission); err != nil {
 		slog.ErrorContext(ctx, "revue humaine impossible", "error", err, "reason", string(reason))
 		return messages.ReviewFailed
 	}

@@ -51,6 +51,9 @@ type Repository interface {
 	AddReply(ctx context.Context, merchantID, chatID string, line Line) error
 	List(ctx context.Context, merchantID string, since time.Time) ([]Chat, error)
 	Lines(ctx context.Context, merchantID, chatID string, since time.Time) ([]Line, error)
+	// Recent rend au plus limit derniers échanges, dans l'ordre : la lecture ne coûte pas plus cher
+	// quand la conversation s'allonge.
+	Recent(ctx context.Context, merchantID, chatID string, since time.Time, limit int) ([]Line, error)
 	Rename(ctx context.Context, merchantID, chatID, title string) error
 	Pin(ctx context.Context, merchantID, chatID string, pinned bool) error
 	Delete(ctx context.Context, merchantID, chatID string) error

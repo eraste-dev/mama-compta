@@ -20,25 +20,28 @@ var (
 
 // UseProfiles branche le stockage des profils. Sans lui, les commandes du bilan du soir le disent.
 func (e *Engine) UseProfiles(profiles Profiles) {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	e.profiles = profiles
+	e.rewire(func(w *wiring) { w.profiles = profiles })
 }
 
 // enroll crée le profil de la commerçante qui vient de donner son accord (FR-018, FR-032).
 func (e *Engine) enroll(ctx context.Context, merchantID string) error {
-	if e.profiles == nil {
+	profiles := e.wired().profiles
+	if profiles == nil {
 		return nil
 	}
-	_, err := e.profiles.Enroll(ctx, merchantID)
+	_, err := profiles.Enroll(ctx, merchantID)
 	return err
 }
 
 // Digest formule le bilan du soir d'une commerçante, pour l'envoi automatique comme pour la demande (FR-032).
 func (e *Engine) Digest(ctx context.Context, merchantID string) (string, error) {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	return e.digestText(ctx, e.sessions[merchantID], merchantID)
+	s := e.existing(merchantID)
+	if s == nil {
+		return e.digestText(ctx, nil, merchantID)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return e.digestText(ctx, s, merchantID)
 }
 
 // digestText calcule le bilan du jour avec les seules écritures confirmées ; s peut être nul.
@@ -75,7 +78,7 @@ func (e *Engine) routeDigest(
 // proposeHour relit l'heure demandée ; une heure impossible fait répéter.
 func (e *Engine) proposeHour(s *session, msg Message, spoken string) string {
 	hour, err := strconv.Atoi(spoken)
-	if err != nil || hour > lastHour || e.profiles == nil {
+	if err != nil || hour > lastHour || e.wired().profiles == nil {
 		return messages.Repeat
 	}
 	change := digestChange{enabled: true, hour: hour, setHour: true}
@@ -84,7 +87,7 @@ func (e *Engine) proposeHour(s *session, msg Message, spoken string) string {
 
 // proposeDigest attend le « oui » avant de changer le profil (FR-018).
 func (e *Engine) proposeDigest(s *session, msg Message, change digestChange, question string) string {
-	if e.profiles == nil {
+	if e.wired().profiles == nil {
 		return messages.DigestUnavailable
 	}
 	s.proposal = e.newProposal(draftFor(msg.MerchantID), 0)
@@ -94,7 +97,7 @@ func (e *Engine) proposeDigest(s *session, msg Message, change digestChange, que
 
 // resumeDigest réactive le bilan automatique, sans confirmation : il ne touche à aucune écriture.
 func (e *Engine) resumeDigest(ctx context.Context, merchantID string) (string, error) {
-	if e.profiles == nil {
+	if e.wired().profiles == nil {
 		return messages.DigestUnavailable, nil
 	}
 	if err := e.saveDigest(ctx, merchantID, digestChange{enabled: true}); err != nil {
@@ -117,7 +120,8 @@ func (e *Engine) commitDigest(ctx context.Context, s *session, msg Message) (str
 }
 
 func (e *Engine) saveDigest(ctx context.Context, merchantID string, change digestChange) error {
-	current, err := e.profiles.Enroll(ctx, merchantID)
+	profiles := e.wired().profiles
+	current, err := profiles.Enroll(ctx, merchantID)
 	if err != nil {
 		return err
 	}
@@ -125,15 +129,16 @@ func (e *Engine) saveDigest(ctx context.Context, merchantID string, change diges
 	if change.setHour {
 		current.DigestHour = change.hour
 	}
-	return e.profiles.Save(ctx, current)
+	return profiles.Save(ctx, current)
 }
 
 // eraseProfile retire le profil lors de l'effacement des données (FR-019).
 func (e *Engine) eraseProfile(ctx context.Context, merchantID string) error {
-	if e.profiles == nil {
+	profiles := e.wired().profiles
+	if profiles == nil {
 		return nil
 	}
-	return e.profiles.Erase(ctx, merchantID)
+	return profiles.Erase(ctx, merchantID)
 }
 
 // HasConsent dit si la commerçante a donné son accord ; sans lui, aucun envoi automatique (FR-018).

@@ -3,9 +3,10 @@
 package conversation
 
 import (
-	"mamancompta/internal/assistant"
+	"sync"
 	"time"
 
+	"mamancompta/internal/assistant"
 	"mamancompta/internal/confirmation"
 	"mamancompta/internal/entries"
 	"mamancompta/internal/money"
@@ -129,6 +130,7 @@ type openCredit struct {
 
 // session est l'état d'une commerçante. Perdu à l'arrêt tant qu'il n'y a pas de base.
 type session struct {
+	mu            sync.Mutex // un message à la fois pour cette commerçante
 	consent       *Consent
 	consentAsked  bool
 	consentLoaded bool // l'accord a déjà été cherché dans le stockage

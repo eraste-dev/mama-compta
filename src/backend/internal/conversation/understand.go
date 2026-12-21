@@ -55,7 +55,8 @@ var (
 func (e *Engine) modelFirst(
 	ctx context.Context, s *session, msg Message, text string,
 ) (reply string, handled bool, err error) {
-	if e.interpreter == nil || pureGreeting.MatchString(text) || confirmation.Answer(text) != confirmation.Awaiting {
+	interpreter := e.wired().interpreter
+	if interpreter == nil || pureGreeting.MatchString(text) || confirmation.Answer(text) != confirmation.Awaiting {
 		return "", false, nil
 	}
 	if order.MatchString(text) {
@@ -64,7 +65,7 @@ func (e *Engine) modelFirst(
 	if (reportWords.MatchString(text) && !madeAnAmount(text)) || asksJournal(text) {
 		return "", false, nil // « mon rapport du mois » : demande précise, les règles répondent sans attendre le modèle (FR-040)
 	}
-	found, callErr := e.interpreter.Interpret(ctx, msg.Text)
+	found, callErr := interpreter.Interpret(ctx, msg.Text)
 	if callErr != nil {
 		slog.WarnContext(ctx, "compréhension indisponible", "error", callErr)
 		return "", false, nil
@@ -107,10 +108,11 @@ func (e *Engine) act(
 // chat laisse l'assistant répondre à une question hors comptabilité (ADR-008). Une phrase que les règles savent
 // lire (opération, résultat, montant) reste à elles ; en cas de panne, elles font répéter.
 func (e *Engine) chat(ctx context.Context, history []assistant.Turn, text string) (string, bool, error) {
-	if e.assistant == nil || startsNewRequest(text) || saysAnAmount(text) {
+	talker := e.wired().assistant
+	if talker == nil || startsNewRequest(text) || saysAnAmount(text) {
 		return "", false, nil
 	}
-	answer, err := e.assistant.Reply(ctx, assistant.Request{Question: text, History: history, Help: e.helpFor(ctx, text)})
+	answer, err := talker.Reply(ctx, assistant.Request{Question: text, History: history, Help: e.helpFor(ctx, text)})
 	if err != nil {
 		slog.WarnContext(ctx, "assistant indisponible", "error", err)
 		return "", false, nil

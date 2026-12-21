@@ -28,6 +28,24 @@ func RunRepositoryContract(t *testing.T, fresh func(t *testing.T) chat.Repositor
 			t.Fatalf("lines %+v err %v", lines, err)
 		}
 	})
+	t.Run("les derniers échanges seuls sont rendus, dans l'ordre", func(t *testing.T) {
+		repo := fresh(t)
+		must(t, repo.AddUserLine(ctx, "m1", "chat-0001", "t", said("un", 0)))
+		for i, text := range []string{"deux", "trois", "quatre"} {
+			must(t, repo.AddReply(ctx, "m1", "chat-0001", said(text, time.Duration(i+1)*time.Second)))
+		}
+		last, err := repo.Recent(ctx, "m1", "chat-0001", at.Add(-time.Hour), 2)
+		if err != nil || len(last) != 2 || last[0].Text != "trois" || last[1].Text != "quatre" {
+			t.Fatalf("derniers %+v err %v", last, err)
+		}
+		all, err := repo.Recent(ctx, "m1", "chat-0001", at.Add(-time.Hour), 10)
+		if err != nil || len(all) != 4 || all[0].Text != "un" {
+			t.Fatalf("tous %+v err %v", all, err)
+		}
+		if _, err := repo.Recent(ctx, "m2", "chat-0001", at.Add(-time.Hour), 2); !errors.Is(err, chat.ErrNotFound) {
+			t.Fatalf("autre commerçante : %v", err)
+		}
+	})
 	t.Run("une réponse sans conversation est refusée", func(t *testing.T) {
 		if err := fresh(t).AddReply(ctx, "m1", "chat-0001", said("x", 0)); !errors.Is(err, chat.ErrNotFound) {
 			t.Fatalf("err %v", err)
