@@ -1,0 +1,36 @@
+/** Personne qui n'a pas appris à écrire : phrases courtes, orthographe de l'oral, peu de mots. */
+import type { Persona } from "../types.ts";
+
+export const illiterate: Persona = {
+  id: "illiterate",
+  label: "Peu lettrée (vocabulaire très simple, écrit comme on parle)",
+  style: "phonetic",
+  products: ["riz", "poisson", "tomate", "pagne", "savon", "banane", "igname", "attiéké"],
+  say: {
+    sale: ["jé vandu {p} {a}", "{p} {a} jé vandu", "ma vandu {p} pour {a}", "client li pri {p} {a}", "jai vendu {p} {a}", "vente {p} {a}", "j'ai fè {a} avec {p}"],
+    saleCredit: ["jé vandu {p} {a} li va payé après", "{c} i pri {p} {a} i paye pas encore", "jai vendu {p} {a} à crédit pour {c}", "{p} {a} {c} doi moi"],
+    saleYesterday: ["hier jé vandu {p} {a}", "yèr {p} {a} jé vandu", "hier jai vendu {p} {a}"],
+    purchase: ["jé acheté {p} {a}", "jé pri {p} pour vendre {a}", "achat {p} {a}", "ma payé {p} {a} chez grossiste"],
+    businessExpense: ["jé payé taxi pour marché {a}", "jé dépansé {a} pour le transport marchandise", "loyer place {a} jé payé", "jé donné {a} pour le sac plastik"],
+    personalExpense: ["jé dépansé {a} pour moi", "jé payé médicament enfan {a}", "ékole enfan {a} jé payé", "jé mangé {a} pour moi"],
+    outflow: ["sortie de {a}", "jé sorti {a}", "{a} sorti caisse", "ya {a} qui est sorti"],
+    ambiguousAmount: ["jé vandu {p} {n}", "vente {p} {n}"],
+    saleNoAmount: ["jé vandu {p}", "ma vandu {p} aujourdui", "jé vandu {p} mais jé pas compté"],
+    correction: ["non cé {a}", "non pa ça cé {a}", "non {a}", "cé pa bon, {a}"],
+    resultToday: ["jé gagné combien aujourdui", "combien jé gagné", "ça fè combien pour moi aujourdui", "mon argent aujourdui"],
+    reportMonth: ["donne moi mon rapport du mois", "mois la combien jé gagné", "je veux voir le mois"],
+    smallTalk: ["bonjour maman", "tu va bien", "mercie beaucoup", "cé koi le prix du riz"],
+    askNoted: ["tu as noté ?", "cé noté ?", "tu as mis ça ?"],
+    greeting: ["bonjour maman", "bonsoir", "cc", "salut maman"],
+    aboutApp: ["tu fè koi", "cé koi toi", "tu peu m'aidé comment", "ça sert a koi"],
+    privacy: ["on peu voir mon argent ?", "cé secré ?", "tu dis à les autres ?"],
+    emotion: ["aujourdui marché y'a pas client", "jé fatigué", "le marché est dur cé jour", "ça va pas bien"],
+    hesitation: ["euh attend", "jé oublié", "attend un peu", "hum..."],
+    offTopic: ["cé koi le prix du riz au marché", "il va pleuvoir ?", "tu connai le foot"],
+    thanks: ["mercie", "merci maman", "dieu te bénisse"],
+    askLast: ["jé fè koi hier", "cé quoi mon dernier", "montre moi ce que jé mis"],
+    amountOnly: ["{a}", "cé {a}", "ça fè {a}"],
+    confirm: ["oui", "wi", "oui cé ça", "cé ça", "ouais"],
+    refuse: ["non", "non pa ça", "nan"],
+  },
+};

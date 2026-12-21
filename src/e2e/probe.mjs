@@ -1,0 +1,13 @@
+import { chromium } from "@playwright/test";
+import { homedir } from "node:os";
+const b = await chromium.launch({ executablePath: homedir()+"/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe" });
+const p = await b.newPage({ viewport: { width: 420, height: 900 } });
+await p.goto("http://127.0.0.1:5173");
+await p.getByRole("button", { name: "Écrire" }).click();
+const box = p.getByRole("textbox", { name: "Écrivez la phrase" });
+await box.fill("bonjour"); await box.press("Enter");
+await p.waitForSelector('[data-author="assistant"]', { timeout: 60000 });
+console.log(await p.locator('[data-author]').allInnerTexts());
+console.log(await p.getByRole("button").allInnerTexts());
+console.log(await p.evaluate(()=>localStorage.getItem("mc.merchantId")));
+await b.close();
