@@ -169,7 +169,9 @@ type aiModelRow struct {
 	TestedAt        int64
 	// TestedLatencyMs : vitesse du dernier test réussi.
 	TestedLatencyMs int64
-	CreatedAt       int64
+	// CreatedAt : sans cette balise, GORM remplirait seul un 0 avec l'heure en secondes, lue ensuite comme des
+	// nanosecondes (1970) ; un modèle antérieur à la colonne doit garder 0.
+	CreatedAt int64 `gorm:"autoCreateTime:false"`
 }
 
 func (aiModelRow) TableName() string { return "ai_models" }

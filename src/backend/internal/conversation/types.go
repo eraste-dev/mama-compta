@@ -139,3 +139,15 @@ type session struct {
 	replyOrder    []string          // ordre d'arrivée, pour oublier les plus anciennes
 	unclear       int               // « répétez » de suite, remis à zéro dès qu'on comprend (FR-016)
 }
+
+// reset remet la session à neuf après un effacement (FR-019) : seul l'accusé du message en cours sera retenu.
+// Le verrou n'est jamais remplacé : l'appelant le tient encore et le libérera (une copie l'aurait remis à zéro).
+func (s *session) reset() {
+	s.consent = nil
+	s.consentAsked = false
+	s.consentLoaded = false
+	s.proposal = nil
+	s.replies = map[string]string{}
+	s.replyOrder = nil
+	s.unclear = 0
+}
