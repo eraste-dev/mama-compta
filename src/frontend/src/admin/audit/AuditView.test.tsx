@@ -9,6 +9,17 @@ afterEach(() => {
 });
 
 describe("journal", () => {
+  it("est le premier onglet de la page Logs, l'autre montre les appels à l'IA (FR-031, FR-044)", async () => {
+    stubServer({ ...signedIn, "GET /events": () => Response.json([]),
+      "GET /activity": () => Response.json({ events: [] }) });
+    renderAdmin("/logs");
+
+    expect(await screen.findByRole("tab", { name: "Journal", selected: true })).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Logs" }));
+    expect(await screen.findByText("Aucun appel pour ces critères.")).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Logs", selected: true })).toBeTruthy();
+  });
+
   it("affiche qui a fait quoi (FR-031)", async () => {
     stubServer({
       ...signedIn,

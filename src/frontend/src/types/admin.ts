@@ -12,6 +12,8 @@ const model = z.object({
   latencyMs: z.number().int().default(0),
   /** Test assez récent pour ajouter le modèle à une action. */
   testFresh: z.boolean().default(false),
+  /** Quand le modèle a été ajouté ; nul pour un modèle ancien, dont la date n'est pas connue. */
+  createdAt: z.string().nullable().default(null),
 });
 const provider = z.object({
   id: z.string(),
@@ -50,7 +52,7 @@ const event = z.object({
   actor: z.string(),
   action: z.enum([
     "login", "logout", "test", "activate", "block", "unblock",
-    "provider_save", "provider_delete", "model_save", "model_delete", "chain_set",
+    "provider_save", "provider_delete", "model_save", "model_delete", "chain_set", "logs_clear",
   ]),
   role: z.string().optional(),
   from: z.string().optional(),
@@ -66,6 +68,20 @@ const review = z.object({
   queuedAt: z.string(),
 });
 
+const activityAction = z.enum(["understanding", "chat", "help", "transcription", "test"]);
+const activityResult = z.enum(["ok", "failed", "timeout", "bad_format", "canceled"]);
+/** Une trace d'appel à un modèle : des métadonnées seulement, jamais un texte de commerçante (FR-044). */
+const activityEvent = z.object({
+  at: z.string(),
+  action: activityAction,
+  provider: z.string(),
+  model: z.string(),
+  /** 0 : premier de la liste ; 1 ou plus : un relais. */
+  rank: z.number().int(),
+  durationMs: z.number().int(),
+  result: activityResult,
+  intent: z.string().optional(),
+});
 const account = z.object({ ref: z.string(), phoneHint: z.string(), createdAt: z.string(), blocked: z.boolean() });
 
 export const sessionSchema = z.object({ actor: z.string() });
@@ -74,6 +90,7 @@ export const aiSchema = z.object({ providers: z.array(provider), actions: z.arra
 export const availableModelsSchema = z.object({ models: z.array(z.string()) });
 export const savedSchema = z.object({ id: z.string() });
 export const eventsSchema = z.array(event);
+export const activitySchema = z.object({ events: z.array(activityEvent) });
 export const reviewsSchema = z.array(review);
 export const accountsSchema = z.array(account);
 export const testResultSchema = z.object({
@@ -83,6 +100,10 @@ export const testResultSchema = z.object({
 });
 
 export type AiView = z.infer<typeof aiSchema>;
+export type ActivityView = z.infer<typeof activitySchema>;
+export type ActivityEvent = z.infer<typeof activityEvent>;
+export type ActivityAction = z.infer<typeof activityAction>;
+export type ActivityResult = z.infer<typeof activityResult>;
 export type ProviderType = z.infer<typeof providerType>;
 export type AiProvider = z.infer<typeof provider>;
 export type AiModel = z.infer<typeof model>;

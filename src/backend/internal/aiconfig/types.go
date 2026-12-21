@@ -82,6 +82,8 @@ type Model struct {
 	TestedAt        time.Time
 	// LatencyMs est la vitesse de réponse du dernier test réussi.
 	LatencyMs int64
+	// CreatedAt : quand le modèle a été ajouté ; nul pour un modèle antérieur à cette date. Une modification ne la change pas.
+	CreatedAt time.Time
 }
 
 // Repository est le port de stockage (pattern Repository).

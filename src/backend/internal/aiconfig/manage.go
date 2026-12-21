@@ -218,7 +218,11 @@ func (s *Service) SaveModel(ctx context.Context, in ModelInput, actor string) (s
 	if err := s.record(actor, "model_save", in.Name, "ok", ""); err != nil {
 		return "", err
 	}
-	model := Model{ID: id, ProviderID: in.ProviderID, Name: in.Name, Kind: in.Kind, ReasoningEffort: in.ReasoningEffort}
+	model := Model{ID: id, ProviderID: in.ProviderID, Name: in.Name, Kind: in.Kind, ReasoningEffort: in.ReasoningEffort,
+		CreatedAt: previous.CreatedAt}
+	if !exists {
+		model.CreatedAt = s.d.Now().UTC()
+	}
 	if exists && previous.Name == model.Name && previous.Kind == model.Kind && previous.ReasoningEffort == model.ReasoningEffort {
 		model.TestedAt = previous.TestedAt // rien n'a changé : le test reste valable
 		model.LatencyMs = previous.LatencyMs

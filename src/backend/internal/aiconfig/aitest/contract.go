@@ -63,6 +63,25 @@ func RunRepositoryContract(t *testing.T, fresh func(t *testing.T) aiconfig.Repos
 			}
 		}
 	})
+	t.Run("la date d'ajout d'un modèle est relue telle quelle", func(t *testing.T) {
+		repo := fresh(t)
+		seed(t, repo)
+		added := time.Date(2026, 12, 20, 9, 0, 0, 0, time.UTC)
+		must(t, repo.SaveModel(ctx, aiconfig.Model{ID: "m3", ProviderID: "p1", Name: "récent", Kind: aiconfig.KindText, CreatedAt: added}))
+		models, _ := repo.Models(ctx)
+		for _, m := range models {
+			switch m.ID {
+			case "m3":
+				if !m.CreatedAt.Equal(added) {
+					t.Fatalf("date relue %v, voulu %v", m.CreatedAt, added)
+				}
+			case "m1":
+				if !m.CreatedAt.IsZero() {
+					t.Fatalf("un modèle sans date doit la garder nulle : %v", m.CreatedAt)
+				}
+			}
+		}
+	})
 	t.Run("modifier ne crée pas de doublon", func(t *testing.T) {
 		repo := fresh(t)
 		seed(t, repo)

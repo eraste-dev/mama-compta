@@ -85,7 +85,8 @@ func (r *AIConfig) Models(ctx context.Context) ([]aiconfig.Model, error) {
 	out := make([]aiconfig.Model, 0, len(rows))
 	for _, row := range rows {
 		out = append(out, aiconfig.Model{ID: row.ID, ProviderID: row.ProviderID, Name: row.Name,
-			Kind: aiconfig.Kind(row.Kind), ReasoningEffort: row.ReasoningEffort, TestedAt: instant(row.TestedAt), LatencyMs: row.TestedLatencyMs})
+			Kind: aiconfig.Kind(row.Kind), ReasoningEffort: row.ReasoningEffort, TestedAt: instant(row.TestedAt), LatencyMs: row.TestedLatencyMs,
+			CreatedAt: instant(row.CreatedAt)})
 	}
 	return out, err
 }
@@ -93,7 +94,8 @@ func (r *AIConfig) Models(ctx context.Context) ([]aiconfig.Model, error) {
 // SaveModel voir aiconfig.Repository : création ou mise à jour.
 func (r *AIConfig) SaveModel(ctx context.Context, m aiconfig.Model) error {
 	row := aiModelRow{ID: m.ID, ProviderID: m.ProviderID, Name: m.Name, Kind: string(m.Kind),
-		ReasoningEffort: m.ReasoningEffort, TestedAt: nanos(m.TestedAt), TestedLatencyMs: m.LatencyMs}
+		ReasoningEffort: m.ReasoningEffort, TestedAt: nanos(m.TestedAt), TestedLatencyMs: m.LatencyMs,
+		CreatedAt: nanos(m.CreatedAt)}
 	return r.db.WithContext(ctx).Clauses(clause.OnConflict{UpdateAll: true}).Create(&row).Error
 }
 

@@ -67,6 +67,7 @@ func (s *Service) seedEntry(ctx context.Context, entry config.Provider, kind Kin
 	if err := s.d.Repo.SaveProvider(ctx, provider); err != nil {
 		return "", err
 	}
-	model := Model{ID: newID(), ProviderID: provider.ID, Name: entry.Model, Kind: kind, ReasoningEffort: entry.ReasoningEffort}
+	model := Model{ID: newID(), ProviderID: provider.ID, Name: entry.Model, Kind: kind, ReasoningEffort: entry.ReasoningEffort,
+		CreatedAt: s.d.Now().UTC()}
 	return model.ID, s.d.Repo.SaveModel(ctx, model)
 }

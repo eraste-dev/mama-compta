@@ -13,9 +13,12 @@ import { useState } from "react";
 import { ADMIN } from "../../constants/texts";
 import { fetchAvailableModels } from "../../services/adminApi";
 import type { AiModel, ModelInput, ModelKind } from "../../types/admin";
+import { defaultEffort } from "./defaultEffort";
 
 interface Props {
   providerId: string;
+  /** Les données restent sur la machine : « none » est proposé pour un nouveau modèle de dialogue. */
+  isLocal: boolean;
   initial?: AiModel;
   isBusy: boolean;
   onSave: (input: ModelInput) => void;
@@ -25,11 +28,11 @@ interface Props {
 const KINDS: ModelKind[] = ["text", "embedding", "speech"];
 const EFFORTS = ["none", "low", "medium", "high"];
 
-export function ModelDialog({ providerId, initial, isBusy, onSave, onClose }: Props) {
+export function ModelDialog({ providerId, isLocal, initial, isBusy, onSave, onClose }: Props) {
   const [form, setForm] = useState<ModelInput>({
     name: initial?.name ?? "",
     kind: initial?.kind ?? "text",
-    reasoningEffort: initial?.reasoningEffort ?? "",
+    reasoningEffort: initial?.reasoningEffort ?? defaultEffort(initial?.kind ?? "text", isLocal),
   });
   // La liste vient du fournisseur ; si elle échoue, la saisie libre reste possible.
   const listed = useQuery({

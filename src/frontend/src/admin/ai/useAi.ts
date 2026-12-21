@@ -11,6 +11,7 @@ import {
   setChain,
   testModel,
 } from "../../services/adminApi";
+import { defaultEffort } from "./defaultEffort";
 import { guessKind } from "./guessKind";
 import type { ActionName, ModelInput, ProviderInput } from "../../types/admin";
 import { explain } from "../shared/explain";
@@ -46,11 +47,12 @@ export function useAi(onSessionLost: () => void) {
   });
   // Import en lot : un par un (le serveur n'a pas de route groupée), un seul message à la fin.
   const importModels = useMutation({
-    mutationFn: async ({ providerId, names }: { providerId: string; names: string[] }) => {
+    mutationFn: async ({ providerId, names, isLocal }: { providerId: string; names: string[]; isLocal: boolean }) => {
       let added = 0;
       for (const name of names) {
         try {
-          await saveModel(providerId, { name, kind: guessKind(name), reasoningEffort: "" });
+          const kind = guessKind(name);
+          await saveModel(providerId, { name, kind, reasoningEffort: defaultEffort(kind, isLocal) });
           added += 1;
         } catch (error) {
           if (!(error instanceof AdminError && error.code === "duplicate")) throw error; // déjà là : on ignore

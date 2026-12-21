@@ -7,7 +7,7 @@ import { ADMIN } from "../constants/texts";
 import { fetchSession, logout } from "../services/adminApi";
 import { AdminShell } from "./layout/AdminShell";
 import { AccountsView } from "./accounts/AccountsView";
-import { AuditView } from "./audit/AuditView";
+import { LogsView } from "./logs/LogsView";
 import { LoginView } from "./login/LoginView";
 import { AiView } from "./ai/AiView";
 import { ReviewsView } from "./reviews/ReviewsView";
@@ -30,7 +30,7 @@ export function AdminApp() {
         <Route path="/fournisseurs" element={<AiView onSessionLost={leave} />} />
         <Route path="/vocaux" element={<ReviewsView onSessionLost={leave} />} />
         <Route path="/comptes" element={<AccountsView onSessionLost={leave} />} />
-        <Route path="/journal" element={<AuditView onSessionLost={leave} />} />
+        <Route path="/logs/*" element={<LogsView onSessionLost={leave} />} />
         <Route path="*" element={<Navigate to="/fournisseurs" replace />} />
       </Routes>
     </AdminShell>

@@ -340,3 +340,22 @@ func TestSeedKeepsAnExternalModelOutOfTheChat(t *testing.T) {
 func TestMemoryRespectsTheRepositoryContract(t *testing.T) {
 	aitest.RunRepositoryContract(t, func(*testing.T) aiconfig.Repository { return aiconfig.NewMemory() })
 }
+
+// FR-042 : un modèle garde sa date d'ajout quand on le modifie ; les plus récents s'affichent en premier côté écran.
+func TestAModelKeepsItsAddedDateWhenEdited(t *testing.T) {
+	h := newHarness(t)
+	provider := h.provider(t, "local", localURL, false, "")
+	added := h.clock
+	id := h.model(t, provider, "gemma4:e2b", aiconfig.KindText)
+
+	h.clock = h.clock.Add(48 * time.Hour)
+	if _, err := h.svc.SaveModel(ctx, aiconfig.ModelInput{ID: id, ProviderID: provider, Name: "gemma4:e2b",
+		Kind: aiconfig.KindText, ReasoningEffort: "none"}, "admin"); err != nil {
+		t.Fatal(err)
+	}
+
+	view, _ := h.svc.View(ctx)
+	if got := view.Providers[0].Models[0].CreatedAt; got == nil || !got.Equal(added) {
+		t.Fatalf("date d'ajout %v, voulu %v", got, added)
+	}
+}

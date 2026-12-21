@@ -3,6 +3,7 @@
 import { z } from "zod";
 import {
   accountsSchema,
+  activitySchema,
   eventsSchema,
   reviewsSchema,
   aiSchema,
@@ -11,6 +12,7 @@ import {
   sessionSchema,
   testResultSchema,
   type Account,
+  type ActivityView,
   type AuditEvent,
   type Review,
   type ActionName,
@@ -74,6 +76,10 @@ export const deleteModel = (id: string) => request(`/ai/models/${id}`, z.unknown
 export const setChain = (action: ActionName, modelIds: string[], acceptsExternalData: boolean): Promise<AiView> =>
   request(`/ai/actions/${action}`, aiSchema, { modelIds, acceptsExternalData }, "PUT");
 
+/** Activité des appels à l'IA (FR-044) : les traces du filtre et les chiffres par modèle. */
+export const fetchActivity = (): Promise<ActivityView> => request("/activity", activitySchema);
+/** Vide les logs d'appels à l'IA ; le journal d'audit des modifications n'est jamais touché. */
+export const clearActivity = () => request("/activity", done, undefined, "DELETE");
 export const fetchReviews = (): Promise<Review[]> => request("/reviews", reviewsSchema);
 /** Le texte corrigé ne crée aucune écriture : la commerçante confirmera elle-même (FR-007). */
 export const resolveReview = (id: string, text: string): Promise<Review[]> =>

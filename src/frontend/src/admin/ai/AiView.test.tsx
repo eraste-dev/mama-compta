@@ -22,6 +22,18 @@ const openProviders = async () => {
 };
 
 describe("fournisseurs d'IA", () => {
+  it("filtre les modèles avec la barre de recherche, sans toucher aux autres fournisseurs inutilement", async () => {
+    stubServer({ ...signedIn, "GET /ai": () => Response.json(aiView()) });
+    await openProviders();
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Rechercher un modèle" }), { target: { value: "gros" } });
+
+    expect(screen.getByText("gros-modele")).toBeTruthy();
+    expect(screen.queryByText("qwen-test", { selector: "p, span" })).toBeNull();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Rechercher un modèle" }), { target: { value: "zzz" } });
+    expect(screen.getByText("Aucun modèle ne correspond.")).toBeTruthy();
+  });
+
   it("montre les actions et les fournisseurs avec leurs modèles (FR-042, FR-043)", async () => {
     stubServer({ ...signedIn, "GET /ai": () => Response.json(aiView()) });
     await open();

@@ -40,7 +40,7 @@ export function AuditView({ onSessionLost }: { onSessionLost: () => void }) {
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 3, maxWidth: 1200 }}>
       <Box>
-        <Typography component="h1" variant="h1">{ADMIN.auditTitle}</Typography>
+        <Typography component="h2" variant="h6">{ADMIN.auditTitle}</Typography>
         <Typography color="text.secondary" sx={{ mt: 0.5 }}>{ADMIN.auditHint}</Typography>
       </Box>
       {isError && <Alert severity="error">{ADMIN.errors.generic}</Alert>}

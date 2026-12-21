@@ -42,6 +42,8 @@ type ModelView struct {
 	LatencyMs       int64      `json:"latencyMs"`
 	// TestFresh : le test est assez récent pour ajouter le modèle à une action (sinon à refaire).
 	TestFresh bool `json:"testFresh"`
+	// CreatedAt : quand le modèle a été ajouté ; nul pour un modèle ancien.
+	CreatedAt *time.Time `json:"createdAt"`
 }
 
 // ActionView décrit une action et sa liste ordonnée.
@@ -105,6 +107,10 @@ func (s *Service) providerView(p Provider, models map[string]Model) ProviderView
 			continue
 		}
 		item := ModelView{ID: m.ID, Name: m.Name, Kind: m.Kind, ReasoningEffort: m.ReasoningEffort}
+		if !m.CreatedAt.IsZero() {
+			created := m.CreatedAt
+			item.CreatedAt = &created
+		}
 		if !m.TestedAt.IsZero() { // le dernier test reste montré, même ancien
 			tested := m.TestedAt
 			item.TestedAt = &tested
