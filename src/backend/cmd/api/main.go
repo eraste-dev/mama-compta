@@ -15,7 +15,10 @@ import (
 // Délais bornés pour qu'un client lent ne bloque pas le serveur.
 const (
 	headerTimeout = 5 * time.Second
-	ioTimeout     = 30 * time.Second
+	readTimeout   = 30 * time.Second
+	// writeTimeout couvre une réponse qui enchaîne deux modèles (le premier échoue après son délai, le suivant répond) :
+	// il doit rester au-dessus de la somme de leurs délais.
+	writeTimeout = 90 * time.Second
 )
 
 // main assemble les dépendances (point d'assemblage unique) et écoute sur HTTP_ADDR,
@@ -25,8 +28,8 @@ func main() {
 		Addr:              cmp.Or(os.Getenv("HTTP_ADDR"), "127.0.0.1:8080"),
 		Handler:           httpapi.NewRouter(routerConfig(loadConfig())),
 		ReadHeaderTimeout: headerTimeout,
-		ReadTimeout:       ioTimeout,
-		WriteTimeout:      ioTimeout,
+		ReadTimeout:       readTimeout,
+		WriteTimeout:      writeTimeout,
 	}
 	slog.Info("serveur démarré", "addr", server.Addr)
 	if err := server.ListenAndServe(); err != nil {

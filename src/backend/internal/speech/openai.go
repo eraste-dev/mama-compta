@@ -23,6 +23,9 @@ const (
 	doubtfulLogProb = -1.0
 )
 
+// ErrFormat marque une réponse de transcription illisible ; le journal d'activité la distingue d'une panne (FR-044).
+var ErrFormat = errors.New("transcription : réponse hors format")
+
 // OpenAICompatible adapte (pattern Adapter) tout serveur exposant
 // /audio/transcriptions : whisper.cpp, speaches, OpenAI, Groq…
 type OpenAICompatible struct {
@@ -62,7 +65,7 @@ func (o *OpenAICompatible) Transcribe(ctx context.Context, audio Audio) (Transcr
 		} `json:"segments"`
 	}
 	if json.NewDecoder(io.LimitReader(response.Body, maxResponse)).Decode(&answer) != nil {
-		return Transcript{}, errors.New("transcription : réponse hors format")
+		return Transcript{}, ErrFormat
 	}
 	text := heardOrEmpty(strings.TrimSpace(answer.Text))
 	scores := make([]float64, len(answer.Segments))

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"mamancompta/internal/account"
+	"mamancompta/internal/activity"
 	"mamancompta/internal/admin"
 	"mamancompta/internal/chat"
 	"mamancompta/internal/conversation"
@@ -49,6 +50,16 @@ type Reviews interface {
 
 var _ Reviews = (*review.Queue)(nil)
 
+// Activity est ce que l'API attend du journal d'logs (FR-044).
+//
+// Pattern : Port (côté consommateur), satisfait par *activity.Service.
+type Activity interface {
+	Recent(ctx context.Context, filter activity.Filter) ([]activity.Event, error)
+	Clear(ctx context.Context, actor string) error
+}
+
+var _ Activity = (*activity.Service)(nil)
+
 // Outbox est ce que l'API attend de la boîte d'envoi.
 //
 // Pattern : Port (côté consommateur), satisfait par *digest.Mailbox.
@@ -87,6 +98,7 @@ type Chats interface {
 	Replied(ctx context.Context, merchantID, chatID, text string) error
 	List(ctx context.Context, merchantID string) ([]chat.Chat, error)
 	Open(ctx context.Context, merchantID, chatID string) ([]chat.Line, error)
+	Recent(ctx context.Context, merchantID, chatID string, limit int) ([]chat.Line, error)
 	Rename(ctx context.Context, merchantID, chatID, title string) error
 	Pin(ctx context.Context, merchantID, chatID string, pinned bool) error
 	Delete(ctx context.Context, merchantID, chatID string) error
@@ -106,6 +118,8 @@ type Config struct {
 	// Reviews est facultative et n'a de sens qu'avec le back-office : sans l'un des deux,
 	// ses adresses répondent 404.
 	Reviews Reviews
+	// Activity est facultatif et n'a de sens qu'avec le back-office : l'activité des appels à l'IA (FR-044).
+	Activity Activity
 	// Outbox est facultative : les messages envoyés par le système, dont le bilan du soir (FR-032).
 	// nil : l'adresse répond 404.
 	Outbox Outbox

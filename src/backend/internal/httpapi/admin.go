@@ -65,6 +65,7 @@ func (config Config) mountAdmin(router *gin.Engine) {
 	})
 	config.mountAIAdmin(guarded)
 	config.mountReviews(guarded)
+	config.mountActivity(guarded)
 	config.mountAccountAdmin(guarded)
 }
 

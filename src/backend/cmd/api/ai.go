@@ -7,6 +7,7 @@ import (
 	"os"
 	"time"
 
+	"mamancompta/internal/activity"
 	"mamancompta/internal/admin"
 	"mamancompta/internal/aiconfig"
 	"mamancompta/internal/assistant"
@@ -24,8 +25,7 @@ const probePhrase = "j'ai vendu du riz à 5000 francs"
 // aiService assemble la configuration des fournisseurs d'IA (FR-042, FR-043) : base (ou mémoire), reprise du fichier
 // au premier démarrage, puis mise en service de la liste de chaque action. Elle tourne même sans back-office : c'est
 // elle qui branche la compréhension et la voix.
-func aiService(repo aiconfig.Repository, loaded config.Config, office *admin.Backoffice,
-	engine *conversation.Engine, voice *speech.Switch) *aiconfig.Service {
+func aiService(repo aiconfig.Repository, loaded config.Config, office *admin.Backoffice, serving serving) *aiconfig.Service {
 	if repo == nil {
 		repo = aiconfig.NewMemory()
 		slog.Warn("configuration d'IA en mémoire : reprise du fichier à chaque démarrage")
@@ -35,7 +35,7 @@ func aiService(repo aiconfig.Repository, loaded config.Config, office *admin.Bac
 		audit = auditAdapter{office.Audit()}
 	}
 	service := aiconfig.NewService(aiconfig.Deps{
-		Repo: repo, Getenv: os.Getenv, Sealer: sealer(), Probe: probe, List: listModels, Apply: apply(engine, voice), Audit: audit, Now: time.Now,
+		Repo: repo, Getenv: os.Getenv, Sealer: sealer(), Probe: probeWith(serving.observe), List: listModels, Apply: apply(serving), Audit: audit, Now: time.Now,
 	})
 	ctx := context.Background()
 	if err := service.Seed(ctx, loaded); err != nil {
@@ -74,31 +74,44 @@ type discardAudit struct{}
 
 func (discardAudit) Record(aiconfig.Event) error { return nil }
 
+// serving regroupe ce que la mise en service d'une liste branche : le moteur, la voix, et l'observateur qui laisse
+// une trace de chaque appel à un modèle (FR-044).
+type serving struct {
+	engine  *conversation.Engine
+	voice   *speech.Switch
+	observe activity.Observer
+}
+
+// meta décrit le modèle de rang rank d'une liste pour le journal d'activité : noms du back-office, jamais d'adresse ni de clé.
+func meta(action activity.Action, rank int, p config.Provider) activity.Meta {
+	return activity.Meta{Action: action, Provider: p.Name, Model: p.Model, Rank: rank}
+}
+
 // apply met en service la liste ordonnée d'une action : le premier fournisseur sert, les suivants prennent le relais.
 // Une liste vide désactive l'action (les règles prennent le relais pour la compréhension).
-func apply(engine *conversation.Engine, voice *speech.Switch) aiconfig.Apply {
+func apply(s serving) aiconfig.Apply {
 	return func(action aiconfig.Action, chain []config.Provider) {
 		switch action {
 		case aiconfig.Understanding:
 			list := make([]understanding.Interpreter, 0, len(chain))
-			for _, p := range chain {
-				list = append(list, interpreterFor(p))
+			for rank, p := range chain {
+				list = append(list, s.observe.Interpreter(meta(activity.Understanding, rank, p), interpreterFor(p)))
 			}
-			engine.UseInterpreter(understanding.Fallback(list...))
+			s.engine.UseInterpreter(understanding.Fallback(list...))
 		case aiconfig.Chat:
 			list := make([]assistant.Assistant, 0, len(chain))
-			for _, p := range chain {
-				list = append(list, assistantFor(p))
+			for rank, p := range chain {
+				list = append(list, s.observe.Assistant(meta(activity.Chat, rank, p), assistantFor(p)))
 			}
-			engine.UseAssistant(assistant.Fallback(list...))
+			s.engine.UseAssistant(assistant.Fallback(list...))
 		case aiconfig.Help:
-			useHelp(engine, chain)
+			useHelp(s, chain)
 		case aiconfig.Transcription:
 			list := make([]speech.Transcriber, 0, len(chain))
-			for _, p := range chain {
-				list = append(list, transcriberFor(p))
+			for rank, p := range chain {
+				list = append(list, s.observe.Transcriber(meta(activity.Transcription, rank, p), transcriberFor(p)))
 			}
-			voice.Set(speech.Fallback(list...))
+			s.voice.Set(speech.Fallback(list...))
 		default:
 			slog.Info("liste enregistrée, action pas encore branchée", "action", action, "modeles", len(chain))
 			return
@@ -115,17 +128,17 @@ func interpreterFor(p config.Provider) understanding.Interpreter {
 
 // useHelp met en service la base d'aide : un nouvel index par liste, car les vecteurs de deux modèles ne se comparent
 // pas. Liste vide : l'assistant répond sans textes d'aide.
-func useHelp(engine *conversation.Engine, chain []config.Provider) {
+func useHelp(s serving, chain []config.Provider) {
 	list := make([]knowledge.Embedder, 0, len(chain))
-	for _, p := range chain {
-		list = append(list, embedderFor(p))
+	for rank, p := range chain {
+		list = append(list, s.observe.Embedder(meta(activity.Help, rank, p), embedderFor(p)))
 	}
 	index := knowledge.NewIndex(knowledge.Fallback(list...), knowledge.Articles())
 	if index == nil {
-		engine.UseHelp(nil) // un *Index nil dans l'interface ne serait pas nil
+		s.engine.UseHelp(nil) // un *Index nil dans l'interface ne serait pas nil
 		return
 	}
-	engine.UseHelp(index)
+	s.engine.UseHelp(index)
 }
 
 func embedderFor(p config.Provider) knowledge.Embedder {
@@ -142,14 +155,21 @@ func transcriberFor(p config.Provider) speech.Transcriber {
 	return speech.NewOpenAICompatible(speech.Settings{BaseURL: p.BaseURL, Model: p.Model, APIKey: p.APIKey})
 }
 
-// probe teste un modèle avec une phrase ou un silence fictifs (FR-030).
-func probe(ctx context.Context, kind aiconfig.Kind, p config.Provider) error {
+// probeWith teste un modèle avec une phrase ou un silence fictifs (FR-030) et laisse la même trace qu'un vrai appel
+// (action « test », rang 0) : on voit ainsi dans les logs pourquoi un test échoue (délai, réponse illisible…).
+func probeWith(observe activity.Observer) aiconfig.Probe { return prober{observe}.run }
+
+// prober porte l'observateur des tests (pattern Decorator : le test passe par les mêmes enveloppes que les vrais appels).
+type prober struct{ observe activity.Observer }
+
+func (pr prober) run(ctx context.Context, kind aiconfig.Kind, p config.Provider) error {
+	at, observe := meta(activity.Test, 0, p), pr.observe
 	switch kind {
 	case aiconfig.KindSpeech:
-		_, err := transcriberFor(p).Transcribe(ctx, speech.Audio{Data: speech.Silence(), Type: "audio/wav"})
+		_, err := observe.Transcriber(at, transcriberFor(p)).Transcribe(ctx, speech.Audio{Data: speech.Silence(), Type: "audio/wav"})
 		return err
 	case aiconfig.KindText:
-		found, err := interpreterFor(p).Interpret(ctx, probePhrase)
+		found, err := observe.Interpreter(at, interpreterFor(p)).Interpret(ctx, probePhrase)
 		if err != nil {
 			return err
 		}
@@ -158,7 +178,7 @@ func probe(ctx context.Context, kind aiconfig.Kind, p config.Provider) error {
 		}
 		return nil
 	case aiconfig.KindEmbedding:
-		vectors, err := embedderFor(p).Embed(ctx, []string{probePhrase})
+		vectors, err := observe.Embedder(at, embedderFor(p)).Embed(ctx, []string{probePhrase})
 		if err != nil {
 			return err
 		}

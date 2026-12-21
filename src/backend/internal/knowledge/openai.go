@@ -18,7 +18,8 @@ const (
 	maxTexts       = 64
 )
 
-var errFormat = errors.New("réponse du modèle de vecteurs hors format")
+// ErrFormat marque une réponse du modèle illisible ; le journal d'activité la distingue d'une panne (FR-044).
+var ErrFormat = errors.New("réponse du modèle de vecteurs hors format")
 
 // OpenAICompatible adapte tout serveur exposant /embeddings (Ollama, vLLM, OpenAI…). Pattern : Adapter.
 // Aucune redirection n'est suivie : les textes et la clé ne vont que vers l'adresse configurée.
@@ -38,7 +39,7 @@ func NewOpenAICompatible(settings Settings) *OpenAICompatible {
 // Embed implémente Embedder : un vecteur par texte, dans l'ordre.
 func (o *OpenAICompatible) Embed(ctx context.Context, texts []string) ([][]float32, error) {
 	if len(texts) == 0 || len(texts) > maxTexts {
-		return nil, fmt.Errorf("%w : %d textes", errFormat, len(texts))
+		return nil, fmt.Errorf("%w : %d textes", ErrFormat, len(texts))
 	}
 	body, err := json.Marshal(map[string]any{"model": o.settings.Model, "input": texts})
 	if err != nil {
@@ -72,12 +73,12 @@ func decode(body io.Reader, want int) ([][]float32, error) {
 		} `json:"data"`
 	}
 	if json.NewDecoder(body).Decode(&answer) != nil || len(answer.Data) != want {
-		return nil, errFormat
+		return nil, ErrFormat
 	}
 	vectors := make([][]float32, want)
 	for _, d := range answer.Data {
 		if d.Index < 0 || d.Index >= want || len(d.Embedding) == 0 || vectors[d.Index] != nil {
-			return nil, errFormat
+			return nil, ErrFormat
 		}
 		vectors[d.Index] = d.Embedding
 	}

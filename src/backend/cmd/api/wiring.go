@@ -36,7 +36,9 @@ func routerConfig(loaded config.Config) httpapi.Config {
 	}
 	// Une valeur nil typée dans l'interface passerait pour un back-office actif.
 	office := backoffice()
-	ai := aiService(storage.ai, loaded, office, engine, voice)
+	observer, reader := activityTrail(storage.activity, office)
+	router.Activity = reader
+	ai := aiService(storage.ai, loaded, office, serving{engine: engine, voice: voice, observe: observer})
 	if office != nil {
 		router.Administration = office
 		router.AIConfig = ai

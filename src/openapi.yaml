@@ -197,7 +197,7 @@ paths:
   /api/admin/session:
     get: { summary: Administrateur connecté, responses: { "200": { description: "{ actor }" }, "401": { description: Non authentifié } } }
   /api/admin/ai:
-    get: { summary: "Configuration d'IA (FR-042, FR-043) : fournisseurs avec modèles, liste ordonnée de chaque action ; jamais de clé (seulement hasKey) ; keyStorage dit si la saisie de clé est active ; par modèle : testedAt, latencyMs (dernier test), testFresh (test de moins de 15 min, requis pour l'ajout à une action)", responses: { "200": { description: "{ providers, actions, types, keyStorage }" }, "401": { description: Non authentifié } } }
+    get: { summary: "Configuration d'IA (FR-042, FR-043) : fournisseurs avec modèles, liste ordonnée de chaque action ; jamais de clé (seulement hasKey) ; keyStorage dit si la saisie de clé est active ; par modèle : testedAt, latencyMs (dernier test), testFresh (test de moins de 15 min, requis pour l'ajout à une action), createdAt (date d'ajout, nulle pour un modèle ancien)", responses: { "200": { description: "{ providers, actions, types, keyStorage }" }, "401": { description: Non authentifié } } }
   /api/admin/ai/providers:
     post:
       summary: "Crée un fournisseur (adresse validée ; clé saisie en écriture seule via apiKey, ou NOM d'une variable d'environnement)"
@@ -231,6 +231,22 @@ paths:
     post: { summary: Débloque un compte, responses: { "200": { description: Liste mise à jour }, "404": { description: not_found } } }
   /api/admin/events:
     get: { summary: Journal d'audit, du plus récent au plus ancien, responses: { "200": { description: Événements } } }
+  # Logs (FR-044) : des métadonnées seulement, jamais une phrase, une réponse de modèle, une clé ni un identifiant de commerçante.
+  /api/admin/activity:
+    get:
+      summary: Appels aux modèles d'IA, les plus récents d'abord, 500 au plus
+      parameters:
+        - { name: action, in: query, schema: { enum: [understanding, chat, help, transcription, test] } }
+        - { name: result, in: query, schema: { enum: [ok, failed, timeout, bad_format, canceled] } }
+        - { name: provider, in: query, schema: { type: string, maxLength: 64 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500 } }
+      responses:
+        "200": { description: "{events: [{at, action, provider, model, rank (0 = premier de la liste, 1 ou plus = relais), durationMs, result, intent?}]}" }
+        "400": { description: Filtre inconnu }
+        "401": { description: Session absente ou expirée }
+    delete:
+      summary: Vide les logs d'appels à l'IA. Trace « logs_clear » (qui) écrite dans le journal d'audit avant la suppression, journal qui ne se vide jamais
+      responses: { "200": { description: "{ok: true}" }, "401": { description: Session absente ou expirée }, "403": { description: Origine refusée } }
   # File de revue humaine (FR-016, FR-020, FR-021) : du texte seulement, jamais d'audio ni d'identifiant de commerçante.
   /api/admin/reviews:
     get: { summary: Vocaux à vérifier, du plus ancien au plus récent, responses: { "200": { description: "Liste de {id, text, reason (low_confidence | unclear_twice), queuedAt}" } } }

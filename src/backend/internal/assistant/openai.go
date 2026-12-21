@@ -24,7 +24,8 @@ const (
 //go:embed prompts/chat.v1.txt
 var prompt string
 
-var errFormat = errors.New("réponse du modèle hors format")
+// ErrFormat marque une réponse du modèle illisible ; le journal d'activité la distingue d'une panne (FR-044).
+var ErrFormat = errors.New("réponse du modèle hors format")
 
 // OpenAICompatible adapte tout serveur exposant /chat/completions (pattern Adapter). Aucune redirection n'est
 // suivie : la question et la clé ne vont que vers l'adresse configurée.
@@ -116,11 +117,11 @@ func decode(body io.Reader) (string, error) {
 		} `json:"choices"`
 	}
 	if json.NewDecoder(body).Decode(&answer) != nil || len(answer.Choices) == 0 {
-		return "", errFormat
+		return "", ErrFormat
 	}
 	text := strings.TrimSpace(answer.Choices[0].Message.Content)
 	if text == "" {
-		return "", errFormat
+		return "", ErrFormat
 	}
 	return truncate(text, maxAnswer), nil
 }

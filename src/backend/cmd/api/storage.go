@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"mamancompta/internal/account"
+	"mamancompta/internal/activity"
 	"mamancompta/internal/aiconfig"
 	"mamancompta/internal/chat"
 	"mamancompta/internal/conversation"
@@ -26,6 +27,7 @@ type storage struct {
 	accounts account.Repository  // nil sans base : pas de comptes
 	chats    chat.Repository     // nil sans base : conversations non conservées (FR-039)
 	ai       aiconfig.Repository // nil sans base : configuration d'IA en mémoire, reprise du fichier à chaque démarrage
+	activity activity.Repository // nil sans base : logs en mémoire (FR-044)
 }
 
 // openStorage choisit le stockage (ADR-006) :
@@ -66,5 +68,6 @@ func openDatabase(path string) storage {
 	return storage{
 		entries: store.Entries(), consents: store.Consents(), profiles: store.Profiles(),
 		markers: store.Markers(), registry: store.Registry(), accounts: store.Accounts(), chats: store.Chats(), ai: store.AIConfig(),
+		activity: store.Activity(),
 	}
 }

@@ -169,6 +169,7 @@ type aiModelRow struct {
 	TestedAt        int64
 	// TestedLatencyMs : vitesse du dernier test réussi.
 	TestedLatencyMs int64
+	CreatedAt       int64
 }
 
 func (aiModelRow) TableName() string { return "ai_models" }
