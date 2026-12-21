@@ -8,9 +8,12 @@
   "askConsent": "Bonjour, je suis Maman Compta.\nJe *note vos ventes et vos achats* pour vous dire *ce que vous gagnez*.\n• Vous pouvez dire « effacez mes données » quand vous voulez.\n• Je ne note rien sans votre accord.\n*Êtes-vous d'accord ?*",
   "consentGiven": "Merci. Dites-moi ce que vous avez vendu ou acheté.",
   "greeting": "Bonjour. Comment puis-je vous aider aujourd'hui ?",
+  "wait": "Je vous écoute, prenez votre temps.",
+  "askPayDirection": "Est-ce quelqu'un qui vous a payé, ou est-ce vous qui avez payé ?",
   "nothingToCancel": "Il n'y a rien à annuler.",
   "cancelDone": "C'est annulé.",
   "askErase": "Voulez-vous effacer toutes vos données ? On ne pourra pas les retrouver.",
+  "eraseHowTo": "Oui, vous pouvez dire « effacez mes données » quand vous voulez. Je vous demanderai de confirmer : rien n'est effacé sans votre accord.",
   "erased": "Vos données sont effacées.",
   "dataKept": "D'accord, je garde vos données.",
   "readBack": "{kind} de {amount} francs{details}. C'est bien ça ?",
@@ -141,5 +144,9 @@
   "digest.resumed": "C'est noté, vous aurez le bilan chaque soir.",
   "digest.askHour": "Le bilan du soir sera envoyé à {hour} heures. C'est bien ça ?",
   "digest.hourSet": "C'est noté, le bilan du soir viendra à {hour} heures.",
-  "digest.unavailable": "Le bilan automatique n'est pas disponible pour l'instant."
+  "digest.unavailable": "Le bilan automatique n'est pas disponible pour l'instant.",
+  "journal.none": "Je n'ai encore rien noté pour vous.",
+  "journal.intro": "Voici ce que j'ai noté en dernier :",
+  "journal.item": " {kind} de {amount} francs{credit}.",
+  "journal.credit": ", à crédit"
 }

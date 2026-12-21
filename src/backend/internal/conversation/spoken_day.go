@@ -10,7 +10,7 @@ import (
 var (
 	// L'ordre compte : « avant-hier » avant « hier », « après-demain » avant « demain ».
 	dayWords = regexp.MustCompile(
-		`\b(après-demain|demain|avant-hier|hier|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b`)
+		`\b(après-demain|demain|avant-hier|hier|yèr|yer|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b`)
 	// « Elle me paiera demain » promet un paiement, elle ne date pas la vente à demain (FR-034).
 	promisedPayment = regexp.MustCompile(`\bpaie(?:ra)? (?:demain|plus tard)\b`)
 	weekdays        = map[string]time.Weekday{
@@ -28,7 +28,7 @@ func spokenDay(text string, today time.Time) (day time.Time, future bool) {
 		return today, false
 	case "demain", "après-demain":
 		return today, true
-	case "hier":
+	case "hier", "yèr", "yer": // « yèr » : hier écrit comme on le dit
 		return today.AddDate(0, 0, -1), false
 	case "avant-hier":
 		return today.AddDate(0, 0, -2), false

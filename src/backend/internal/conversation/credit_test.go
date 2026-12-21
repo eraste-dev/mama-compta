@@ -2,8 +2,10 @@ package conversation
 
 import (
 	"testing"
+	"time"
 
 	"mamancompta/internal/entries"
+	"mamancompta/internal/understanding"
 )
 
 // FR-034, FR-006, FR-007 : une vente à crédit est relue comme telle et n'est notée qu'après le « oui ».
@@ -116,5 +118,23 @@ func TestPhoneCreditSoldForCashIsNotACredit(t *testing.T) {
 	reply := h.say("j'ai vendu du crédit de téléphone à 5 000")
 	if contains(reply, "à crédit") || !contains(reply, "Vente de 5 000 francs") {
 		t.Fatalf("%q", reply)
+	}
+}
+
+// FR-034 : « j'ai donné … c'est une dette » est lu comme une dépense par le modèle ; le code recoupe et
+// relit une vente à crédit.
+func TestAGivenCreditReadAsAnExpenseByTheModelBecomesACreditSale(t *testing.T) {
+	h := interpreted(t, &fakeInterpreter{result: fiche(understanding.BusinessExpense, "25000F")})
+	h.expect("J'ai donné pour 25000F de riz, c'est une dette", "vendu à crédit")
+}
+
+// FR-033 : « yèr », écrit comme on le dit, veut dire hier.
+func TestYerMeansYesterday(t *testing.T) {
+	today := time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC)
+	for _, word := range []string{"yèr", "yer"} {
+		day, future := spokenDay("jé vandu "+word+" banane", today)
+		if future || !day.Equal(today.AddDate(0, 0, -1)) {
+			t.Errorf("%q : %v %v", word, day, future)
+		}
 	}
 }

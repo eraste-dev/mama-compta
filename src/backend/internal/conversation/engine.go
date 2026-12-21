@@ -6,8 +6,8 @@ import (
 	"sync"
 	"time"
 
-	"mamancompta/internal/entries"
 	"mamancompta/internal/assistant"
+	"mamancompta/internal/entries"
 	"mamancompta/internal/understanding"
 )
 

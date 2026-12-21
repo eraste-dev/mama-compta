@@ -39,7 +39,12 @@ var (
 	perUnit = regexp.MustCompile(`\bchacune?\b|\bchaque\b|\bpièce\b|\bl'une?\b|\bl'unité\b|` +
 		`\bpar (?:sac|carton|kilo|pagne|tas|panier|bouteille|paquet|boîte)s?\b|` +
 		`\ble (?:sac|carton|kilo|tas|panier|paquet|pagne)\b|\bla (?:bouteille|boîte)\b`)
-	nameShape = regexp.MustCompile(`^[\p{L}][\p{L}' -]*$`)
+	// customerBought : « on m'a acheté du piment » est une vente, malgré le mot « acheté ».
+	customerBought = regexp.MustCompile(`\bm'(?:a|ont) acheté|\bon m'a acheté`)
+	nameShape      = regexp.MustCompile(`^[\p{L}][\p{L}' -]*$`)
+	// claimsToHaveNoted : l'assistant n'écrit rien ; s'il dit l'avoir fait, il ment à la commerçante.
+	claimsToHaveNoted = regexp.MustCompile(`\bj'ai (?:bien )?(?:noté|enregistré|ajouté) (?:que|votre|la|une|cette|ça|cela)\b|` +
+		`\bc'est (?:bien )?(?:noté|enregistré)\b|\bje l'ai (?:bien )?noté\b`)
 
 	errNoFragment  = errors.New("morceau de montant absent de la phrase")
 	errImplausible = errors.New("montant invraisemblable")
@@ -56,7 +61,7 @@ func (e *Engine) modelFirst(
 	if order.MatchString(text) {
 		return messages.Repeat, true, nil
 	}
-	if reportWords.MatchString(text) && !madeAnAmount(text) {
+	if (reportWords.MatchString(text) && !madeAnAmount(text)) || asksJournal(text) {
 		return "", false, nil // « mon rapport du mois » : demande précise, les règles répondent sans attendre le modèle (FR-040)
 	}
 	found, callErr := e.interpreter.Interpret(ctx, msg.Text)
@@ -102,7 +107,7 @@ func (e *Engine) act(
 // chat laisse l'assistant répondre à une question hors comptabilité (ADR-008). Une phrase que les règles savent
 // lire (opération, résultat, montant) reste à elles ; en cas de panne, elles font répéter.
 func (e *Engine) chat(ctx context.Context, history []assistant.Turn, text string) (string, bool, error) {
-	if e.assistant == nil || startsNewRequest(text) {
+	if e.assistant == nil || startsNewRequest(text) || saysAnAmount(text) {
 		return "", false, nil
 	}
 	answer, err := e.assistant.Reply(ctx, assistant.Request{Question: text, History: history, Help: e.helpFor(ctx, text)})
@@ -110,13 +115,43 @@ func (e *Engine) chat(ctx context.Context, history []assistant.Turn, text string
 		slog.WarnContext(ctx, "assistant indisponible", "error", err)
 		return "", false, nil
 	}
+	if claimsToHaveNoted.MatchString(normalize(answer)) {
+		slog.WarnContext(ctx, "réponse de l'assistant écartée : prétend avoir noté") // rien n'est écrit sans « oui » (FR-007)
+		return "", false, nil
+	}
 	return answer, true, nil
+}
+
+// saysAnAmount : une phrase qui donne un montant est une opération mal lue, pas une question de conversation.
+// Les règles la prennent et font répéter plutôt que de laisser l'assistant faire croire que c'est noté (FR-007).
+func saysAnAmount(text string) bool {
+	_, err := money.Candidate(text)
+	return !errors.Is(err, money.ErrNoAmount)
+}
+
+// checkedKind : le code vérifie la nature lue par le modèle (ADR-007). Sans aucun mot de vente dans la phrase,
+// un mot d'achat clair (« chez le grossiste », « réapprovisionnement ») l'emporte sur une vente lue à tort.
+func checkedKind(text string, modelKind entries.Kind) entries.Kind {
+	if modelKind == entries.Sale && operationKind(text) == entries.Purchase && !customerBought.MatchString(text) {
+		return entries.Purchase
+	}
+	// « j'ai donné 25 000 de riz, c'est une dette » : le modèle y lit une dépense, mais un crédit dit clairement
+	// avec un verbe de don ou de prise est une vente ou un achat à crédit (FR-034).
+	if (modelKind == entries.BusinessExpense || modelKind == entries.PersonalExpense) && creditKind(text) != 0 {
+		return creditKind(text)
+	}
+	// « pour moi », « perso » : une dépense du commerce lue à tort par le modèle redevient personnelle.
+	if modelKind == entries.BusinessExpense && operationKind(text) == entries.PersonalExpense {
+		return entries.PersonalExpense
+	}
+	return modelKind
 }
 
 // proposeFrom relit une opération comprise par le modèle. Sans montant dans la phrase, on le demande.
 func (e *Engine) proposeFrom(
 	ctx context.Context, s *session, msg Message, text string, kind entries.Kind, found understanding.Interpretation,
 ) (string, bool, error) {
+	kind = checkedKind(text, kind)
 	said := heard{kind: kind, label: labelFor(text, found.Product), askAmount: true, credit: found.Credit,
 		named: nameIn(text, found.Who)}
 	amount, err := amountFrom(text, found)

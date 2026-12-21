@@ -19,9 +19,12 @@ var (
 	AskConsent      = fr.text("askConsent") // changer ce texte : changer consentTextVersion
 	ConsentGiven    = fr.text("consentGiven")
 	Greeting        = fr.text("greeting")
+	Wait            = fr.text("wait")
+	AskPayDirection = fr.text("askPayDirection")
 	NothingToCancel = fr.text("nothingToCancel")
 	CancelDone      = fr.text("cancelDone")
 	AskErase        = fr.text("askErase")
+	EraseHowTo      = fr.text("eraseHowTo")
 	Erased          = fr.text("erased")
 	DataKept        = fr.text("dataKept")
 	// CreditNotAllowed : un crédit ne se dit que pour une vente ou un achat (FR-034).

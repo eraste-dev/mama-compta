@@ -64,3 +64,21 @@ func TestErasureNeedsConfirmation(t *testing.T) {
 	}
 	h.expect("j'ai vendu pour 1 000", "d'accord")
 }
+
+// FR-019 : une question sur l'effacement répond sans lancer l'effacement ni perdre l'opération en attente.
+func TestErasureQuestionStartsNothing(t *testing.T) {
+	for _, question := range []string{
+		"Peut-on effacer mes données ?",
+		"Est-ce que je peux supprimer mes informations ?",
+		"Comment effacer mes données ?",
+	} {
+		h := consented(t)
+		h.say("j'ai vendu pour 65 000")
+		h.expect(question, "effacez mes données", "confirmer")
+		// Le « oui » d'après répond à la vente, pas à un effacement.
+		h.expect("oui", "noté")
+		if len(h.journal()) != 1 {
+			t.Fatalf("%q : la vente en attente est perdue ou effacée", question)
+		}
+	}
+}

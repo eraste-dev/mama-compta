@@ -82,6 +82,26 @@ func TestTheAssistantReceivesTheConversationHistory(t *testing.T) {
 	}
 }
 
+// FR-007 : une phrase qui dit un montant n'est jamais confiée à l'assistant, qui pourrait répondre « j'ai noté »
+// alors que rien n'est écrit. Les règles font répéter.
+func TestAPhraseWithAnAmountNeverGoesToTheAssistant(t *testing.T) {
+	talker := &fakeAssistant{answer: "J'ai noté que vous avez vendu dix mille riz."}
+	h := talking(t, talker)
+	reply := h.say("cé dix mille")
+	if len(talker.asked) != 0 || reply == talker.answer {
+		t.Fatalf("questions : %v, réponse : %q", talker.asked, reply)
+	}
+}
+
+// FR-007 : une réponse de l'assistant qui prétend avoir noté quelque chose est écartée.
+func TestAnAnswerClaimingToHaveNotedIsDiscarded(t *testing.T) {
+	talker := &fakeAssistant{answer: "C'est noté, j'ai enregistré votre vente."}
+	h := talking(t, talker)
+	if reply := h.say("ma vandu savon aujourdui"); reply == talker.answer {
+		t.Fatalf("réponse gardée : %q", reply)
+	}
+}
+
 type fakeHelper struct {
 	texts []string
 	err   error

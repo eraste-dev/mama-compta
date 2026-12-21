@@ -178,7 +178,8 @@ func TestTheEnvironmentVariableStillWorksWithoutAStoredKey(t *testing.T) {
 	}
 }
 
-func ctxNow() time.Time { return time.Date(2026, 12, 18, 10, 0, 0, 0, time.UTC) }
+// ctxNow : le service juge un test « récent » selon l'horloge réelle ; une date fixe fait échouer le test le lendemain.
+func ctxNow() time.Time { return time.Now() }
 
 // Une clé saisie suffit pour ajouter le modèle à une action, même si la variable d'environnement prévue est vide.
 func TestASavedKeyLetsTheModelJoinAnAction(t *testing.T) {

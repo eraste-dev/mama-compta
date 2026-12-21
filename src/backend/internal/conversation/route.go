@@ -3,6 +3,7 @@ package conversation
 import (
 	"context"
 	"errors"
+	"sort"
 	"strings"
 
 	"mamancompta/internal/confirmation"
@@ -39,10 +40,25 @@ func (e *Engine) route(ctx context.Context, s *session, msg Message) (string, er
 // les règles ne servent que s'il est absent, en panne ou ne reconnaît rien (ADR-007).
 func (e *Engine) routeText(ctx context.Context, s *session, msg Message, text string) (string, error) {
 	switch {
+	case erasure.MatchString(text) && erasureQuestion.MatchString(text):
+		// Répond sans toucher à l'opération en attente : le « oui » suivant lui appartient (FR-019, FR-007).
+		return messages.EraseHowTo, nil
+	case hesitation.MatchString(text) && (s.proposal == nil || !s.proposal.asksInWords()):
+		// Une question en attente (nature, nom…) est reposée par resolve plutôt que remplacée par une attente.
+		return messages.Wait, nil
+	case ambiguousPaid.MatchString(text):
+		return messages.AskPayDirection, nil // on ne devine pas qui a payé (FR-004)
 	case erasure.MatchString(text):
 		return e.proposeErasure(s, msg.MerchantID), nil
 	case cancelLast.MatchString(text):
 		return e.proposeCancel(ctx, s, msg.MerchantID)
+	case isOutflow(text):
+		// Achat, dépense du commerce ou dépense perso changent le gain : on ne devine pas (FR-004).
+		// Si la phrase dit déjà la nature (« l'électricité du commerce »), on ne la redemande pas.
+		if kind, said := natureIn(text); said {
+			return e.propose(ctx, s, msg, heard{kind: kind, askAmount: true, natureKnown: true})
+		}
+		return e.askNature(s, msg, draftFor(msg.MerchantID)), nil
 	case s.proposal != nil && !startsNewRequest(text):
 		return e.resolve(ctx, s, msg)
 	}
@@ -61,7 +77,7 @@ func startsNewRequest(text string) bool {
 		return false
 	}
 	return operationKind(text) != 0 || resultWords.MatchString(text) || balance.MatchString(text) || reportWords.MatchString(text) ||
-		owedQuery.MatchString(text) || madeAnAmount(text)
+		owedQuery.MatchString(text) || asksJournal(text) || madeAnAmount(text)
 }
 
 // routeRules est le secours sans modèle : les mots-clés reconnaissent ce qu'ils savent, le reste fait répéter.
@@ -98,6 +114,8 @@ func (e *Engine) routeQuestion(
 		answer = func() (string, error) { return e.balance(ctx, merchantID) }
 	case owedQuery.MatchString(text):
 		answer = func() (string, error) { return e.owedNow(ctx, merchantID) }
+	case asksJournal(text):
+		answer = func() (string, error) { return e.lastNoted(ctx, merchantID) }
 	case resultWords.MatchString(text):
 		answer = func() (string, error) { return e.result(ctx, merchantID, periodOf(text)) }
 	default:
@@ -137,6 +155,26 @@ func (e *Engine) owedNow(ctx context.Context, merchantID string) (string, error)
 	}
 	summary := reporting.Summarize(books, reporting.Day, e.now())
 	return messages.Owed(summary.ToCollect, summary.ToPay), nil
+}
+
+// lastNotedCount borne la liste dite à voix haute : au-delà, elle ne se retient pas.
+const lastNotedCount = 3
+
+// asksJournal : question sur ce qui est déjà noté. Une phrase qui dit un montant (« j'ai déjà noté 5 000 ») est
+// une opération, pas une question.
+func asksJournal(text string) bool { return journalQuery.MatchString(text) && !saysAnAmount(text) }
+
+// lastNoted dit les dernières opérations du journal, depuis le journal lui-même (FR-009).
+func (e *Engine) lastNoted(ctx context.Context, merchantID string) (string, error) {
+	active, err := e.journal.Active(ctx, merchantID)
+	if err != nil {
+		return "", err
+	}
+	sort.SliceStable(active, func(i, j int) bool { return active[i].RecordedAt.After(active[j].RecordedAt) })
+	if len(active) > lastNotedCount {
+		active = active[:lastNotedCount]
+	}
+	return messages.LastEntries(active), nil
 }
 
 // balance formule le bilan du mois à la demande (FR-012).

@@ -36,6 +36,44 @@ Fonctionnalité: Enregistrer une vente par la voix
     Alors l'écriture est ajoutée au journal avec le statut "confirmée"
     Et le système répond par un vocal "C'est noté"
 
+  # Trouvé par les parcours de bout en bout du 19/12 : ces façons écrites de dire oui n'étaient pas comprises.
+  @FR-006 @FR-009
+  Plan du scénario: Les façons courantes d'écrire oui ou non sont comprises
+    Étant donné une écriture de vente de 75000 FCFA en attente de confirmation
+    Quand l'utilisateur écrit "<réponse>"
+    Alors la demande est <issue>
+
+    Exemples:
+      | réponse             | issue                     |
+      | Oui, c'est correct  | confirmée                 |
+      | oui c'est bien ça   | confirmée                 |
+      | oui cé ça           | confirmée                 |
+      | wi                  | confirmée                 |
+      | Confirmé            | confirmée                 |
+      | nan                 | annulée                   |
+      | oui mais pas bien   | posée à nouveau           |
+
+  @FR-019
+  Scénario: Un effacement n'est confirmé que par un oui sans ambiguïté
+    Étant donné que « Voulez-vous effacer toutes vos données ? » vient d'être demandé
+    Quand l'utilisateur répond "ok" ou "correct"
+    Alors rien n'est effacé et la question est posée à nouveau
+
+  # Trouvé par les parcours de bout en bout du 19/12 : « sortie de 200 mille » restait sans réponse utile.
+  @FR-004 @FR-006 @FR-007
+  Plan du scénario: Une sortie d'argent sans nature fait demander pour quoi
+    Quand l'utilisateur dit "<phrase>"
+    Alors le système demande « C'est pour la marchandise, pour le commerce ou pour la maison ? »
+    Et aucune écriture n'est ajoutée
+    Quand il répond "<réponse>"
+    Alors le système relit une <nature> du même montant et attend la confirmation
+
+    Exemples:
+      | phrase                          | réponse              | nature                   |
+      | sortie de 200 000               | pour la marchandise  | achat                    |
+      | j'ai sorti 75 000 de la caisse  | pour le commerce     | dépense du commerce      |
+      | Décaissement de 40 000 FCFA     | pour moi             | dépense personnelle      |
+
   @FR-008
   Scénario: Correction du montant par la voix
     Étant donné une écriture de vente de 75000 FCFA en attente de confirmation

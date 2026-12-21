@@ -73,21 +73,29 @@ func (e *Engine) chooseNature(
 	ctx context.Context, s *session, current proposal, msg Message,
 ) (string, error) {
 	text := normalize(msg.Text)
-	var kind entries.Kind
-	switch {
-	case confirmation.Answer(text) == confirmation.Cancelled:
+	if confirmation.Answer(text) == confirmation.Cancelled {
 		s.proposal = nil
 		return messages.NotNoted, nil
-	case stockWords.MatchString(text):
-		kind = entries.Purchase
-	case businessWords.MatchString(text):
-		kind = entries.BusinessExpense
-	case personal.MatchString(text):
-		kind = entries.PersonalExpense
-	default:
+	}
+	kind, said := natureIn(text)
+	if !said {
 		return messages.AskNature, nil
 	}
 	return e.propose(ctx, s, current.origin, heard{kind: kind, askAmount: true, natureKnown: true})
+}
+
+// natureIn lit la nature d'une sortie d'argent dite dans la phrase : marchandise, commerce ou dépense personnelle.
+// said est faux quand rien n'est dit : on le demande alors (FR-004).
+func natureIn(text string) (kind entries.Kind, said bool) {
+	switch {
+	case stockWords.MatchString(text):
+		return entries.Purchase, true
+	case businessWords.MatchString(text):
+		return entries.BusinessExpense, true
+	case personalAnswer.MatchString(text):
+		return entries.PersonalExpense, true
+	}
+	return 0, false
 }
 
 // offer relit l'opération ; pour un total de journée, il ne propose que la différence avec
