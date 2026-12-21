@@ -30,12 +30,10 @@ function ThemeToggle() {
   );
 }
 
-const TITLES = { follow: TEXTS.title, pricing: TEXTS.pricing } as const;
-
 function Center({ screen }: Pick<Props, "screen">) {
-  // Sur l'accueil, rien au centre : l'orbe est la seule action. Les offres sont dans le menu.
-  if (screen === "talk") return null;
-  return <Typography component="h1" variant="h6">{TITLES[screen]}</Typography>;
+  // Seul l'écran des offres a un titre ici : le suivi a le sien dans la page, et le nom du produit est dans le menu.
+  if (screen !== "pricing") return null;
+  return <Typography component="h1" variant="h6">{TEXTS.pricing}</Typography>;
 }
 
 export function TopBar({ screen, onChange, sidebar, onNewChat, canReset }: Props) {

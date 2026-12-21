@@ -3,7 +3,8 @@ import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import Typography from "@mui/material/Typography";
 import { KIND_NAMES, TEXTS } from "../constants/texts";
-import { formatDay, formatFrancs } from "../services/format";
+import { directionOf } from "../services/entryFlow";
+import { formatDay, formatFrancs, formatSigned } from "../services/format";
 import type { Entry } from "../types/api";
 import { KindIcon } from "./KindIcon";
 
@@ -19,6 +20,9 @@ function tagsOf(entry: Entry): string[] {
   }
   return tags;
 }
+
+/** Le signe est écrit : « + » pour une entrée, « − » pour une sortie, rien pour l'épargne. */
+const SIGNS = { in: "+", out: "−", aside: "" } as const;
 
 export function EntryList({ entries }: { entries: Entry[] }) {
   if (entries.length === 0) return <Typography data-reveal color="text.secondary">{TEXTS.noEntry}</Typography>;
@@ -39,7 +43,9 @@ export function EntryList({ entries }: { entries: Entry[] }) {
               ))}
             </Box>
           </Box>
-          <Typography sx={{ fontWeight: 700, whiteSpace: "nowrap" }}>{formatFrancs(entry.amount)}</Typography>
+          <Typography sx={{ fontWeight: 700, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
+            {formatSigned(entry.amount, SIGNS[directionOf(entry.kind)])}
+          </Typography>
         </Box>
       ))}
     </Box>

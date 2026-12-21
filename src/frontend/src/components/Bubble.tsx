@@ -47,6 +47,7 @@ export function Bubble({ line, isFirstOfRun = true }: Props) {
   return (
     <Box
       component="li"
+      data-author={line.author}
       sx={{
         alignSelf: isMerchant ? "flex-end" : "flex-start",
         maxWidth: "85%",

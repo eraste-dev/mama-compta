@@ -1,4 +1,4 @@
-/** Résultat du jour en grand, semaine et mois à côté (FR-011). */
+/** Résultat du jour en grand, semaine et mois en dessous, sans carte (FR-011). */
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { PERIODS, TEXTS } from "../constants/texts";
@@ -6,22 +6,24 @@ import { formatFrancs } from "../services/format";
 import type { Journal } from "../types/api";
 
 export function Results({ journal }: { journal: Journal }) {
+  const [day, ...others] = PERIODS;
   return (
-    <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1.5 }}>
-      {PERIODS.map(({ key, name }) => {
-        const isDay = key === "day";
-        const { net, hasData } = journal[key];
-        return (
-          <Box data-reveal key={key} sx={{ p: 2.5, borderRadius: "24px", gridColumn: isDay ? "1 / -1" : "auto",
-            bgcolor: isDay ? "text.primary" : "background.paper",
-            color: isDay ? "background.default" : "text.primary" }}>
-            <Typography>{name}</Typography>
-            <Typography sx={{ fontWeight: 800, fontSize: isDay ? "2.75rem" : "1.375rem" }}>
-              {hasData ? formatFrancs(net) : TEXTS.nothingNoted}
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+      <Box data-reveal>
+        <Typography color="text.secondary">{day.name}</Typography>
+        <Typography sx={{ fontWeight: 700, fontSize: "2.75rem", lineHeight: 1.15, fontVariantNumeric: "tabular-nums" }}>
+          {journal.day.hasData ? formatFrancs(journal.day.net) : TEXTS.nothingNoted}
+        </Typography>
+        <Box sx={{ display: "flex", gap: 3, mt: 0.5 }}>
+          {others.map(({ key, name }) => (
+            <Typography key={key} variant="body2" color="text.secondary">
+              {name} <Box component="strong" sx={{ color: "text.primary", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
+                {journal[key].hasData ? formatFrancs(journal[key].net) : TEXTS.nothingNoted}
+              </Box>
             </Typography>
-          </Box>
-        );
-      })}
+          ))}
+        </Box>
+      </Box>
       {/* Le reste dû n'est pas un gain : il se dit à part, en toutes lettres (FR-034). */}
       {journal.toCollect > 0 && <Owed label={TEXTS.owedToYou} amount={journal.toCollect} />}
       {journal.toPay > 0 && <Owed label={TEXTS.youOwe} amount={journal.toPay} />}
@@ -31,7 +33,7 @@ export function Results({ journal }: { journal: Journal }) {
 
 function Owed({ label, amount }: { label: string; amount: number }) {
   return (
-    <Box data-reveal sx={{ gridColumn: "1 / -1", px: 2.5, py: 1.5, borderRadius: "24px", border: 1, borderColor: "divider" }}>
+    <Box data-reveal sx={{ px: 2.5, py: 1.5, borderRadius: "24px", border: 1, borderColor: "divider" }}>
       <Typography variant="body2">{label}</Typography>
       <Typography sx={{ fontWeight: 700 }}>{formatFrancs(amount)}</Typography>
     </Box>

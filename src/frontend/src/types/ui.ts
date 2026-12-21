@@ -84,3 +84,9 @@ export interface Pointer {
 
 /** Trois nombres : position, taille ou rotation en 3D. */
 export type Vec3 = [number, number, number];
+
+/** Sens d'une opération pour la commerçante : de l'argent qui entre, qui sort, ou mis de côté. */
+export type EntryDirection = "in" | "out" | "aside";
+
+/** Filtre de la liste des opérations (FR-009). */
+export type EntryFilter = "all" | "in" | "out";

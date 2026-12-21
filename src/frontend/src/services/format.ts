@@ -14,3 +14,6 @@ export const formatDateTime = (instant: string): string =>
 
 /** Heure d'un instant ISO (« 09:00:12 »), pour un dernier test. */
 export const formatTime = (instant: string): string => format(parseISO(instant), "HH:mm:ss", { locale: fr });
+
+/** Montant avec son signe écrit (« +45 000 F », « −12 000 F ») : le sens ne dépend jamais de la couleur seule. */
+export const formatSigned = (amount: number, sign: "+" | "−" | ""): string => `${sign}${formatFrancs(amount)}`;

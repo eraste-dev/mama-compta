@@ -6,7 +6,10 @@ import Typography from "@mui/material/Typography";
 import { useRef } from "react";
 import { AccentTitle } from "../components/AccentTitle";
 import { ScrollArea } from "../components/ScrollArea";
-import { EntryList } from "../components/EntryList";
+import { EntryFeed } from "../components/EntryFeed";
+import { FlowRing } from "../components/FlowRing";
+import { FlowTiles } from "../components/FlowTiles";
+import { ProductBars } from "../components/ProductBars";
 import { ReportCard } from "../components/ReportCard";
 import { Results } from "../components/Results";
 import { TEXTS } from "../constants/texts";
@@ -21,25 +24,20 @@ export function FollowView({ active }: { active: boolean }) {
 
   return (
     <ScrollArea>
-    <Box ref={view} sx={{ display: "flex", flexDirection: "column", gap: 3, pb: 2 }}>
-      <AccentTitle lead={TEXTS.followLead} accent={TEXTS.followAccent} />
+    <Box ref={view} sx={{ display: "flex", flexDirection: "column", gap: 2.5, pb: 2, width: 1, maxWidth: 600, mx: "auto" }}>
+      <AccentTitle lead={TEXTS.followLead} accent={TEXTS.followAccent} align="left" />
       {isError && <Alert severity="error">{TEXTS.loadError}</Alert>}
       {!data && !isError && <CircularProgress />}
       {data && (
-        // Sur ordinateur : résultats à gauche, opérations à droite.
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: { xs: 3, md: 5 },
-          alignItems: "start" }}>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-            <Results journal={data} />
-            <ReportCard />
-          </Box>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <Typography data-reveal component="h3" variant="h6">
-              {TEXTS.entries}
-            </Typography>
-            <EntryList entries={data.entries} />
-          </Box>
-        </Box>
+        // Un seul écran à la fois, même sur ordinateur : une colonne étroite, comme sur un téléphone.
+        <>
+          <Results journal={data} />
+          <FlowTiles />
+          <FlowRing />
+          <ProductBars />
+          <EntryFeed entries={data.entries} />
+          <ReportCard />
+        </>
       )}
       <Typography variant="body2" color="text.secondary">
         {TEXTS.demoData}
