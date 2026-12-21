@@ -21,7 +21,7 @@ export function ProductBars() {
   return (
     <Box data-reveal sx={{ py: 1, display: "flex", flexDirection: "column", gap: 2 }}>
       <Typography component="h3" variant="h6">{TEXTS.productsTitle}</Typography>
-      <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+      <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: 2, p: 0, m: 0, listStyle: "none" }}>
         {products.map((product, index) => (
           <Box component="li" key={product.label} sx={{ display: "flex", flexDirection: "column", gap: 0.75 }}>
             <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>

@@ -48,7 +48,7 @@ export function ReportCard() {
   const { data, isError } = useReport(merchantId, period);
 
   return (
-    <Box data-reveal sx={{ p: 2.5, borderRadius: "24px", bgcolor: "background.paper", display: "flex", flexDirection: "column", gap: 2 }}>
+    <Box data-reveal sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, flexWrap: "wrap" }}>
         <Typography component="h3" variant="h6">{TEXTS.reportTitle}</Typography>
         <ToggleButtonGroup exclusive size="small" value={period} onChange={(_, next: ReportPeriod | null) => next && setPeriod(next)}>

@@ -1,4 +1,4 @@
-/** Barre du haut : menu ou retour à gauche, accès aux offres ou titre au centre, clair/sombre à droite. */
+/** Barre du haut : menu ou retour à gauche, titre discret au centre (Suivi, Offres), clair/sombre à droite. */
 import ArrowBackIosNewRounded from "@mui/icons-material/ArrowBackIosNewRounded";
 import DarkModeOutlined from "@mui/icons-material/DarkModeOutlined";
 import AddCommentOutlined from "@mui/icons-material/AddCommentOutlined";
@@ -31,9 +31,9 @@ function ThemeToggle() {
 }
 
 function Center({ screen }: Pick<Props, "screen">) {
-  // Seul l'écran des offres a un titre ici : le suivi a le sien dans la page, et le nom du produit est dans le menu.
-  if (screen !== "pricing") return null;
-  return <Typography component="h1" variant="h6">{TEXTS.pricing}</Typography>;
+  // Les écrans Offres et Suivi ont un titre discret ici ; le nom du produit est dans le menu.
+  if (screen === "talk") return null;
+  return <Typography component="h1" variant="subtitle1" sx={{ fontWeight: 600 }}>{screen === "pricing" ? TEXTS.pricing : TEXTS.follow}</Typography>;
 }
 
 export function TopBar({ screen, onChange, sidebar, onNewChat, canReset }: Props) {

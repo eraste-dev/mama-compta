@@ -4,7 +4,6 @@
  * principale ; Google et Facebook sont grisés en attendant le SSO.
  */
 import Close from "@mui/icons-material/Close";
-import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
@@ -16,6 +15,7 @@ import { useState } from "react";
 import { ACCOUNT } from "../constants/texts";
 import { useAccount } from "../hooks/useAccount";
 import { AccountForm } from "./AccountForm";
+import { AccountSignedIn } from "./AccountSignedIn";
 import { SocialSignIn } from "./SocialSignIn";
 
 type Mode = "create" | "login";
@@ -33,20 +33,14 @@ export function AccountDialog({ isOpen, onClose }: { isOpen: boolean; onClose: (
 
   return (
     <Dialog open={isOpen} onClose={onClose} fullWidth maxWidth="xs" aria-labelledby="account-title"
-      slotProps={{ paper: { sx: { borderRadius: 4 } } }}>
+      slotProps={{ paper: { sx: { borderRadius: "16px" } } }}>
       <DialogTitle id="account-title" sx={{ px: padding, pt: padding, pb: 1, pr: 8 }}>{ACCOUNT.title}</DialogTitle>
       <IconButton onClick={onClose} aria-label={ACCOUNT.close} sx={{ position: "absolute", top: 12, right: 12 }}>
         <Close />
       </IconButton>
       <DialogContent sx={{ px: padding, pt: 1, pb: padding }}>
         {account.signedIn ? (
-          <Stack gap={3}>
-            <Alert severity="success">{account.justCreated ? ACCOUNT.created : ACCOUNT.active}</Alert>
-            <Typography color="text.secondary">{ACCOUNT.logoutHint}</Typography>
-            <Button color="inherit" variant="outlined" size="large" onClick={account.logout} sx={{ minHeight: 52 }}>
-              {ACCOUNT.logout}
-            </Button>
-          </Stack>
+          <AccountSignedIn justCreated={account.justCreated} onLogout={account.logout} />
         ) : (
           <Stack gap={3}>
             <Typography color="text.secondary">{mode === "create" ? ACCOUNT.createHint : ACCOUNT.loginHint}</Typography>

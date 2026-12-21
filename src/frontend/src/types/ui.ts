@@ -90,3 +90,14 @@ export type EntryDirection = "in" | "out" | "aside";
 
 /** Filtre de la liste des opérations (FR-009). */
 export type EntryFilter = "all" | "in" | "out";
+
+/** Catégorie de l'activité de la période : ventes, achats ou dépenses (FR-011, FR-040). */
+export interface CategoryShare {
+  key: "sales" | "purchases" | "expenses";
+  label: string;
+  amount: number;
+  /** Part du total d'activité, de 0 à 1 (sert à dessiner et à écrire le pourcentage). */
+  share: number;
+  /** Couleur du thème ; l'icône et le libellé portent le sens, jamais la couleur seule. */
+  color: "success" | "warning" | "info";
+}

@@ -19,7 +19,7 @@ export function EntryFeed({ entries }: { entries: Entry[] }) {
   const [filter, setFilter] = useState<EntryFilter>("all");
 
   return (
-    <Box data-reveal sx={{ p: 2.5, borderRadius: "24px", bgcolor: "background.paper", display: "flex", flexDirection: "column", gap: 2 }}>
+    <Box data-reveal sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
       <Typography component="h3" variant="h6">{TEXTS.entries}</Typography>
       <Box role="group" aria-label={TEXTS.flowFilters} sx={{ display: "flex", gap: 1 }}>
         {FILTERS.map(({ key, label }) => {

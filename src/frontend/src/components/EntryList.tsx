@@ -28,7 +28,7 @@ export function EntryList({ entries }: { entries: Entry[] }) {
   if (entries.length === 0) return <Typography data-reveal color="text.secondary">{TEXTS.noEntry}</Typography>;
 
   return (
-    <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+    <Box component="ul" sx={{ display: "flex", flexDirection: "column", gap: 2, p: 0, m: 0, listStyle: "none" }}>
       {[...entries].reverse().map((entry) => (
         <Box data-reveal component="li" key={entry.id} sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <KindIcon kind={entry.kind} />

@@ -46,7 +46,7 @@ export function ChatRow({ chat, isSelected, onOpen, onPin, onRename, onDelete }:
         </IconButton>
       </DrawerRow>
       <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}
-        slotProps={{ paper: { sx: { borderRadius: 3, minWidth: 200 } } }}>
+        slotProps={{ paper: { sx: { borderRadius: "12px", minWidth: 200 } } }}>
         <MenuItem onClick={choose(onPin)}>
           <ListItemIcon>{chat.pinned ? <PushPin fontSize="small" /> : <PushPinOutlined fontSize="small" />}</ListItemIcon>
           <ListItemText>{chat.pinned ? CHATS.unpin : CHATS.pin}</ListItemText>
