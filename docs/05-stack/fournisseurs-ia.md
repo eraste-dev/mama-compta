@@ -59,13 +59,13 @@ stt: { active: local }
 tts: { active: browser }
 ```
 
-- Le fichier ne contient que le **nom** de la variable d'environnement, jamais la clé.
+- Le fichier ne contient que le **nom** de la variable d'environnement, jamais la clé. Depuis le 18/12, la clé peut aussi être **saisie dans le back-office** : écriture seule, chiffrée en base (AES-256-GCM, clé maître `AI_KEY_SECRET` hors base), jamais renvoyée ni journalisée ; la clé saisie prime sur la variable.
 - `active: rules` reste possible : fonctionnement sans IA.
 - Prompts versionnés dans le dépôt.
 
-## 6. Back-office (après le 15/12)
+## 6. Back-office
 
-Il n'existe aujourd'hui aucune exigence pour lui. Propositions à faire valider avant tout code :
+**Décision du 10/12/2026** : exigences FR-028, FR-030, FR-031 retenues au cahier des charges ; FR-029 (saisie de clé) reportée, les clés restant dans l'environnement. Authentification par identifiant et mot de passe (haché avec bcrypt). Scénarios : `03-specs/features/administration_fournisseurs.feature`. Propositions d'origine :
 
 | Id proposé | Exigence |
 |---|---|

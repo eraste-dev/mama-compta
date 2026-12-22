@@ -5,13 +5,14 @@ import { useRef } from "react";
 import { TEXTS } from "../constants/texts";
 import { useReveal } from "../hooks/useReveal";
 import type { MenuProps } from "../types/ui";
+import { AccountFooter } from "./AccountFooter";
 import { DrawerHeader } from "./DrawerHeader";
 import { DrawerRow } from "./DrawerRow";
 import { NAV_LINKS } from "./navLinks";
-import { RecentEntries } from "./RecentEntries";
+import { ChatList } from "./ChatList";
 import { ScrollArea } from "./ScrollArea";
 
-export function DrawerContent({ sidebar, screen, onChange, onNewChat, onSearch }: MenuProps & { onSearch: () => void }) {
+export function DrawerContent({ sidebar, screen, onChange, onNewChat, onSearch, onAccount, chats }: MenuProps & { onSearch: () => void }) {
   const list = useRef<HTMLDivElement>(null);
   useReveal(list, { delay: 0.1 });
   const then = (action: () => void) => () => {
@@ -24,7 +25,7 @@ export function DrawerContent({ sidebar, screen, onChange, onNewChat, onSearch }
     <>
       <DrawerHeader onSearch={onSearch} onClose={sidebar.close} />
       <ScrollArea>
-        <Box ref={list} sx={{ display: "flex", flexDirection: "column", gap: 0.25, pb: 2 }}>
+        <Box ref={list} sx={{ display: "flex", flexDirection: "column", gap: 0.5, pb: 2 }}>
           <DrawerRow isSelected={screen === "talk"} onClick={then(onNewChat)}>
             <EditSquare fontSize="small" />
             {TEXTS.newChat}
@@ -35,9 +36,13 @@ export function DrawerContent({ sidebar, screen, onChange, onNewChat, onSearch }
               {name}
             </DrawerRow>
           ))}
-          <RecentEntries onOpen={then(() => onChange("follow"))} />
+          {chats && (
+            <ChatList activeId={chats.activeId} onBeforeDelete={chats.onBeforeDelete}
+              onOpen={(id) => then(() => chats.onOpen(id))()} />
+          )}
         </Box>
       </ScrollArea>
+      {onAccount && <AccountFooter onClick={then(onAccount)} />}
     </>
   );
 }

@@ -18,7 +18,8 @@ Sans Docker : installer Go 1.27, puis `cd backend && go test ./... && go run ./c
 | `internal/messages` | Phrases dites à la commerçante | FR-010, NFR-008 |
 | `internal/conversation` | Consentement, compréhension par mots-clés, parcours complet | FR-003, FR-004, FR-006, FR-018 |
 | `internal/understanding` | Classement par modèle des tournures inconnues | FR-003, NFR-014 |
-| `internal/speech` | Transcription des vocaux | FR-001, FR-002 |
+| `internal/speech` | Transcription des vocaux, avec le doute de la transcription | FR-001, FR-002, FR-016 |
+| `internal/review` | File de revue humaine des vocaux mal compris (texte seul, ajout seul) | FR-016, FR-021 |
 | `internal/config` | Choix des fournisseurs d'IA, contrôles de sortie des données | NFR-005, NFR-007, NFR-014 |
 | `internal/httpapi`, `cmd/api` | Serveur HTTP local, contrat dans `openapi.yaml` | |
 
@@ -26,7 +27,7 @@ Sans Docker : installer Go 1.27, puis `cd backend && go test ./... && go run ./c
 Au moindre doute (« 75 », deux montants, décimale, « pièces »), le code ne devine pas : il redemande.
 
 ## Pas encore fait
-- Revue humaine d'un vocal mal compris (FR-016).
+- Revue humaine (FR-016) : reste la purge à 30 jours et le retour de la correction vers la commerçante (elle devra la confirmer, FR-007). Le seuil de confiance est à calibrer sur de vraies voix.
 - Exécution automatique des scénarios `.feature` (godog).
 - Stockage durable : **le journal est en mémoire et se perd à l'arrêt**.
 - Vraie synthèse vocale (la démo utilise la voix du navigateur), WhatsApp, accueil guidé (FR-017).

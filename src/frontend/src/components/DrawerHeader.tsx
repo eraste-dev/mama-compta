@@ -14,7 +14,7 @@ interface Props {
 
 export function DrawerHeader({ onSearch, onClose }: Props) {
   return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, pl: 0.5 }}>
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, pl: 1.5, pr: 0.5, minHeight: 40 }}>
       <Logo size={28} />
       <Typography noWrap sx={{ flex: 1, fontWeight: 700, fontSize: "0.9375rem" }}>{TEXTS.title}</Typography>
       <IconButton size="small" aria-label={TEXTS.search} onClick={onSearch}>

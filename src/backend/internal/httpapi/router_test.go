@@ -12,12 +12,14 @@ import (
 	"mamancompta/internal/entries"
 )
 
-func newTestRouter() http.Handler {
+func newTestRouter() http.Handler { return NewRouter(newTestConfig()) }
+
+func newTestConfig() Config {
 	next := 0
 	now := func() time.Time { return time.Date(2026, 12, 10, 8, 0, 0, 0, time.UTC) }
 	sources := entries.Sources{Now: now, NewID: func() string { next++; return strconv.Itoa(next) }}
 	journal := entries.NewJournal(entries.NewMemoryRepository(), sources)
-	return NewRouter(Config{Engine: conversation.NewEngine(journal, now), Now: now})
+	return Config{Engine: conversation.NewEngine(journal, now), Now: now}
 }
 
 func call(router http.Handler, method, path, body string) *httptest.ResponseRecorder {
@@ -91,5 +93,29 @@ func TestReplyTellsWhatIsExpected(t *testing.T) {
 	want := `"expects":"yes_no","proposal":{"kind":"sale","amount":65000}`
 	if !strings.Contains(body, want) {
 		t.Fatalf("réponse : %s", body)
+	}
+}
+
+// FR-033, FR-034 : le suivi dit le crédit, le reste dû, l'estimation et le jour de l'opération.
+func TestJournalShowsCreditEstimateAndDay(t *testing.T) {
+	router := newTestRouter()
+	texts := []string{
+		"bonjour", "oui", "hier j'ai vendu 45 000 à crédit à Awa", "oui",
+		"aujourd'hui j'ai vendu environ 10 000 en tout", "oui",
+	}
+	for i, text := range texts {
+		body := `{"merchantId":"demo-1","messageId":"c` + strconv.Itoa(i) + `","text":"` + text + `"}`
+		if response := call(router, http.MethodPost, "/api/messages", body); response.Code != http.StatusOK {
+			t.Fatalf("%q : %d %s", text, response.Code, response.Body)
+		}
+	}
+	body := call(router, http.MethodGet, "/api/merchants/demo-1/journal", "").Body.String()
+	for _, want := range []string{
+		`"pending":true`, `"left":45000`, `"counterparty":"Awa"`, `"estimated":true`,
+		`"occurredOn":"2026-`, `"toCollect":45000`, `"toPay":0`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("journal : %s ; attendu %s", body, want)
+		}
 	}
 }

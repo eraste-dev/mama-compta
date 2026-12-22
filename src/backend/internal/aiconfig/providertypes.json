@@ -1,0 +1,14 @@
+[
+  {"id": "ollama", "label": "Ollama (local)", "baseUrl": "http://host.docker.internal:11434/v1", "apiKeyEnv": "", "externalData": false},
+  {"id": "lmstudio", "label": "LM Studio (local)", "baseUrl": "http://host.docker.internal:1234/v1", "apiKeyEnv": "", "externalData": false},
+  {"id": "vllm", "label": "vLLM / llama.cpp (local)", "baseUrl": "http://host.docker.internal:8000/v1", "apiKeyEnv": "", "externalData": false},
+  {"id": "openai", "label": "OpenAI", "baseUrl": "https://api.openai.com/v1", "apiKeyEnv": "OPENAI_API_KEY", "externalData": true},
+  {"id": "anthropic", "label": "Anthropic (Claude)", "baseUrl": "https://api.anthropic.com/v1", "apiKeyEnv": "ANTHROPIC_API_KEY", "externalData": true},
+  {"id": "gemini", "label": "Google Gemini", "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai", "apiKeyEnv": "GEMINI_API_KEY", "externalData": true},
+  {"id": "mistral", "label": "Mistral AI", "baseUrl": "https://api.mistral.ai/v1", "apiKeyEnv": "MISTRAL_API_KEY", "externalData": true},
+  {"id": "groq", "label": "Groq", "baseUrl": "https://api.groq.com/openai/v1", "apiKeyEnv": "GROQ_API_KEY", "externalData": true},
+  {"id": "openrouter", "label": "OpenRouter", "baseUrl": "https://openrouter.ai/api/v1", "apiKeyEnv": "OPENROUTER_API_KEY", "externalData": true},
+  {"id": "deepseek", "label": "DeepSeek", "baseUrl": "https://api.deepseek.com/v1", "apiKeyEnv": "DEEPSEEK_API_KEY", "externalData": true},
+  {"id": "nvidia", "label": "NVIDIA (NIM)", "baseUrl": "https://integrate.api.nvidia.com/v1", "apiKeyEnv": "NVIDIA_API_KEY", "externalData": true},
+  {"id": "generic", "label": "Serveur compatible OpenAI (générique)", "baseUrl": "", "apiKeyEnv": "", "externalData": false}
+]

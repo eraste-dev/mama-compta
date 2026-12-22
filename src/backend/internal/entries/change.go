@@ -37,6 +37,14 @@ func (j *Journal) replace(ctx context.Context, change Change, edit func(*Entry))
 	if i < 0 {
 		return Entry{}, ErrNotActive
 	}
+	// Les règlements pointent vers cette ligne : la remplacer les laisserait sans opération.
+	settled, err := j.hasSettlements(ctx, change.MerchantID, change.EntryID)
+	if err != nil {
+		return Entry{}, err
+	}
+	if settled {
+		return Entry{}, ErrHasSettlements
+	}
 	next := active[i]
 	next.Replaces, next.Author, next.SourceID = next.ID, change.Author, ""
 	edit(&next)

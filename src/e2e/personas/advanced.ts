@@ -1,0 +1,36 @@
+/** Personne avancée : vocabulaire comptable, phrases denses, demandes précises. */
+import type { Persona } from "../types.ts";
+
+export const advanced: Persona = {
+  id: "advanced",
+  label: "Avancée (vocabulaire comptable, demandes précises)",
+  style: "formal",
+  products: ["riz", "poisson", "tissus wax", "savon", "bananes plantain", "attiéké"],
+  say: {
+    sale: ["Encaissement de {a} : vente de {p}, règlement comptant", "Comptabilise une vente de {p} pour {a}, payée en espèces", "J'enregistre une vente de {p} : {a} (comptant)"],
+    saleCredit: ["Vente à crédit de {p}, {a}, client {c}, paiement différé", "Facture {c} : {p} {a}, à encaisser sous 7 jours", "Vente {p} {a} non encaissée, créance {c}"],
+    saleYesterday: ["Régularisation : vente de {p} d'hier, {a}", "Hier : vente de {p} {a} (oubli de saisie)"],
+    purchase: ["Achat de marchandises ({p}) pour {a}", "Réapprovisionnement {p} {a} auprès du grossiste", "Décaissement {a} : achat de {p}"],
+    businessExpense: ["Charge d'exploitation : loyer du local {a}", "Frais de transport sur achats {a}", "Décaissement {a} pour l'électricité du commerce"],
+    personalExpense: ["Prélèvement personnel de {a}", "Dépense non professionnelle {a}, frais de santé", "Retrait pour usage privé {a}"],
+    outflow: ["Décaissement de {a}", "Sortie de caisse {a}", "Sortie de {a} ce jour"],
+    ambiguousAmount: ["Vente {p} {n}", "Encaissement {n} sur {p}"],
+    saleNoAmount: ["J'ai conclu une vente de {p}", "Enregistre une vente de {p}, montant à préciser"],
+    correction: ["Rectification : le montant exact est {a}", "Non, corrige le montant : {a}", "Erreur de saisie, lire {a}"],
+    resultToday: ["Quel est mon résultat net du jour ?", "Donne-moi la marge de la journée", "Où en suis-je aujourd'hui en résultat ?"],
+    reportMonth: ["Génère le rapport d'activité du mois", "Je voudrais le bilan mensuel avec la marge par produit", "Rapport du mois, avec les observations"],
+    smallTalk: ["Quelle est la différence entre un résultat et une trésorerie ?", "Comment calculer ma marge brute ?", "Peux-tu m'expliquer le crédit fournisseur ?"],
+    askNoted: ["Confirme-moi que la sortie est bien enregistrée", "L'écriture a-t-elle été passée ?", "Est-ce comptabilisé ?"],
+    greeting: ["Bonjour, je souhaite faire ma comptabilité du jour", "Bonsoir"],
+    aboutApp: ["Quelles sont tes limites en matière de comptabilité ?", "Tu gères quelles catégories d'opérations ?", "Comment classes-tu une dépense mixte ?"],
+    privacy: ["Où sont stockées mes données et combien de temps ?", "Comment je supprime mon historique ?", "Mes écritures sont-elles auditables ?"],
+    emotion: ["La trésorerie est tendue ce mois-ci", "J'ai un souci de marge sur le riz"],
+    hesitation: ["Attends, je vérifie la facture", "Je dois recompter avant de te dire le montant"],
+    offTopic: ["Que penses-tu du taux de change ?", "Peux-tu me recommander un logiciel de facturation ?"],
+    thanks: ["Merci, parfait", "Très bien, merci"],
+    askLast: ["Liste-moi les dernières écritures", "Quelle est la dernière opération enregistrée ?"],
+    amountOnly: ["{a}", "Montant : {a}", "Le montant est de {a}"],
+    confirm: ["Oui, c'est correct", "Confirmé", "Oui"],
+    refuse: ["Non, annule", "Non, ne note pas", "Non"],
+  },
+};

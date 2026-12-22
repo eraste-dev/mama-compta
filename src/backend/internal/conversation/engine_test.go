@@ -172,5 +172,5 @@ func TestCancelLastEntry(t *testing.T) {
 func TestUnknownMessageAsksToRepeat(t *testing.T) {
 	h := consented(t)
 	h.expect("il fait chaud", "répéter")
-	h.expect("j'ai vendu du riz", "répéter")
+	h.expect("j'ai vendu du riz", "Quel est le montant") // opération comprise : on demande le montant
 }

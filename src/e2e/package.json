@@ -1,0 +1,14 @@
+{
+  "name": "maman-compta-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "report": "node lib/summarize.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

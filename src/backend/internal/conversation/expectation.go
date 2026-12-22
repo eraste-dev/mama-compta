@@ -23,15 +23,18 @@ type Expectation struct {
 
 // Expectation retourne l'attente en cours d'une commerçante (FR-006).
 func (e *Engine) Expectation(merchantID string) Expectation {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	s := e.sessions[merchantID]
-	switch {
-	case s == nil:
+	s := e.existing(merchantID)
+	if s == nil {
 		return Expectation{}
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	switch {
 	case s.consent == nil && s.consentAsked:
 		return Expectation{Answer: AnswerYesNo}
 	case s.proposal == nil || e.now().After(s.proposal.pending.ExpiresAt):
+		return Expectation{}
+	case s.proposal.asksInWords():
 		return Expectation{}
 	}
 	answer := AnswerYesNo

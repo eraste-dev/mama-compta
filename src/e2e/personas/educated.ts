@@ -1,0 +1,36 @@
+/** Personne instruite : français écrit correct, phrases complètes, parfois des abréviations. */
+import type { Persona } from "../types.ts";
+
+export const educated: Persona = {
+  id: "educated",
+  label: "Instruite (français écrit correct)",
+  style: "plain",
+  products: ["riz", "poisson", "tomates", "pagnes", "savon", "bananes", "igname", "attiéké"],
+  say: {
+    sale: ["J'ai vendu du {p} pour {a}.", "Vente de {p} : {a}", "J'ai vendu 3 sacs de {p} à {a}", "Ce matin j'ai vendu du {p} pour {a}", "Un client a pris du {p}, {a}"],
+    saleCredit: ["J'ai vendu du {p} à crédit, {a}", "J'ai vendu {a} de {p} à {c}, elle me paiera demain", "Vente à crédit {p} {a} pour {c}", "J'ai donné pour {a} de {p}, c'est une dette"],
+    saleYesterday: ["Hier j'ai vendu du {p} pour {a}", "Hier, vente de {p} {a}"],
+    purchase: ["J'ai acheté du {p} pour {a}", "Achat de {p} : {a}", "J'ai payé {a} de {p} au fournisseur"],
+    businessExpense: ["J'ai payé le loyer du local, {a}", "Dépense transport marchandises {a}", "J'ai payé l'électricité du magasin {a}"],
+    personalExpense: ["J'ai dépensé {a} pour la scolarité de mon enfant", "Dépense personnelle {a} (médicaments)", "J'ai pris {a} pour mes besoins personnels"],
+    outflow: ["Sortie de {a}", "J'ai sorti {a} de la caisse", "Il y a eu une sortie de {a} aujourd'hui"],
+    ambiguousAmount: ["J'ai vendu du {p} à {n}", "Vente de {p} : {n}"],
+    saleNoAmount: ["J'ai vendu des {p}", "J'ai vendu du {p} ce matin"],
+    correction: ["Non, c'est {a}", "Non, correction : {a}", "Erreur de ma part, c'est {a}", "Non ce n'est pas ça, {a}"],
+    resultToday: ["J'ai gagné combien aujourd'hui ?", "Quel est mon résultat du jour ?", "Combien j'ai fait aujourd'hui ?"],
+    reportMonth: ["Je veux mon rapport du mois", "Peux-tu me donner mon rapport du mois ?", "Mon bilan du mois s'il te plaît"],
+    smallTalk: ["Bonjour, comment allez-vous ?", "Merci beaucoup", "Qu'est-ce que tu peux faire pour moi ?", "Comment je peux ajouter une dépense ?"],
+    askNoted: ["Tu as bien noté la sortie ?", "Est-ce que c'est enregistré ?", "C'est noté ?"],
+    greeting: ["Bonjour", "Bonsoir, comment ça va ?", "Salut"],
+    aboutApp: ["Qu'est-ce que tu peux faire exactement ?", "À quoi tu sers ?", "Comment ça marche ?"],
+    privacy: ["Est-ce que mes informations sont en sécurité ?", "Qui peut voir mes ventes ?", "Peut-on effacer mes données ?"],
+    emotion: ["Les affaires sont difficiles en ce moment", "La journée a été longue", "Il y a peu de clients cette semaine"],
+    hesitation: ["Attends, je réfléchis", "Euh, je ne suis pas sûr du montant", "Un instant s'il te plaît"],
+    offTopic: ["Quel temps fait-il demain ?", "Tu connais un bon transporteur ?", "Quel est le prix du riz en ce moment ?"],
+    thanks: ["Merci beaucoup", "Merci, c'est gentil"],
+    askLast: ["Qu'est-ce que j'ai noté hier ?", "Rappelle-moi ma dernière opération", "Qu'est-ce qui est déjà enregistré ?"],
+    amountOnly: ["{a}", "C'était {a}", "Le montant est {a}"],
+    confirm: ["Oui", "Oui, c'est bien ça", "Oui c'est correct"],
+    refuse: ["Non", "Non, ne note pas", "Non, annule"],
+  },
+};

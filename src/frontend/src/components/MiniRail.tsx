@@ -1,4 +1,5 @@
 /** Tiroir réduit sur ordinateur : une colonne d'icônes, nommées au survol. */
+import AccountCircleOutlined from "@mui/icons-material/AccountCircleOutlined";
 import EditSquare from "@mui/icons-material/EditSquare";
 import SearchRounded from "@mui/icons-material/SearchRounded";
 import Box from "@mui/material/Box";
@@ -7,6 +8,7 @@ import Tooltip from "@mui/material/Tooltip";
 import type { ReactNode } from "react";
 import { TEXTS } from "../constants/texts";
 import type { Screen } from "../types/ui";
+import { accountLabel } from "./AccountFooter";
 import { Logo } from "./Logo";
 import { NAV_LINKS } from "./navLinks";
 
@@ -35,9 +37,10 @@ interface Props {
   onNewChat: () => void;
   onSearch: () => void;
   onChange: (screen: Screen) => void;
+  onAccount?: () => void;
 }
 
-export function MiniRail({ screen, onExpand, onNewChat, onSearch, onChange }: Props) {
+export function MiniRail({ screen, onExpand, onNewChat, onSearch, onChange, onAccount }: Props) {
   return (
     <Box component="aside" sx={{ width: 68, flexShrink: 0, height: "100dvh", py: 1.5, gap: 1, display: "flex",
       flexDirection: "column", alignItems: "center", borderRight: "1px solid", borderColor: "divider" }}>
@@ -55,6 +58,13 @@ export function MiniRail({ screen, onExpand, onNewChat, onSearch, onChange }: Pr
           <Icon />
         </RailButton>
       ))}
+      {onAccount && (
+        <Box sx={{ mt: "auto" }}>
+          <RailButton name={accountLabel()} onClick={onAccount}>
+            <AccountCircleOutlined />
+          </RailButton>
+        </Box>
+      )}
     </Box>
   );
 }

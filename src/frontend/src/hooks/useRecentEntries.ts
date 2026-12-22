@@ -1,9 +1,10 @@
 /** Opérations notées, les plus récentes d'abord, filtrées par nom ou libellé. */
-import { DEMO_MERCHANT, KIND_NAMES } from "../constants/texts";
+import { KIND_NAMES } from "../constants/texts";
 import { useJournal } from "./useJournal";
+import { useMerchantId } from "./useMerchantId";
 
 export function useRecentEntries(query = "", limit = 12) {
-  const { data, isError } = useJournal(DEMO_MERCHANT);
+  const { data, isError } = useJournal(useMerchantId());
   const wanted = query.trim().toLowerCase();
   const entries = [...(data?.entries ?? [])]
     .reverse()

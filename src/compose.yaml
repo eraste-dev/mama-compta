@@ -10,34 +10,65 @@ services:
     environment:
       HTTP_ADDR: ":8080"
       CONFIG_PATH: /config/ai.yaml
+      # Journal conservé entre deux démarrages (FR-009), dans src/data/ (visible, ignoré par Git) :
+      # supprimer ce dossier repart d'un journal vide. Données fictives seulement (ADR-006).
+      DATABASE_PATH: /data/maman.db
+      # Back-office (FR-028) : sans ADMIN_PASSWORD_HASH, il n'existe pas. Voir .env.example.
+      ADMIN_USER: "${ADMIN_USER:-admin}"
+      ADMIN_PASSWORD_HASH: "${ADMIN_PASSWORD_HASH:-}"
+      # Comptes facultatifs (FR-037) : sans ACCOUNT_SECRET (32 caractères au moins), ils n'existent pas.
+      ACCOUNT_SECRET: "${ACCOUNT_SECRET:-}"
+      AUDIT_PATH: /data/audit.jsonl
+      # File de revue humaine des vocaux mal compris (FR-016) : du texte, jamais d'audio.
+      REVIEW_PATH: /data/reviews.jsonl
       # Clé d'une API en ligne, lue dans l'environnement du poste si elle existe.
       LLM_API_KEY: "${LLM_API_KEY:-}"
-    volumes: ["./config:/config:ro"]
+      # Clé maître qui chiffre les clés saisies dans le back-office (32 caractères au moins) ; absente : saisie désactivée.
+      AI_KEY_SECRET: "${AI_KEY_SECRET:-}"
+      # Clés des fournisseurs proposés dans le back-office : le formulaire ne reçoit que le NOM de la variable.
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      MISTRAL_API_KEY: "${MISTRAL_API_KEY:-}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
+      DEEPSEEK_API_KEY: "${DEEPSEEK_API_KEY:-}"
+      NVIDIA_API_KEY: "${NVIDIA_API_KEY:-}"
+    volumes: ["./config:/config:ro", "./data:/data"]
     networks: [default, voice]
     read_only: true
+    tmpfs: ["/tmp"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
-  # Télécharge une seule fois le modèle Whisper (environ 470 Mo) et vérifie son empreinte.
+  # Télécharge une seule fois les modèles (Whisper, environ 470 Mo, et le détecteur de voix
+  # Silero, moins de 1 Mo) et vérifie leur empreinte SHA-256 à chaque démarrage.
   stt-model:
     image: &whisper ghcr.io/ggml-org/whisper.cpp@sha256:3bfc7b757d5a20c7c956bd9ae460020a0a2d8b059f9b6194d495b65bf99a1ab9
     volumes: ["whisper:/models"]
     command:
       - |
         cd /models
-        sum="1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b  ggml-small.bin"
-        echo "$$sum" | sha256sum -c && exit 0
-        curl -fsSL -o ggml-small.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin
-        echo "$$sum" | sha256sum -c
+        fetch() {
+          echo "$$2  $$1" | sha256sum -c && return 0
+          curl -fsSL -o "$$1" "$$3" && echo "$$2  $$1" | sha256sum -c
+        }
+        fetch ggml-small.bin 1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b \
+          https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin || exit 1
+        fetch ggml-silero-v5.1.2.bin 29940d98d42b91fbd05ce489f3ecf7c72f0a42f027e4875919a28fb4c04ea2cf \
+          https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin || exit 1
 
   # Transcription locale : réseau interne, aucun port publié, audio en mémoire seulement.
+  # --vad : seules les parties parlées sont transcrites, donc le silence et le bruit ne
+  # donnent plus de phrases inventées (FR-002, FR-016).
   stt:
     image: *whisper
     depends_on:
       stt-model: {condition: service_completed_successfully}
     command: >-
       "exec whisper-server -m /models/ggml-small.bin -l fr -t 2 -nt --host 0.0.0.0 --port 8080
-      --inference-path /v1/audio/transcriptions --convert --tmp-dir /tmp"
+      --inference-path /v1/audio/transcriptions --convert --tmp-dir /tmp
+      --vad --vad-model /models/ggml-silero-v5.1.2.bin --suppress-nst"
     working_dir: /tmp
     volumes: ["whisper:/models:ro"]
     tmpfs: ["/tmp"]
@@ -50,8 +81,28 @@ services:
     image: golang:1.27
     profiles: [tools]
     working_dir: /app
-    volumes: ["./backend:/app", "gocache:/root/.cache/go-build", "gomod:/go/pkg/mod"]
+    volumes: ["./backend:/app", "./eval:/eval:ro", "gocache:/root/.cache/go-build", "gomod:/go/pkg/mod"]
     command: go test -cover ./...
+
+  # Comparaison de fournisseurs de transcription (docs/04-qualite/evaluation-stt.md).
+  # Les enregistrements restent dans eval/stt/audio, hors dépôt.
+  sttbench:
+    image: golang:1.27
+    profiles: [tools]
+    working_dir: /app
+    volumes: ["./backend:/app", "./eval:/eval:ro", "gocache:/root/.cache/go-build", "gomod:/go/pkg/mod"]
+    networks: [default, voice]
+    entrypoint: ["go", "run", "./cmd/sttbench", "-corpus", "/eval/stt/corpus.json", "-audio", "/eval/stt/audio"]
+
+  # Mesure de la compréhension du texte (docs/05-stack/adr-007-comprehension-par-modele.md).
+  # Interroge l'API en marche : lancer d'abord `just up api`.
+  compbench:
+    image: golang:1.27
+    profiles: [tools]
+    working_dir: /app
+    volumes: ["./backend:/app", "./eval:/eval:ro", "gocache:/root/.cache/go-build", "gomod:/go/pkg/mod"]
+    networks: [default]
+    entrypoint: ["go", "run", "./cmd/compbench", "-corpus", "/eval/comprehension/corpus.json", "-url", "http://api:8080"]
 
   lint:
     image: golangci/golangci-lint:v2.16.0

@@ -6,10 +6,11 @@ import (
 )
 
 var (
-	spaces     = strings.NewReplacer(" ", " ", " ", " ", "’", "'")
-	grouped    = regexp.MustCompile(`\b\d{1,3}(?:[ .]\d{3})+\b`)
-	decimal    = regexp.MustCompile(`\d[,.]\d`)
-	glued      = regexp.MustCompile(`(\d)(fcfa|cfa|francs?|f)\b`)
+	spaces  = strings.NewReplacer(" ", " ", " ", " ", "’", "'")
+	grouped = regexp.MustCompile(`\b\d{1,3}(?:[ .]\d{3})+\b`)
+	decimal = regexp.MustCompile(`\d[,.]\d`)
+	// glued sépare le chiffre de son unité écrite collée : « 75000fcfa », « 200mille » (très courant sur téléphone).
+	glued      = regexp.MustCompile(`(\d)(fcfa|cfa|francs?|f|milles?)\b`)
 	digitsWord = regexp.MustCompile(`\d[\p{L}]`)
 	separators = regexp.MustCompile(`[^\p{L}\p{N}']+`)
 )

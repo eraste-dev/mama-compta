@@ -4,6 +4,60 @@ info: { title: Maman Compta, version: 0.1.0 }
 paths:
   /health:
     get: { responses: { "200": { description: Service disponible } } }
+  /api/merchants:
+    post:
+      summary: Délivre un identifiant de commerçante aléatoire (sans compte) ; corps « {} », type application/json exigé
+      responses:
+        "201":
+          description: Identifiant à garder dans le navigateur ; seul moyen d'accéder aux données
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  merchantId: { type: string, pattern: "^[a-z0-9-]{1,32}$" }
+  /api/accounts:
+    post:
+      summary: Crée le compte (numéro ivoirien à 10 chiffres + mot de passe de 8 caractères au moins) d'une commerçante existante (FR-037) ; 404 sans service de comptes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [merchantId, phone, password]
+              properties:
+                merchantId: { type: string, pattern: "^[a-z0-9-]{1,32}$" }
+                phone: { type: string, maxLength: 32 }
+                password: { type: string, maxLength: 128 }
+      responses:
+        "201": { description: Compte créé }
+        "400": { description: "invalid_phone ou weak_password (champ error)" }
+        "404": { description: Commerçante inconnue }
+        "409": { description: "taken (numéro déjà utilisé) ou has_account" }
+        "429": { description: locked (trop de demandes depuis cette adresse) }
+  /api/accounts/login:
+    post:
+      summary: Retrouve l'identifiant d'une commerçante par numéro et mot de passe (FR-037)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, password]
+              properties:
+                phone: { type: string, maxLength: 32 }
+                password: { type: string, maxLength: 128 }
+      responses:
+        "200":
+          description: Identifiant à garder dans le navigateur
+          content:
+            application/json:
+              schema: { type: object, properties: { merchantId: { type: string } } }
+        "401": { description: "bad_credentials : identique pour un numéro inconnu et un mauvais mot de passe" }
+        "403": { description: "blocked : compte bloqué par l'équipe (après un mot de passe correct)" }
+        "429": { description: "locked : 5 échecs en 15 minutes pour ce numéro" }
   /api/messages:
     post:
       requestBody:
@@ -17,6 +71,8 @@ paths:
                 merchantId: { type: string, pattern: "^[a-z0-9-]{1,32}$" }
                 messageId: { type: string, maxLength: 64 }
                 text: { type: string, maxLength: 500 }
+                chatId: { type: string, maxLength: 64, description: "Conversation où ranger l'échange ; créée au premier message (FR-039)" }
+                doubtful: { type: boolean, description: "La transcription doute d'elle-même : le message part en revue humaine, il n'écrit ni ne confirme rien (FR-016)" }
       responses:
         "200":
           description: Phrase à dire
@@ -46,12 +102,49 @@ paths:
           description: Texte entendu, vide si rien n'est audible
           content:
             application/json:
-              schema: { type: object, properties: { text: { type: string } } }
+              schema: { type: object, properties: { text: { type: string }, doubtful: { type: boolean, description: "Confiance de transcription trop faible (FR-016)" } } }
         "400": { description: Vocal vide }
         "413": { description: Vocal trop long }
         "415": { description: Format refusé }
         "502": { description: Transcription indisponible }
         "503": { description: Voix non configurée }
+  /api/merchants/{merchantId}/chats:
+    get:
+      summary: Conversations conservées, épinglées d'abord puis les plus récentes (FR-039). 404 sans base de données.
+      parameters: [{ name: merchantId, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: "{ chats: [{ id, title, pinned, updatedAt }] }" }
+        "404": { description: Commerçante inconnue }
+  /api/merchants/{merchantId}/chats/{chatId}:
+    get:
+      summary: Les échanges d'une conversation, dans l'ordre. 404 identique pour une conversation inexistante et celle d'une autre commerçante.
+      parameters:
+        - { name: merchantId, in: path, required: true, schema: { type: string } }
+        - { name: chatId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "{ lines: [{ author: merchant|assistant, text }] }" }
+        "404": { description: Conversation introuvable }
+    patch:
+      summary: Renomme (1 à 60 caractères) et/ou épingle une conversation.
+      parameters:
+        - { name: merchantId, in: path, required: true, schema: { type: string } }
+        - { name: chatId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { title: { type: string, maxLength: 60 }, pinned: { type: boolean } } }
+      responses:
+        "204": { description: Modifiée }
+        "400": { description: Titre invalide ou corps vide }
+        "404": { description: Conversation introuvable }
+    delete:
+      summary: Supprime la conversation et ses échanges ; aucune écriture du journal n'est touchée.
+      parameters:
+        - { name: merchantId, in: path, required: true, schema: { type: string } }
+        - { name: chatId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Supprimée }
+        "404": { description: Conversation introuvable }
   /api/merchants/{merchantId}/journal:
     get:
       parameters: [{ name: merchantId, in: path, required: true, schema: { type: string } }]
@@ -61,6 +154,111 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Journal" }
+  /api/merchants/{merchantId}/report:
+    get:
+      summary: "Rapport d'activité (FR-040, FR-041) : chiffres, marge par produit (inconnue sans achat), au plus 3 observations de règles fixes"
+      parameters: [{ name: period, in: query, schema: { type: string, enum: [month, week], default: month } }]
+      responses: { "200": { description: "{ period, hasData, sales, purchases, expenses, result, products[], observations[] }" }, "400": { description: Période inconnue }, "404": { description: Commerçante inconnue } }
+  /api/merchants/{merchantId}/export.csv:
+    get:
+      summary: "Journal de la période en CSV (FR-022) : une ligne par écriture, montants entiers, sans identifiant ; envoyé puis oublié (no-store)"
+      parameters: [{ name: period, in: query, schema: { type: string, enum: [month, week], default: month } }]
+      responses: { "200": { description: Fichier CSV à télécharger }, "404": { description: Commerçante inconnue } }
+  /api/merchants/{merchantId}/export.pdf:
+    get:
+      summary: "Rapport de la période en PDF (FR-022) : chiffres, marge par produit, observations, mention « non audité » ; sans identifiant ; envoyé puis oublié (no-store)"
+      parameters: [{ name: period, in: query, schema: { type: string, enum: [month, week], default: month } }]
+      responses: { "200": { description: Fichier PDF à télécharger }, "400": { description: Période inconnue }, "404": { description: Commerçante inconnue } }
+  /api/merchants/{merchantId}/outbox:
+    get:
+      summary: Messages envoyés par le système, dont le bilan du soir (FR-032) ; 404 sans boîte d'envoi
+      parameters: [{ name: merchantId, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: Messages, du plus ancien au plus récent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  messages:
+                    type: array
+                    items: { type: object, properties: { at: { type: string, format: date-time }, text: { type: string } } }
+        "404": { description: Pas de boîte d'envoi }
+  # Back-office (FR-028, FR-030, FR-031) : présent seulement si ADMIN_PASSWORD_HASH est défini.
+  # Session par cookie HttpOnly SameSite=Strict (mc_admin) ; toute écriture d'une autre origine est refusée (403).
+  /api/admin/login:
+    post:
+      summary: Ouvre une session (5 échecs de suite bloquent 5 minutes)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [username, password], properties: { username: { type: string, maxLength: 64 }, password: { type: string, maxLength: 72 } } } } } }
+      responses: { "200": { description: Session ouverte }, "401": { description: Identifiant ou mot de passe incorrect }, "429": { description: Connexion bloquée } }
+  /api/admin/logout:
+    post: { summary: Ferme la session, responses: { "200": { description: Session fermée } } }
+  /api/admin/session:
+    get: { summary: Administrateur connecté, responses: { "200": { description: "{ actor }" }, "401": { description: Non authentifié } } }
+  /api/admin/ai:
+    get: { summary: "Configuration d'IA (FR-042, FR-043) : fournisseurs avec modèles, liste ordonnée de chaque action ; jamais de clé (seulement hasKey) ; keyStorage dit si la saisie de clé est active ; par modèle : testedAt, latencyMs (dernier test), testFresh (test de moins de 15 min, requis pour l'ajout à une action), createdAt (date d'ajout, nulle pour un modèle ancien)", responses: { "200": { description: "{ providers, actions, types, keyStorage }" }, "401": { description: Non authentifié } } }
+  /api/admin/ai/providers:
+    post:
+      summary: "Crée un fournisseur (adresse validée ; clé saisie en écriture seule via apiKey, ou NOM d'une variable d'environnement)"
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [name, type, baseUrl], properties: { name: { type: string }, type: { type: string }, baseUrl: { type: string }, apiKeyEnv: { type: string }, externalData: { type: boolean }, apiKey: { type: string, maxLength: 512, writeOnly: true, description: "Clé saisie : chiffrée en base, jamais renvoyée ni journalisée ; vide = garder l'existante" }, clearKey: { type: boolean, description: "Retire la clé enregistrée" } } } } } }
+      responses: { "200": { description: "{ id }" }, "400": { description: "invalid_address | invalid_name | invalid_setting | duplicate" }, "409": { description: key_missing } }
+  /api/admin/ai/providers/{id}:
+    put: { summary: Modifie un fournisseur (ses modèles sont à retester), responses: { "200": { description: "{ id }" }, "404": { description: not_found } } }
+    delete: { summary: Retire un fournisseur et ses modèles, responses: { "200": { description: Retiré }, "409": { description: "in_use : un modèle sert encore une action" } } }
+  /api/admin/ai/providers/{id}/available-models:
+    get: { summary: "Modèles que le fournisseur annonce (GET {adresse}/models, clé lue côté serveur, jamais rendue) ; au plus 500 noms valides", responses: { "200": { description: "{ models[] }" }, "404": { description: unknown_provider }, "409": { description: "key_missing ou key_storage_off" }, "501": { description: no_list }, "502": { description: unreachable } } }
+  /api/admin/ai/providers/{id}/models:
+    post:
+      summary: Ajoute un modèle (genre text, embedding ou speech)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [name, kind], properties: { name: { type: string }, kind: { type: string }, reasoningEffort: { type: string } } } } } }
+      responses: { "200": { description: "{ id }" }, "400": { description: "invalid_name | invalid_setting | duplicate" } }
+  /api/admin/ai/models/{id}:
+    put: { summary: Modifie un modèle (remet son test à zéro), responses: { "200": { description: "{ id }" }, "404": { description: not_found } } }
+    delete: { summary: Retire un modèle, responses: { "200": { description: Retiré }, "409": { description: in_use } } }
+  /api/admin/ai/models/{id}/test:
+    post: { summary: Teste un modèle (phrase ou silence fictifs), responses: { "200": { description: "{ ok, latencyMs, detail: ok | unreachable | unexpected }" }, "409": { description: "key_missing | no_probe" } } }
+  /api/admin/ai/actions/{action}:
+    put:
+      summary: "Remplace la liste ordonnée d'une action (understanding, chat, help, transcription) ; chaque modèle testé il y a moins de 15 min, du bon genre, local si l'action l'exige, accord pour tout fournisseur en ligne"
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [modelIds], properties: { modelIds: { type: array, items: { type: string } }, acceptsExternalData: { type: boolean } } } } } }
+      responses: { "200": { description: Configuration mise à jour }, "409": { description: "not_tested | consent_required | local_only | wrong_kind | key_missing" } }
+  /api/admin/accounts:
+    get: { summary: "Comptes (FR-038) : référence opaque, numéro masqué, date, état ; jamais l'identifiant ni le numéro entier", responses: { "200": { description: Liste } } }
+  /api/admin/accounts/{ref}/block:
+    post: { summary: Bloque un compte (journalisé sans numéro), responses: { "200": { description: Liste mise à jour }, "404": { description: not_found } } }
+  /api/admin/accounts/{ref}/unblock:
+    post: { summary: Débloque un compte, responses: { "200": { description: Liste mise à jour }, "404": { description: not_found } } }
+  /api/admin/events:
+    get: { summary: Journal d'audit, du plus récent au plus ancien, responses: { "200": { description: Événements } } }
+  # Logs (FR-044) : des métadonnées seulement, jamais une phrase, une réponse de modèle, une clé ni un identifiant de commerçante.
+  /api/admin/activity:
+    get:
+      summary: Appels aux modèles d'IA, les plus récents d'abord, 500 au plus
+      parameters:
+        - { name: action, in: query, schema: { enum: [understanding, chat, help, transcription, test] } }
+        - { name: result, in: query, schema: { enum: [ok, failed, timeout, bad_format, canceled] } }
+        - { name: provider, in: query, schema: { type: string, maxLength: 64 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500 } }
+      responses:
+        "200": { description: "{events: [{at, action, provider, model, rank (0 = premier de la liste, 1 ou plus = relais), durationMs, result, intent?}]}" }
+        "400": { description: Filtre inconnu }
+        "401": { description: Session absente ou expirée }
+    delete:
+      summary: Vide les logs d'appels à l'IA. Trace « logs_clear » (qui) écrite dans le journal d'audit avant la suppression, journal qui ne se vide jamais
+      responses: { "200": { description: "{ok: true}" }, "401": { description: Session absente ou expirée }, "403": { description: Origine refusée } }
+  # File de revue humaine (FR-016, FR-020, FR-021) : du texte seulement, jamais d'audio ni d'identifiant de commerçante.
+  /api/admin/reviews:
+    get: { summary: Vocaux à vérifier, du plus ancien au plus récent, responses: { "200": { description: "Liste de {id, text, reason (low_confidence | unclear_twice), queuedAt}" } } }
+  /api/admin/reviews/{id}/resolve:
+    post:
+      summary: Enregistre le texte corrigé au nom de la session ; ne crée aucune écriture comptable (FR-007)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [text], properties: { text: { type: string, maxLength: 500 } } } } } }
+      responses: { "200": { description: Liste mise à jour }, "400": { description: invalid_text }, "404": { description: not_found }, "409": { description: already_done } }
+  /api/admin/reviews/{id}/reject:
+    post:
+      summary: Écarte un vocal inutilisable, au nom de la session
+      responses: { "200": { description: Liste mise à jour }, "404": { description: not_found }, "409": { description: already_done } }
 components:
   schemas:
     Result:
@@ -74,6 +272,11 @@ components:
         amount: { type: integer, description: FCFA }
         label: { type: string }
         recordedAt: { type: string, format: date-time }
+        occurredOn: { type: string, format: date, description: Jour de l'opération (FR-033) }
+        estimated: { type: boolean, description: Montant approximatif, dit « environ » (FR-033) }
+        pending: { type: boolean, description: Vente ou achat à crédit (FR-034) }
+        counterparty: { type: string, description: Client ou fournisseur dit, peut être vide }
+        left: { type: integer, description: Reste à encaisser ou à payer en FCFA, zéro si réglé }
     Journal:
       type: object
       properties:
@@ -81,3 +284,5 @@ components:
         day: { $ref: "#/components/schemas/Result" }
         week: { $ref: "#/components/schemas/Result" }
         month: { $ref: "#/components/schemas/Result" }
+        toCollect: { type: integer, description: Reste à encaisser en FCFA, toutes dates confondues }
+        toPay: { type: integer, description: Reste à payer en FCFA, toutes dates confondues }

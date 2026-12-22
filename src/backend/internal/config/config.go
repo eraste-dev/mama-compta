@@ -7,14 +7,11 @@ import (
 	"github.com/goccy/go-yaml"
 )
 
-// rules désigne le fonctionnement sans IA.
-const rules = "rules"
-
 // Load lit le fichier désigné ; chemin vide : règles seules. getenv fournit les
 // secrets. Erreur : fichier illisible ou réglage refusé, à traiter comme fatale.
 func Load(path string, getenv func(string) string) (Config, error) {
 	if path == "" {
-		return Config{}, nil
+		return Config{Active: map[string]string{RoleLLM: Rules, RoleSTT: Rules}}, nil
 	}
 	data, err := os.ReadFile(path) //nolint:gosec // chemin choisi par l'exploitant, jamais par un client
 	if err != nil {
@@ -37,13 +34,17 @@ func parse(data []byte, getenv func(string) string) (Config, error) {
 	if err != nil {
 		return Config{}, fmt.Errorf("stt : %w", err)
 	}
-	return Config{Provider: llm, STT: stt}, nil
+	return Config{
+		Provider: llm, STT: stt,
+		Catalog: map[string][]Provider{RoleLLM: catalogOf(f.LLM, getenv), RoleSTT: catalogOf(f.STT, getenv)},
+		Active:  map[string]string{RoleLLM: activeName(f.LLM), RoleSTT: activeName(f.STT)},
+	}, nil
 }
 
 // resolve valide le fournisseur actif d'un rôle ; nil si le rôle est désactivé.
 func resolve(s section, getenv func(string) string) (*Provider, error) {
 	name := s.Active
-	if name == "" || name == rules {
+	if name == "" || name == Rules {
 		return nil, nil
 	}
 	chosen, ok := s.Providers[name]

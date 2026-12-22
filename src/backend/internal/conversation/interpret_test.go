@@ -43,16 +43,17 @@ func TestUnknownPhrasingIsReadBackBeforeAnyEntry(t *testing.T) {
 	}
 }
 
-func TestRulesAnswerWithoutCallingTheModel(t *testing.T) {
-	fake := &fakeInterpreter{}
+// Un « oui » ou un simple bonjour n'ont pas besoin du modèle : seule une nouvelle phrase le consulte.
+func TestConfirmationAndGreetingAnswerWithoutCallingTheModel(t *testing.T) {
+	fake := &fakeInterpreter{result: understanding.Interpretation{Intent: understanding.Sale, AmountText: "3000 francs"}}
 	h := interpreted(t, fake)
 
 	h.say("j'ai vendu du riz à 3000 francs")
 	h.say("oui")
 	h.say("bonjour")
 
-	if fake.calls != 0 {
-		t.Fatalf("%d appels au modèle", fake.calls)
+	if fake.calls != 1 {
+		t.Fatalf("%d appels au modèle, un seul attendu (la phrase de vente)", fake.calls)
 	}
 }
 
@@ -73,7 +74,6 @@ func TestModelFailureOrDoubtAsksToRepeat(t *testing.T) {
 		"panne":           {err: errors.New("indisponible")},
 		"hors sujet":      {result: understanding.Interpretation{Intent: understanding.Other}},
 		"valeur inconnue": {result: understanding.Interpretation{Intent: "erase"}},
-		"sans montant":    {result: understanding.Interpretation{Intent: understanding.Sale}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			interpreted(t, fake).expect("le marché était calme", messages.Repeat)
@@ -99,4 +99,25 @@ func TestModelCanRecogniseAQuestion(t *testing.T) {
 	h.expect("comment va mon commerce", messages.Balance(h.emptyBalance()))
 }
 
-func (h *harness) emptyBalance() reporting.Balance { return reporting.MonthlyBalance(nil, h.now) }
+func (h *harness) emptyBalance() reporting.Balance {
+	return reporting.MonthlyBalance(reporting.Books{}, h.now)
+}
+
+// FR-028 : retirer le modèle à chaud ramène aux règles seules.
+func TestRemovingTheInterpreterFallsBackToRules(t *testing.T) {
+	h := consented(t)
+	h.engine.UseInterpreter(&fakeInterpreter{})
+	h.engine.UseInterpreter(nil)
+	h.expect("blabla incompréhensible", "répéter")
+}
+
+// Le modèle peut aussi répondre « ce qu'on me doit » : le code calcule, sans rien écrire (FR-034).
+func TestTheModelCanAskWhatIsOwed(t *testing.T) {
+	h := interpreted(t, &fakeInterpreter{result: understanding.Interpretation{Intent: understanding.Owed}})
+
+	h.expect("dis-moi les gens qui n'ont pas encore réglé", "Personne ne vous doit rien")
+
+	if len(h.journal()) != 0 {
+		t.Fatal("une question ne doit rien écrire")
+	}
+}

@@ -12,7 +12,7 @@ var smallWords = map[string]Amount{
 
 // scaleWords donne la valeur des multiplicateurs.
 var scaleWords = map[string]Amount{
-	"mille": 1_000, "million": 1_000_000, "millions": 1_000_000,
+	"mille": 1_000, "milles": 1_000, "million": 1_000_000, "millions": 1_000_000,
 }
 
 // unitWords désigne la monnaie.
@@ -22,4 +22,6 @@ var unitWords = map[string]bool{"franc": true, "francs": true, "f": true, "fcfa"
 // « pièces » a un sens local à confirmer avec le Lead.
 var unsupportedWords = map[string]bool{
 	"demi": true, "demie": true, "virgule": true, "pièce": true, "pièces": true,
+	// Un milliard dépasse tout montant plausible : « mille milliards » ne doit jamais se lire « mille ».
+	"milliard": true, "milliards": true,
 }
