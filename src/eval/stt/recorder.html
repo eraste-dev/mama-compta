@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enregistrer le jeu de phrases</title>
+<style>
+  body { font: 18px system-ui; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+  #phrase { font-size: 1.8rem; min-height: 5rem; margin: 1rem 0; }
+  button { font: inherit; padding: .6rem 1.2rem; margin-right: .5rem; }
+  #state { color: #555; }
+</style>
+</head>
+<body>
+<h1>Enregistrer le jeu de phrases</h1>
+<p>Lisez la phrase à voix normale, comme au marché. Pour « silence », ne dites rien ; pour « bruit »,
+laissez le bruit ambiant. Chaque enregistrement se télécharge sous le nom attendu
+(<code>v01.webm</code>…) : rangez-les dans <code>src/eval/stt/audio/</code> (ce dossier n'est jamais versé au dépôt).</p>
+<p id="progress"></p>
+<div id="phrase"></div>
+<p><button id="record">Enregistrer</button><button id="previous">Précédente</button><button id="next">Suivante</button></p>
+<p id="state"></p>
+<script>
+// Outil de mesure local (NFR-003) : rien n'est envoyé nulle part, tout reste dans le navigateur.
+const DURATION_SILENCE_MS = 4000;
+let clips = [], index = 0, recorder = null, stream = null;
+const $ = (id) => document.getElementById(id);
+
+function show() {
+  const clip = clips[index];
+  $("progress").textContent = `Phrase ${index + 1} sur ${clips.length} · ${clip.category}`;
+  $("phrase").textContent = clip.text || (clip.category === "bruit" ? "(laissez le bruit, sans parler)" : "(ne dites rien)");
+  $("state").textContent = "";
+}
+
+function save(blob, id) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `${id}.webm`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+async function toggleRecording() {
+  if (recorder) { recorder.stop(); return; }
+  stream = stream || await navigator.mediaDevices.getUserMedia({ audio: true });
+  const chunks = [], clip = clips[index];
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = (event) => chunks.push(event.data);
+  recorder.onstop = () => {
+    save(new Blob(chunks, { type: "audio/webm" }), clip.id);
+    recorder = null;
+    $("record").textContent = "Enregistrer";
+    $("state").textContent = `${clip.id} enregistrée. Passez à la suivante.`;
+  };
+  recorder.start();
+  $("record").textContent = "Arrêter";
+  $("state").textContent = "Enregistrement…";
+  if (!clip.text) setTimeout(() => recorder && recorder.stop(), DURATION_SILENCE_MS);
+}
+
+function move(step) {
+  if (recorder) return;
+  index = Math.min(Math.max(index + step, 0), clips.length - 1);
+  show();
+}
+
+$("record").onclick = () => toggleRecording().catch((error) => { $("state").textContent = `Micro indisponible : ${error.message}`; });
+$("previous").onclick = () => move(-1);
+$("next").onclick = () => move(1);
+
+fetch("corpus.json").then((response) => response.json()).then((corpus) => { clips = corpus.clips; show(); })
+  .catch(() => { $("phrase").textContent = "corpus.json introuvable : servez ce dossier (voir la doc)."; });
+</script>
+</body>
+</html>

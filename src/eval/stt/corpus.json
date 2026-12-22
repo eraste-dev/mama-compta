@@ -1,0 +1,239 @@
+{
+ "_aide": "Phrases fictives, sans nom ni numéro. Silence : rester sans parler 4 s. Bruit : bruit de marché sans parole, 4 s.",
+ "clips": [
+  {
+   "id": "v01",
+   "category": "vente",
+   "text": "j'ai vendu trois sacs de riz à soixante-quinze mille francs",
+   "amount": 75000
+  },
+  {
+   "id": "v02",
+   "category": "vente",
+   "text": "j'ai vendu du poisson pour deux mille cinq cents francs",
+   "amount": 2500
+  },
+  {
+   "id": "v03",
+   "category": "vente",
+   "text": "j'ai vendu des tomates, quinze mille francs",
+   "amount": 15000
+  },
+  {
+   "id": "v04",
+   "category": "vente",
+   "text": "j'ai vendu deux pagnes à vingt mille francs",
+   "amount": 20000
+  },
+  {
+   "id": "v05",
+   "category": "vente",
+   "text": "aujourd'hui j'ai vendu pour quarante-cinq mille francs",
+   "amount": 45000
+  },
+  {
+   "id": "v06",
+   "category": "vente",
+   "text": "j'ai vendu à crédit pour vingt mille francs",
+   "amount": 20000
+  },
+  {
+   "id": "v07",
+   "category": "vente",
+   "text": "j'ai vendu cinq cents francs de piment",
+   "amount": 500
+  },
+  {
+   "id": "v08",
+   "category": "vente",
+   "text": "j'ai vendu un sac d'igname à douze mille cinq cents francs",
+   "amount": 12500
+  },
+  {
+   "id": "v09",
+   "category": "vente",
+   "text": "j'ai vendu pour cent cinquante mille francs",
+   "amount": 150000
+  },
+  {
+   "id": "v10",
+   "category": "vente",
+   "text": "j'ai vendu des sacs à deux cent soixante-dix mille francs",
+   "amount": 270000
+  },
+  {
+   "id": "v11",
+   "category": "vente",
+   "text": "j'ai vendu du riz à quatre-vingt-dix-neuf mille francs",
+   "amount": 99000
+  },
+  {
+   "id": "v12",
+   "category": "vente",
+   "text": "euh j'ai vendu euh du riz, dix mille francs",
+   "amount": 10000
+  },
+  {
+   "id": "a01",
+   "category": "achat",
+   "text": "j'ai acheté dix kilos d'oignons à huit mille francs",
+   "amount": 8000
+  },
+  {
+   "id": "a02",
+   "category": "achat",
+   "text": "j'ai payé le stock, cent vingt mille francs",
+   "amount": 120000
+  },
+  {
+   "id": "a03",
+   "category": "achat",
+   "text": "j'ai acheté de l'huile pour trente mille francs",
+   "amount": 30000
+  },
+  {
+   "id": "a04",
+   "category": "achat",
+   "text": "on m'a livré des ignames, j'ai donné douze mille francs",
+   "amount": 12000
+  },
+  {
+   "id": "d01",
+   "category": "depense",
+   "text": "le transport m'a pris sept cents francs",
+   "amount": 700
+  },
+  {
+   "id": "d02",
+   "category": "depense",
+   "text": "j'ai payé la place du marché, mille francs",
+   "amount": 1000
+  },
+  {
+   "id": "d03",
+   "category": "depense",
+   "text": "j'ai payé le taxi pour deux mille francs",
+   "amount": 2000
+  },
+  {
+   "id": "d04",
+   "category": "depense",
+   "text": "j'ai mis cinq mille francs pour l'école du petit",
+   "amount": 5000
+  },
+  {
+   "id": "c01",
+   "category": "credit",
+   "text": "la cliente m'a payé dix mille francs de sa dette",
+   "amount": 10000
+  },
+  {
+   "id": "c02",
+   "category": "credit",
+   "text": "elle a remboursé la moitié, cinq mille francs",
+   "amount": 5000
+  },
+  {
+   "id": "c03",
+   "category": "credit",
+   "text": "il me doit encore trois mille francs",
+   "amount": 3000
+  },
+  {
+   "id": "r01",
+   "category": "resultat",
+   "text": "j'ai gagné combien aujourd'hui",
+   "amount": 0
+  },
+  {
+   "id": "r02",
+   "category": "resultat",
+   "text": "faites-moi le bilan de la semaine",
+   "amount": 0
+  },
+  {
+   "id": "r03",
+   "category": "resultat",
+   "text": "combien on me doit",
+   "amount": 0
+  },
+  {
+   "id": "r04",
+   "category": "resultat",
+   "text": "comment va mon commerce",
+   "amount": 0
+  },
+  {
+   "id": "r05",
+   "category": "resultat",
+   "text": "j'ai gagné combien ce mois-ci",
+   "amount": 0
+  },
+  {
+   "id": "o01",
+   "category": "reponse",
+   "text": "oui",
+   "amount": 0
+  },
+  {
+   "id": "o02",
+   "category": "reponse",
+   "text": "non",
+   "amount": 0
+  },
+  {
+   "id": "o03",
+   "category": "reponse",
+   "text": "oui c'est bon",
+   "amount": 0
+  },
+  {
+   "id": "o04",
+   "category": "reponse",
+   "text": "non ce n'est pas ça",
+   "amount": 0
+  },
+  {
+   "id": "o05",
+   "category": "reponse",
+   "text": "répétez s'il vous plaît",
+   "amount": 0
+  },
+  {
+   "id": "g01",
+   "category": "salutation",
+   "text": "bonjour",
+   "amount": 0
+  },
+  {
+   "id": "g02",
+   "category": "salutation",
+   "text": "merci beaucoup",
+   "amount": 0
+  },
+  {
+   "id": "s01",
+   "category": "silence",
+   "text": "",
+   "amount": 0
+  },
+  {
+   "id": "s02",
+   "category": "silence",
+   "text": "",
+   "amount": 0
+  },
+  {
+   "id": "b01",
+   "category": "bruit",
+   "text": "",
+   "amount": 0
+  },
+  {
+   "id": "b02",
+   "category": "bruit",
+   "text": "",
+   "amount": 0
+  }
+ ]
+}

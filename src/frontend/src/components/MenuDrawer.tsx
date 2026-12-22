@@ -3,14 +3,16 @@ import Box from "@mui/material/Box";
 import Drawer from "@mui/material/Drawer";
 import { useState } from "react";
 import type { MenuProps } from "../types/ui";
+import { AccountDialog } from "./AccountDialog";
 import { DrawerContent } from "./DrawerContent";
 import { MiniRail } from "./MiniRail";
 import { SearchDialog } from "./SearchDialog";
 
-const paper = { p: 1.5, gap: 1, display: "flex", flexDirection: "column" };
+// Marges sur la grille de 4 px : 16 autour, 24 entre la tête et la liste.
+const paper = { p: 2, gap: 3, display: "flex", flexDirection: "column" };
 
 function Panel(props: MenuProps & { onSearch: () => void }) {
-  const { sidebar, screen, onChange, onNewChat, onSearch } = props;
+  const { sidebar, screen, onChange, onNewChat, onSearch, onAccount } = props;
   if (!sidebar.isDocked) {
     return (
       <Drawer open={sidebar.isOpen} onClose={sidebar.close}
@@ -21,7 +23,7 @@ function Panel(props: MenuProps & { onSearch: () => void }) {
   }
   if (!sidebar.isOpen) {
     return <MiniRail screen={screen} onExpand={sidebar.open} onNewChat={onNewChat} onSearch={onSearch}
-      onChange={onChange} />;
+      onChange={onChange} onAccount={onAccount} />;
   }
   return (
     <Box component="aside" sx={{ ...paper, width: 280, flexShrink: 0, height: "100dvh",
@@ -33,6 +35,7 @@ function Panel(props: MenuProps & { onSearch: () => void }) {
 
 export function MenuDrawer(props: MenuProps) {
   const [isSearching, setSearching] = useState(false);
+  const [isAccountOpen, setAccountOpen] = useState(false);
   const pick = () => {
     setSearching(false);
     props.onChange("follow");
@@ -41,7 +44,8 @@ export function MenuDrawer(props: MenuProps) {
 
   return (
     <>
-      <Panel {...props} onSearch={() => setSearching(true)} />
+      <Panel {...props} onSearch={() => setSearching(true)} onAccount={() => setAccountOpen(true)} />
+      <AccountDialog isOpen={isAccountOpen} onClose={() => setAccountOpen(false)} />
       <SearchDialog isOpen={isSearching} onClose={() => setSearching(false)} onPick={pick} />
     </>
   );

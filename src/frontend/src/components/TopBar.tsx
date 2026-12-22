@@ -1,11 +1,10 @@
-/** Barre du haut : menu ou retour à gauche, accès aux offres ou titre au centre, clair/sombre à droite. */
+/** Barre du haut : menu ou retour à gauche, titre discret au centre (Suivi, Offres), clair/sombre à droite. */
 import ArrowBackIosNewRounded from "@mui/icons-material/ArrowBackIosNewRounded";
-import AutoAwesomeRounded from "@mui/icons-material/AutoAwesomeRounded";
 import DarkModeOutlined from "@mui/icons-material/DarkModeOutlined";
+import AddCommentOutlined from "@mui/icons-material/AddCommentOutlined";
 import MenuRounded from "@mui/icons-material/MenuRounded";
 import LightModeOutlined from "@mui/icons-material/LightModeOutlined";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import { useColorScheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { TEXTS } from "../constants/texts";
@@ -16,6 +15,9 @@ interface Props {
   screen: Screen;
   onChange: (screen: Screen) => void;
   sidebar: Sidebar;
+  onNewChat: () => void;
+  /** Vrai quand la discussion a des messages : « Nouvelle conversation » a alors un sens. */
+  canReset: boolean;
 }
 
 function ThemeToggle() {
@@ -28,26 +30,17 @@ function ThemeToggle() {
   );
 }
 
-const TITLES = { follow: TEXTS.title, voice: TEXTS.voiceTitle, pricing: TEXTS.pricing } as const;
-
-function Center({ screen, onChange }: Omit<Props, "sidebar">) {
-  if (screen !== "talk") {
-    return <Typography component="h1" variant="h6">{TITLES[screen]}</Typography>;
-  }
-  return (
-    <Button color="inherit" startIcon={<AutoAwesomeRounded color="primary" />} onClick={() => onChange("pricing")}
-      sx={{ borderRadius: 99, minHeight: 48, px: 3, bgcolor: "background.paper",
-        boxShadow: "0 6px 20px rgba(34,26,24,.08)" }}>
-      {TEXTS.pricing}
-    </Button>
-  );
+function Center({ screen }: Pick<Props, "screen">) {
+  // Les écrans Offres et Suivi ont un titre discret ici ; le nom du produit est dans le menu.
+  if (screen === "talk") return null;
+  return <Typography component="h1" variant="subtitle1" sx={{ fontWeight: 600 }}>{screen === "pricing" ? TEXTS.pricing : TEXTS.follow}</Typography>;
 }
 
-export function TopBar({ screen, onChange, sidebar }: Props) {
+export function TopBar({ screen, onChange, sidebar, onNewChat, canReset }: Props) {
   return (
-    <Box component="header" sx={{ display: "grid", gridTemplateColumns: "52px 1fr 52px", alignItems: "center",
+    <Box component="header" sx={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center",
       justifyItems: "center", px: { xs: 2, md: 4 }, py: 2 }}>
-      <Box data-frame sx={{ display: "flex" }}>
+      <Box data-frame sx={{ display: "flex", justifySelf: "start" }}>
         {screen !== "talk" && (
           <RoundButton label={TEXTS.back} onClick={() => onChange("talk")}>
             <ArrowBackIosNewRounded fontSize="small" />
@@ -59,8 +52,13 @@ export function TopBar({ screen, onChange, sidebar }: Props) {
           </RoundButton>
         )}
       </Box>
-      <Box data-frame><Center screen={screen} onChange={onChange} /></Box>
-      <Box data-frame><ThemeToggle /></Box>
+      <Box data-frame><Center screen={screen} /></Box>
+      <Box data-frame sx={{ display: "flex", gap: 1, justifySelf: "end" }}>
+        {screen === "talk" && canReset && (
+          <RoundButton label={TEXTS.newChat} onClick={onNewChat}><AddCommentOutlined /></RoundButton>
+        )}
+        <ThemeToggle />
+      </Box>
     </Box>
   );
 }

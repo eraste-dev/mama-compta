@@ -24,7 +24,7 @@ func TestSummarizeSubtractsPurchasesAndBusinessExpenses(t *testing.T) {
 	}
 	cases := map[Period]int64{Day: 24_000, Week: 31_000, Month: 34_000}
 	for period, want := range cases {
-		if got := Summarize(list, period, now); int64(got.Net) != want || !got.HasData {
+		if got := Summarize(Books{Entries: list}, period, now); int64(got.Net) != want || !got.HasData {
 			t.Errorf("période %v : %+v ; attendu %d", period, got, want)
 		}
 	}
@@ -32,7 +32,7 @@ func TestSummarizeSubtractsPurchasesAndBusinessExpenses(t *testing.T) {
 
 func TestSummarizeWithoutBusinessEntriesHasNoData(t *testing.T) {
 	list := []entries.Entry{at(entries.PersonalExpense, 9_000, 10), at(entries.Sale, 100, 9)}
-	if got := Summarize(list, Day, now); got.HasData || got.Net != 0 {
+	if got := Summarize(Books{Entries: list}, Day, now); got.HasData || got.Net != 0 {
 		t.Fatalf("résultat : %+v", got)
 	}
 }

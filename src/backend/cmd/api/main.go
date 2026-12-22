@@ -3,24 +3,22 @@ package main
 
 import (
 	"cmp"
-	"crypto/rand"
 	"log/slog"
 	"net/http"
 	"os"
 	"time"
 
 	"mamancompta/internal/config"
-	"mamancompta/internal/conversation"
-	"mamancompta/internal/entries"
 	"mamancompta/internal/httpapi"
-	"mamancompta/internal/speech"
-	"mamancompta/internal/understanding"
 )
 
 // Délais bornés pour qu'un client lent ne bloque pas le serveur.
 const (
 	headerTimeout = 5 * time.Second
-	ioTimeout     = 30 * time.Second
+	readTimeout   = 30 * time.Second
+	// writeTimeout couvre une réponse qui enchaîne deux modèles (le premier échoue après son délai, le suivant répond) :
+	// il doit rester au-dessus de la somme de leurs délais.
+	writeTimeout = 90 * time.Second
 )
 
 // main assemble les dépendances (point d'assemblage unique) et écoute sur HTTP_ADDR,
@@ -30,8 +28,8 @@ func main() {
 		Addr:              cmp.Or(os.Getenv("HTTP_ADDR"), "127.0.0.1:8080"),
 		Handler:           httpapi.NewRouter(routerConfig(loadConfig())),
 		ReadHeaderTimeout: headerTimeout,
-		ReadTimeout:       ioTimeout,
-		WriteTimeout:      ioTimeout,
+		ReadTimeout:       readTimeout,
+		WriteTimeout:      writeTimeout,
 	}
 	slog.Info("serveur démarré", "addr", server.Addr)
 	if err := server.ListenAndServe(); err != nil {
@@ -49,33 +47,4 @@ func loadConfig() config.Config {
 		os.Exit(1)
 	}
 	return loaded
-}
-
-func routerConfig(loaded config.Config) httpapi.Config {
-	journal := entries.NewJournal(entries.NewMemoryRepository(),
-		entries.Sources{Now: time.Now, NewID: rand.Text})
-	router := httpapi.Config{
-		Engine:    newEngine(journal, loaded.Provider),
-		Now:       time.Now,
-		StaticDir: os.Getenv("STATIC_DIR"),
-	}
-	if p := loaded.STT; p != nil {
-		router.Transcriber = speech.NewOpenAICompatible(speech.Settings{
-			BaseURL: p.BaseURL, Model: p.Model, APIKey: p.APIKey,
-		})
-		slog.Info("transcription activée", "provider", p.Name, "model", p.Model)
-	}
-	return router
-}
-
-// newEngine branche le modèle de compréhension s'il est configuré.
-func newEngine(journal *entries.Journal, p *config.Provider) *conversation.Engine {
-	engine := conversation.NewEngine(journal, time.Now)
-	if p != nil {
-		engine.UseInterpreter(understanding.NewOpenAICompatible(understanding.Settings{
-			BaseURL: p.BaseURL, Model: p.Model, APIKey: p.APIKey, ReasoningEffort: p.ReasoningEffort,
-		}))
-		slog.Info("compréhension par modèle", "provider", p.Name, "model", p.Model)
-	}
-	return engine
 }

@@ -11,6 +11,10 @@ type Repository interface {
 	Append(ctx context.Context, entry Entry) error
 	// List retourne les écritures d'une commerçante, dans l'ordre d'ajout.
 	List(ctx context.Context, merchantID string) ([]Entry, error)
-	// Erase efface toutes les écritures d'une commerçante.
+	// AppendSettlement ajoute un règlement (ou l'annulation d'un règlement), FR-034.
+	AppendSettlement(ctx context.Context, settlement Settlement) error
+	// ListSettlements retourne les règlements d'une commerçante, dans l'ordre d'ajout.
+	ListSettlements(ctx context.Context, merchantID string) ([]Settlement, error)
+	// Erase efface toutes les écritures et tous les règlements d'une commerçante.
 	Erase(ctx context.Context, merchantID string) error
 }

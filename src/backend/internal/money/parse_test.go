@@ -12,6 +12,9 @@ func TestParseUnderstandsSpokenAmounts(t *testing.T) {
 		"75000fcfa":                         75_000,
 		"75 000":                            75_000,
 		"75 mille":                          75_000,
+		"75mille":                           75_000,
+		"jé acheté pagne 200mille":          200_000,
+		"25mille sorti caisse":              25_000,
 		"soixante-quinze mille":             75_000,
 		"cinquante-sept mille":              57_000,
 		"quatre-vingt-dix-sept mille":       97_000,
@@ -66,6 +69,25 @@ func TestStringGroupsThousands(t *testing.T) {
 	for amount, want := range cases {
 		if got := amount.String(); got != want {
 			t.Errorf("String(%d) = %q ; attendu %q", int64(amount), got, want)
+		}
+	}
+}
+
+// Un « mille » écrit au pluriel par habitude se lit comme « mille ».
+func TestParseReadsAPluralMille(t *testing.T) {
+	if got, err := Parse("vingt milles"); err != nil || got != 20000 {
+		t.Fatalf("Parse = %d, %v", got, err)
+	}
+	if got, err := Parse("20 milles"); err != nil || got != 20000 {
+		t.Fatalf("Parse = %d, %v", got, err)
+	}
+}
+
+// « mille milliards » ne doit jamais devenir mille francs : un milliard n'est pas pris en charge.
+func TestParseRefusesBillions(t *testing.T) {
+	for _, text := range []string{"mille milliards", "deux milliards de francs", "un milliard"} {
+		if _, err := Parse(text); !errors.Is(err, ErrUnsupported) {
+			t.Errorf("Parse(%q) : erreur %v, attendu ErrUnsupported", text, err)
 		}
 	}
 }

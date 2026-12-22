@@ -5,8 +5,8 @@ import (
 	"log/slog"
 	"strings"
 
+	"mamancompta/internal/assistant"
 	"mamancompta/internal/entries"
-	"mamancompta/internal/messages"
 	"mamancompta/internal/reporting"
 	"mamancompta/internal/understanding"
 )
@@ -25,34 +25,11 @@ var (
 	}
 )
 
-// UseInterpreter branche un modèle pour les phrases que les règles ne comprennent
-// pas (FR-003). Sans appel, seules les règles s'appliquent.
+// UseInterpreter branche le modèle qui lit chaque nouvelle phrase avant les règles (FR-003, ADR-007).
+// Sans modèle, ou s'il est en panne, seules les règles s'appliquent.
+// Le changement est possible à chaud, depuis le back-office (FR-028) ; nil retire le modèle.
 func (e *Engine) UseInterpreter(interpreter understanding.Interpreter) {
-	e.interpreter = interpreter
-}
-
-// interpret demande au modèle de classer la phrase. Panne ou doute : on fait
-// répéter. Une opération reste soumise à relecture et confirmation (FR-007).
-func (e *Engine) interpret(ctx context.Context, s *session, msg Message) (string, error) {
-	if e.interpreter == nil {
-		return messages.Repeat, nil
-	}
-	text := normalize(msg.Text)
-	found, err := e.interpreter.Interpret(ctx, msg.Text)
-	if err != nil {
-		slog.WarnContext(ctx, "compréhension indisponible", "error", err)
-		return messages.Repeat, nil
-	}
-	if kind, ok := modelKinds[found.Intent]; ok {
-		return e.propose(s, msg, heard{kind: kind, label: labelFor(text, found.Product)}), nil
-	}
-	if period, ok := modelPeriods[found.Intent]; ok {
-		return e.result(ctx, msg.MerchantID, period)
-	}
-	if found.Intent == understanding.Balance {
-		return e.balance(ctx, msg.MerchantID)
-	}
-	return messages.Repeat, nil
+	e.rewire(func(w *wiring) { w.interpreter = interpreter })
 }
 
 // labelFor préfère le libellé lu par les règles ; le produit du modèle n'est gardé
@@ -65,4 +42,35 @@ func labelFor(text, product string) string {
 		return word
 	}
 	return ""
+}
+
+// UseAssistant branche le modèle qui répond aux questions hors comptabilité (ADR-008). Il ne voit que la
+// question, jamais le journal, et ne peut rien écrire. nil le retire ; le changement est possible à chaud (FR-043).
+func (e *Engine) UseAssistant(a assistant.Assistant) {
+	e.rewire(func(w *wiring) { w.assistant = a })
+}
+
+// Helper retrouve les textes d'aide de l'application proches d'une question (ADR-008, base d'aide locale).
+// Port côté consommateur ; en panne ou sans réponse proche, l'assistant répond sans eux.
+type Helper interface {
+	Find(ctx context.Context, question string) ([]string, error)
+}
+
+// UseHelp branche la base d'aide ; nil la retire. Changement possible à chaud (FR-043).
+func (e *Engine) UseHelp(h Helper) {
+	e.rewire(func(w *wiring) { w.help = h })
+}
+
+// helpFor cherche l'aide utile à la question ; une panne n'empêche jamais de répondre.
+func (e *Engine) helpFor(ctx context.Context, question string) []string {
+	help := e.wired().help
+	if help == nil {
+		return nil
+	}
+	found, err := help.Find(ctx, question)
+	if err != nil {
+		slog.WarnContext(ctx, "base d'aide indisponible", "error", err)
+		return nil
+	}
+	return found
 }

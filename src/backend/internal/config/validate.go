@@ -3,6 +3,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"net/netip"
 	"net/url"
 	"slices"
 	"strings"
@@ -46,4 +47,34 @@ func checkDestination(e entry) error {
 // isCloudModel reconnaît les modèles qu'Ollama exécute sur ses serveurs.
 func isCloudModel(model string) bool {
 	return strings.HasSuffix(model, ":cloud") || strings.HasSuffix(model, "-cloud")
+}
+
+// CheckProvider valide l'adaptateur et l'adresse d'un fournisseur saisi dans le back-office (FR-042).
+// Mêmes règles que le fichier de configuration, plus celles d'une adresse modifiable : pas d'identifiant dans
+// l'adresse, pas d'adresse IP privée ou de métadonnées de nuage qui ne soit pas prévue (NFR-005).
+func CheckProvider(kind, baseURL string, externalData bool) error {
+	if kind != openAICompatible {
+		return fmt.Errorf("type %q non pris en charge", kind)
+	}
+	address, err := url.Parse(baseURL)
+	if err != nil || address.User != nil || address.RawQuery != "" || address.Fragment != "" {
+		return errors.New("base_url invalide")
+	}
+	if ip, perr := netip.ParseAddr(address.Hostname()); perr == nil && !slices.Contains(localHosts, address.Hostname()) &&
+		(ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLoopback() || ip.IsUnspecified()) {
+		return errors.New("adresse du réseau interne non prévue")
+	}
+	return checkDestination(entry{Type: kind, BaseURL: baseURL, Model: "x", ExternalData: externalData})
+}
+
+// CheckModel refuse un modèle exécuté sur des serveurs distants (Ollama « cloud ») pour un fournisseur
+// qui n'a pas déclaré que les phrases sortent de la machine (NFR-007).
+func CheckModel(model string, externalData bool) error {
+	if model == "" {
+		return errors.New("model obligatoire")
+	}
+	if isCloudModel(model) && !externalData {
+		return errors.New("modèle distant : les phrases sortiraient de la machine")
+	}
+	return nil
 }

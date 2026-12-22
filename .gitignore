@@ -31,8 +31,8 @@ audio/
 recordings/
 
 # === Exports et données (aucune donnée réelle dans le dépôt) ===
-exports/
-export/
+/exports/
+/export/
 data/private/
 data/real/
 dumps/
@@ -84,3 +84,14 @@ desktop.ini
 
 # Pour autoriser un fichier synthétique précis (fixture), l'ajouter explicitement :
 # !tests/fixtures/synthetic/exemple.wav
+
+# Sortie générée par graphify (régénérable avec /graphify src --update)
+graphify-out/
+docs/meet/**.txt
+
+# === Données locales de démonstration (journal, revue, audit) ===
+src/data/
+
+# Aperçus de rendu de l'avatar (Blender)
+tools/avatar/out/
+tools/avatar/__pycache__/

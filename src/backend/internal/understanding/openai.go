@@ -14,14 +14,17 @@ import (
 )
 
 const (
-	requestTimeout = 20 * time.Second // sous le délai d'écriture du serveur
+	// requestTimeout laisse le temps au premier appel après le déchargement du modèle (mesuré le 21/12 : 26 s à froid
+	// avec « réflexion », 1 à 2 s à chaud sans). Il reste sous le délai d'écriture du serveur.
+	requestTimeout = 45 * time.Second
 	maxResponse    = 64 << 10
 )
 
-//go:embed prompts/interpret.v1.txt
+//go:embed prompts/interpret.v2.txt
 var prompt string
 
-var errFormat = errors.New("réponse du modèle hors format")
+// ErrFormat marque une réponse du modèle illisible ; le journal d'activité la distingue d'une panne (FR-044).
+var ErrFormat = errors.New("réponse du modèle hors format")
 
 // OpenAICompatible adapte (pattern Adapter) tout serveur exposant
 // /chat/completions : Ollama, LM Studio, vLLM, OpenAI, Mistral, Groq…
@@ -85,10 +88,10 @@ func decode(body io.Reader) (Interpretation, error) {
 	}
 	var result Interpretation
 	if json.NewDecoder(body).Decode(&answer) != nil || len(answer.Choices) == 0 {
-		return result, errFormat
+		return result, ErrFormat
 	}
 	if json.Unmarshal([]byte(answer.Choices[0].Message.Content), &result) != nil {
-		return Interpretation{}, errFormat
+		return Interpretation{}, ErrFormat
 	}
 	return result, nil
 }

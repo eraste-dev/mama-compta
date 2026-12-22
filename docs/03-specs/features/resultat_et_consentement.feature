@@ -59,6 +59,17 @@ Fonctionnalité: Consentement et droits
     Alors ses écritures et son consentement sont effacés
     Et le consentement sera redemandé avant toute nouvelle saisie
 
+  # Trouvé par les parcours de bout en bout du 19/12 : « Peut-on effacer mes données ? » lançait l'effacement.
+  @FR-019 @FR-007
+  Scénario: Une question sur l'effacement n'efface rien et ne lance rien
+    Étant donné une écriture de vente de 65000 FCFA en attente de confirmation
+    Quand elle demande "Peut-on effacer mes données ?"
+    Alors le système répond comment faire (« effacez mes données ») et dit qu'il demandera de confirmer
+    Et il ne pose pas la question « Voulez-vous effacer toutes vos données ? »
+    Et l'écriture de vente reste en attente
+    Quand elle répond "oui"
+    Alors la vente est ajoutée au journal et aucune donnée n'est effacée
+
   @FR-021 @NFR-010
   Scénario: Correction par un coach tracée
     Étant donné une écriture confirmée de 57000 FCFA

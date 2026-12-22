@@ -1,10 +1,15 @@
 // @vitest-environment jsdom
+import { MemoryRouter } from "react-router";
 import { ThemeProvider } from "@mui/material/styles";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { fakeMic } from "./test/fakeMediaRecorder";
 import { appTheme } from "./theme/app-theme";
+
+// jsdom n'a pas de micro : l'enregistreur est remplacé par un faux qui suit le même contrat.
+vi.mock("react-media-recorder", () => import("./test/fakeMediaRecorder"));
 
 const none = { net: 0, hasData: false };
 const journal = { entries: [], day: none, week: none, month: none };
@@ -19,7 +24,7 @@ function renderApp() {
   render(
     <ThemeProvider theme={appTheme}>
       <QueryClientProvider client={client}>
-        <App />
+        <MemoryRouter><App /></MemoryRouter>
       </QueryClientProvider>
     </ThemeProvider>,
   );
@@ -69,7 +74,8 @@ describe("conversation", () => {
     expect(screen.queryByLabelText("Écrivez la phrase")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Écrire" }));
     expect(screen.getByLabelText("Écrivez la phrase")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Parler" })).toBeTruthy();
+    // L'orbe de l'accueil et le micro de la saisie restent tous deux disponibles.
+    expect(screen.getAllByRole("button", { name: "Parler" }).length).toBeGreaterThan(0);
   });
 
   it("propose Oui et Non seulement quand une confirmation est attendue (FR-007)", async () => {
@@ -91,13 +97,6 @@ describe("conversation", () => {
     Reflect.deleteProperty(Element.prototype, "scrollIntoView");
   });
 
-  it("envoie la phrase d'exemple de la carte choisie", async () => {
-    stubApi(() => Response.json(proposal));
-    renderApp();
-    fireEvent.click(screen.getByRole("button", { name: "Essayer : Une vente" }));
-    expect(await screen.findByText("j'ai vendu 3 sacs de riz à 75 000")).toBeTruthy();
-  });
-
   it("garde la discussion visible pendant l'écoute", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     stubApi(() => Response.json(proposal));
@@ -108,6 +107,19 @@ describe("conversation", () => {
     expect(screen.getByText("Parlez normalement")).toBeTruthy();
     expect(screen.getByText("Vous confirmez ?")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Oui" })).toBeTruthy();
+  });
+
+  it("laisse refuser la question « mille ou francs ? » (FR-005)", async () => {
+    const sent: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      if (url !== "/api/messages") return Response.json(journal);
+      sent.push((JSON.parse(String(init?.body)) as { text: string }).text);
+      return Response.json({ reply: "75 mille ou 75 francs ?", expects: "scale", proposal: null });
+    }));
+    renderApp();
+    type("j'ai vendu 75");
+    fireEvent.click(await screen.findByRole("button", { name: "Non" }));
+    await vi.waitFor(() => expect(sent).toEqual(["j'ai vendu 75", "non"]));
   });
 
   it("signale l'échec et garde la saisie", async () => {
@@ -191,7 +203,9 @@ describe("navigation", () => {
   it("ouvre la page des offres, encore vide, puis revient", () => {
     stubApi(() => Response.json(proposal));
     renderApp();
-    fireEvent.click(screen.getByRole("button", { name: "Nos offres" }));
+    // Les offres ne sont plus sur l'accueil : on les ouvre depuis le menu.
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
+    fireEvent.click(within(screen.getByRole("presentation")).getByRole("button", { name: "Nos offres" }));
     expect(screen.getByText("Les offres arrivent bientôt.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Retour" }));
     expect(screen.queryByText("Les offres arrivent bientôt.")).toBeNull();
@@ -208,40 +222,22 @@ describe("navigation", () => {
   });
 
   it("coupe le micro quand on ferme l'écran vocal", async () => {
-    const stop = vi.fn();
-    const getUserMedia = vi.fn(async () => ({ getTracks: () => [{ stop }] }));
-    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
     stubApi(() => Response.json(proposal));
+    fakeMic.started.mockClear();
+    fakeMic.trackStop.mockClear();
     renderApp();
-    expect(getUserMedia).not.toHaveBeenCalled();
+    expect(fakeMic.started).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Parler" }));
-    await vi.waitFor(() => expect(getUserMedia).toHaveBeenCalled());
-    await Promise.resolve();
+    await vi.waitFor(() => expect(fakeMic.started).toHaveBeenCalledOnce());
     fireEvent.click(screen.getByRole("button", { name: "Fermer" }));
-    await vi.waitFor(() => expect(stop).toHaveBeenCalled());
+    await vi.waitFor(() => expect(fakeMic.trackStop).toHaveBeenCalled());
   });
 });
 
 describe("vocal", () => {
-  class FakeRecorder {
-    mimeType = "audio/webm;codecs=opus";
-    state = "inactive";
-    ondataavailable: ((event: { data: Blob }) => void) | null = null;
-    onstop: (() => void) | null = null;
-    start() { this.state = "recording"; }
-    pause() { this.state = "paused"; }
-    resume() { this.state = "recording"; }
-    stop() {
-      this.state = "inactive";
-      this.ondataavailable?.({ data: new Blob(["son"], { type: this.mimeType }) });
-      this.onstop?.();
-    }
-  }
-
   function openVoice(transcription: () => Response) {
-    const stop = vi.fn();
-    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop }] }) } });
-    vi.stubGlobal("MediaRecorder", FakeRecorder);
+    fakeMic.started.mockClear();
+    fakeMic.trackStop.mockClear();
     const calls = vi.fn(async (url: string, _init?: RequestInit) => {
       if (url === "/api/transcriptions") return transcription();
       return Response.json(url === "/api/messages" ? proposal : journal);
@@ -249,7 +245,7 @@ describe("vocal", () => {
     vi.stubGlobal("fetch", calls);
     renderApp();
     fireEvent.click(screen.getByRole("button", { name: "Parler" }));
-    return { calls, stop };
+    return { calls, stop: fakeMic.trackStop };
   }
 
   const sendVoice = async () => fireEvent.click(await screen.findByRole("button", { name: "Envoyer le vocal" }));
@@ -264,11 +260,48 @@ describe("vocal", () => {
     expect(stop).toHaveBeenCalled();
   });
 
+  it("transmet le doute de la transcription pour la revue humaine (FR-016)", async () => {
+    const { calls } = openVoice(() => Response.json({ text: "j'ai vendu du riz pour cinq mil", doubtful: true }));
+    await sendVoice();
+    await screen.findByText("Vous confirmez ?");
+    const sent = calls.mock.calls.find(([url]) => url === "/api/messages");
+    expect(JSON.parse(String(sent?.[1]?.body))).toMatchObject({ text: "j'ai vendu du riz pour cinq mil", doubtful: true });
+  });
+
+  it("ne marque pas un message tapé comme douteux (FR-016)", async () => {
+    const { calls } = openVoice(() => Response.json({ text: "bonjour" }));
+    await sendVoice();
+    await screen.findByText("Vous confirmez ?");
+    const sent = calls.mock.calls.find(([url]) => url === "/api/messages");
+    expect(JSON.parse(String(sent?.[1]?.body)).doubtful).toBe(false);
+  });
+
   it("le dit et n'envoie aucun message quand rien n'est entendu (FR-016)", async () => {
     const { calls } = openVoice(() => Response.json({ text: "" }));
     await sendVoice();
     expect(await screen.findByText("Je n'ai rien entendu. Recommencez.")).toBeTruthy();
     expect(calls.mock.calls.some(([url]) => url === "/api/messages")).toBe(false);
+  });
+
+  it("permet de réessayer sans rouvrir l'écoute quand le vocal a échoué (FR-001)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    let attempt = 0;
+    const { calls } = openVoice(() =>
+      ++attempt === 1 ? new Response("", { status: 502 }) : Response.json({ text: "J'ai vendu pour 65 000 francs." }));
+    await sendVoice();
+    expect(await screen.findByText(/La voix ne marche pas/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
+    expect(await screen.findByText("Parlez normalement")).toBeTruthy();
+    await sendVoice();
+    expect(await screen.findByText("Vous confirmez ?")).toBeTruthy();
+    expect(calls.mock.calls.filter(([url]) => url === "/api/transcriptions")).toHaveLength(2);
+    expect(fakeMic.started).toHaveBeenCalledTimes(2);
+  });
+
+  it("prévient par écrit quand l'appareil n'a pas de voix pour répondre (FR-010)", async () => {
+    openVoice(() => Response.json({ text: "J'ai vendu pour 65 000 francs." }));
+    await sendVoice();
+    expect(await screen.findByText(/pas de voix sur cet appareil/)).toBeTruthy();
   });
 });
 
